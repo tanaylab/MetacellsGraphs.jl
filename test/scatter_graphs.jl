@@ -42,7 +42,7 @@ nested_test("scatter_graphs") do
             @test graph.configuration.x_axis.title == "A percent"
             @test graph.configuration.y_axis.title == "B percent"
             @test graph.configuration.x_axis.scale.log_base == Log10Base
-            @test graph.configuration.y_axis.scale.log_regularization == 1e-5
+            @test graph.configuration.y_axis.scale.log_regularization == 1.0f-5
             @test graph.configuration.x_axis.scale.percent
             @test graph.configuration.y_axis.scale.percent
             @test graph.data.points.entities.names == ["M1", "M2", "M3", "M4"]
@@ -85,8 +85,8 @@ nested_test("scatter_graphs") do
 
         nested_test("regularization") do
             graph = gene_gene_graph(daf; x_gene = "A", y_gene = "B", gene_fraction_regularization = 1e-3)
-            @test graph.configuration.x_axis.scale.log_regularization == 1e-3
-            @test graph.configuration.y_axis.scale.log_regularization == 1e-3
+            @test graph.configuration.x_axis.scale.log_regularization == 1.0f-3
+            @test graph.configuration.y_axis.scale.log_regularization == 1.0f-3
             return nothing
         end
 
@@ -126,7 +126,7 @@ nested_test("scatter_graphs") do
                 graph = gene_gene_graph(daf; x_gene = "A", y_gene = "B")
                 for scale in (graph.configuration.x_axis.scale, graph.configuration.y_axis.scale)
                     @test scale.minimum == 0
-                    @test scale.maximum == MAXIMUM_GENE_FRACTION_FOR_GRAPHS
+                    @test scale.maximum == Float32(MAXIMUM_GENE_FRACTION_FOR_GRAPHS)
                 end
                 graph_to_figure(graph)
                 return nothing

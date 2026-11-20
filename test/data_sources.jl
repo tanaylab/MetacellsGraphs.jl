@@ -166,7 +166,8 @@ nested_test("data_sources") do
             @test graph.data.x.vector == Float32[0.1, 0.2, 0.3, 0.4]
             @test graph.configuration.x_axis.title == "A percent"
             @test graph.configuration.x_axis.scale.log_base == Log10Base
-            @test graph.configuration.x_axis.scale.log_regularization == GENE_FRACTION_REGULARIZATION_FOR_GRAPHS
+            @test graph.configuration.x_axis.scale.log_regularization ==
+                  Float32(GENE_FRACTION_REGULARIZATION_FOR_GRAPHS)
             @test graph.configuration.x_axis.scale.percent
             @test graph.configuration.x_axis.scale.ticks_digits == 3
             @test hover_lines_texts(graph.data.points.entities.hover_lines)[1] == "A percent: 10.0% (<sub>10</sub>1.00)"
@@ -928,8 +929,8 @@ nested_test("data_sources") do
             put_correlation_configuration!(points_colors_vector_fields(graph), [-0.2, 0.5, 0.8])
             @test graph.configuration.points.colors.palette ==
                   [(-0.2, "rgb(5,10,172)"), (0, "rgb(255,255,255)"), (0.8, "rgb(178,10,28)")]
-            @test graph.configuration.points.colors.scale.minimum == -0.2
-            @test graph.configuration.points.colors.scale.maximum == 0.8
+            @test graph.configuration.points.colors.scale.minimum == -0.2f0
+            @test graph.configuration.points.colors.scale.maximum == 0.8f0
             return nothing
         end
 
