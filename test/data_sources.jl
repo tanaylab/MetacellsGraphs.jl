@@ -478,6 +478,112 @@ nested_test("data_sources") do
                     @test get_type_group_axes(daf; type_axis = "type") == String[]
                     return nothing
                 end
+
+                # The type `X` of `S1` has the name of another group, so it is reported, and the axis is still offered.
+                nested_test("ambiguous") do
+                    delete_axis!(daf, "system")
+                    add_axis!(daf, "system", ["S1", "X"])
+                    set_vector!(daf, "type", "system", ["X", "S1"]; overwrite = true)
+                    set_scalar!(daf, "system_is_type_group", true)
+                    @test (@test_logs (:warn, r"the type: X of the system: S1") get_type_group_axes(
+                        daf;
+                        type_axis = "type",
+                    )) == ["system"]
+                    return nothing
+                end
+            end
+        end
+
+        # Focused on `S1`, the type `X` is shown, and the type `Y` is shown as its group `S2`.
+        nested_test("focused") do
+            add_axis!(daf, "system", ["S1", "S2"])
+            set_vector!(daf, "system", "color", ["green", "purple"])
+            set_vector!(daf, "type", "system", ["S2", "S1"])
+
+            nested_test("()") do
+                @test get_focused_type_vector(
+                    daf;
+                    axis = "metacell",
+                    type_axis = "type",
+                    group_axis = "system",
+                    group = "S1",
+                ) == ["X", "X", "S2", "S2"]
+                colors = get_focused_type_colors(daf; type_axis = "type", group_axis = "system", group = "S1")
+                @test collect(keys(colors)) == ["X", "S2", ""]
+                @test colors == Dict("X" => "red", "S2" => EMPTY_CATEGORY_COLOR, "" => EMPTY_CATEGORY_COLOR)
+                return nothing
+            end
+
+            nested_test("color_other_groups") do
+                @test get_focused_type_colors(
+                    daf;
+                    type_axis = "type",
+                    group_axis = "system",
+                    group = "S1",
+                    color_other_groups = true,
+                    empty_color = nothing,
+                ) == Dict("X" => "red", "S2" => "purple")
+                return nothing
+            end
+
+            nested_test("via") do
+                @test get_focused_type_vector(
+                    daf;
+                    axis = "metacell",
+                    type_axis = "type",
+                    group_axis = "system",
+                    group = "S2",
+                    via = ["block"],
+                ) == ["S1", "S1", "Y", "Y"]
+                return nothing
+            end
+
+            nested_test("fill") do
+                graph = points_graph()
+                fill_focused_type!(
+                    points_colors_vector_fields(graph),
+                    daf;
+                    axis = "metacell",
+                    type_axis = "type",
+                    group_axis = "system",
+                    group = "S1",
+                    color_other_groups = true,
+                )
+                @test graph.data.points.colors.vector == ["X", "X", "S2", "S2"]
+                @test graph.configuration.points.colors.palette ==
+                      Dict("X" => "red", "S2" => "purple", "" => EMPTY_CATEGORY_COLOR)
+                @test graph.configuration.points.colors.title == "type"
+                @test hover_lines_texts(graph.data.points.entities.hover_lines) ==
+                      ["type: X", "type: X", "type: S2", "type: S2"]
+                return nothing
+            end
+
+            nested_test("!group") do
+                @test_throws "unknown system: S3" get_focused_type_vector(
+                    daf;
+                    axis = "metacell",
+                    type_axis = "type",
+                    group_axis = "system",
+                    group = "S3",
+                )
+                return nothing
+            end
+
+            # The type `Y` of `L1` has the same name as the other group `Y`, so a value `Y` could be either. They share
+            # one color, but the graph still works.
+            nested_test("ambiguous") do
+                add_axis!(daf, "lineage", ["L1", "Y"])
+                set_vector!(daf, "type", "lineage", ["L1", "Y"])
+                @test get_focused_type_vector(
+                    daf;
+                    axis = "metacell",
+                    type_axis = "type",
+                    group_axis = "lineage",
+                    group = "L1",
+                ) == ["Y", "Y", "Y", "Y"]
+                @test collect(keys(get_focused_type_colors(daf; type_axis = "type", group_axis = "lineage", group = "L1"))) ==
+                      ["Y", ""]
+                return nothing
             end
         end
 

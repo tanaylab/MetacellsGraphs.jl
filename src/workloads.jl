@@ -25,6 +25,10 @@ function write_workload_daf(directory::AbstractString)::Nothing
     add_axis!(base, "type", ["T1", "T2"])
     set_vector!(base, "type", "color", ["red", "blue"])
     set_vector!(base, "type", "global_flow_order", UInt32[2, 1])
+    add_axis!(base, "system", ["S1", "S2"])
+    set_vector!(base, "system", "color", ["green", "purple"])
+    set_vector!(base, "type", "system", ["S1", "S2"])
+    set_scalar!(base, "system_is_type_group", true)
     set_vector!(base, "gene", "is_lateral", sparsevec([2], [true], 5))  # NOJET
     set_vector!(base, "gene", "is_marker", [true, true, true, false, false])
     set_vector!(base, "gene", "marker_rank", UInt32[1, 2, 3, typemax(UInt32), typemax(UInt32)])
@@ -106,6 +110,17 @@ function run_workload()::Nothing
         get_skeleton_gene_indices(daf)
         get_type_axes(daf; axis = "metacell")
         get_type_group_axes(daf; type_axis = "type")
+        graph_to_json(points)
+
+        points = gene_gene_graph(daf; axis = "metacell", x_gene = "A", y_gene = "B")
+        fill_focused_type!(
+            points_colors_vector_fields(points),
+            daf;
+            axis = "metacell",
+            type_axis = "type",
+            group_axis = "system",
+            group = "S1",
+        )
         graph_to_json(points)
 
         points = gene_gene_graph(daf; axis = "block", x_gene = "A", y_gene = "B")

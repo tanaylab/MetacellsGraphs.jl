@@ -75,6 +75,7 @@ export fill_column_boolean_annotation!
 export fill_column_names_data!
 export fill_column_vector_data!
 export fill_correlation!
+export fill_focused_type!
 export fill_gene_correlation!
 export fill_gene_correlation_change!
 export fill_gene_expression!
@@ -97,6 +98,8 @@ export get_category_colors
 export get_category_vector
 export get_column_vector
 export get_correlation_vector
+export get_focused_type_colors
+export get_focused_type_vector
 export get_gene_correlation_change_vector
 export get_gene_correlation_vector
 export get_gene_expression_vector
@@ -2703,15 +2706,184 @@ the `daf` has a `Bool` scalar `Y_is_type_group` which is `true`. It groups the t
 
 Showing the group `Y` of the type `X` of each entry is [`fill_category!`](@ref) with `property = Y` and `via = [X]`.
 Its palette uses the `color` vector of the group axis, if it has one (see [`get_category_colors`](@ref)).
+
+A type with the name of another group (not its own) gets a warning. Focusing on its group (see
+[`get_focused_type_vector`](@ref)) can't tell the two apart, so they share a value and a color.
 """
 function get_type_group_axes(daf::DafReader; type_axis::AbstractString)::Vector{String}
-    return sort!(
+    group_axes = sort!(
         String[
             group_axis for group_axis in axes_set(daf) if
             get_flag_scalar(daf, "$(group_axis)_is_type_group"; default = false) &&
             has_vector(daf, type_axis, group_axis)
         ],
     )
+    for group_axis in group_axes
+        warn_ambiguous_type_names(daf; type_axis, group_axis)
+    end
+    return group_axes
+end
+
+# Warn (once per session) about each type of the `daf` `type_axis` with the name of a group of the `group_axis` other
+# than its own. A type in no group is never shown by its name when focusing, so it can't be confused.
+function warn_ambiguous_type_names(daf::DafReader; type_axis::AbstractString, group_axis::AbstractString)::Nothing
+    group_names = Set(axis_vector(daf, group_axis))
+    for (type_name, type_group) in zip(axis_vector(daf, type_axis), get_vector(daf, type_axis, group_axis))
+        if !isempty(type_group) && type_name != type_group && type_name in group_names
+            @warn (
+                "the $(type_axis): $(type_name) of the $(group_axis): $(type_group)\n" *
+                "has the same name as another $(group_axis)\n" *
+                "of the daf data: $(daf.name)"
+            ) _id = (daf.name, type_axis, group_axis, type_name) maxlog = 1
+        end
+    end
+    return nothing
+end
+
+"""
+    get_focused_type_vector(
+        daf::DafReader;
+        axis::AbstractString,
+        type_axis::AbstractString,
+        group_axis::AbstractString,
+        group::AbstractString,
+        entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+        via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
+        empty_value::AbstractString = "",
+    )::AbstractVector{<:AbstractString}
+
+Get the type of each of the `entries` of the `daf` `axis`, focused on one `group` of the `group_axis` which groups the
+`type_axis` (see [`get_type_group_axes`](@ref)). An entry whose type is in the `group` gets its type. Any other entry
+gets the group of its type. An entry with no type gets the `empty_value`. The type is reached `via` a chain of axes, as
+in [`get_category_vector`](@ref).
+
+A `group` which the `group_axis` doesn't have is an error. A type of the `group` with the name of another group shares
+its value with that group (see [`get_type_group_axes`](@ref), which warns about it).
+"""
+function get_focused_type_vector(
+    daf::DafReader;
+    axis::AbstractString,
+    type_axis::AbstractString,
+    group_axis::AbstractString,
+    group::AbstractString,
+    entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+    via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
+    empty_value::AbstractString = "",
+)::AbstractVector{<:AbstractString}
+    focused_group_types(daf; type_axis, group_axis, group)
+    type_per_entry = get_category_vector(daf; axis, property = type_axis, entries, via, empty_value)
+    group_via = via === nothing ? String[type_axis] : String[via..., type_axis]
+    group_per_entry =
+        get_category_vector(daf; axis, property = group_axis, entries, via = group_via, empty_value)
+    return String[
+        entry_group == group ? entry_type : entry_group for
+        (entry_type, entry_group) in zip(type_per_entry, group_per_entry)
+    ]
+end
+
+"""
+    get_focused_type_colors(
+        daf::DafReader;
+        type_axis::AbstractString,
+        group_axis::AbstractString,
+        group::AbstractString,
+        color_other_groups::Bool = false,
+        empty_value::AbstractString = "",
+        empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
+    )::OrderedDict{AbstractString, AbstractString}
+
+Get the palette of the values of [`get_focused_type_vector`](@ref). The types of the `group` get their colors (see
+[`get_category_colors`](@ref)). The other groups are grey (the [`EMPTY_CATEGORY_COLOR`](@ref)), unless
+`color_other_groups`, which gives each its own color. The `empty_value` gets the `empty_color`, as in
+[`get_category_colors`](@ref).
+"""
+function get_focused_type_colors(
+    daf::DafReader;
+    type_axis::AbstractString,
+    group_axis::AbstractString,
+    group::AbstractString,
+    color_other_groups::Bool = false,
+    empty_value::AbstractString = "",
+    empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
+)::OrderedDict{AbstractString, AbstractString}
+    type_names = focused_group_types(daf; type_axis, group_axis, group)
+    color_per_type = get_category_colors(daf; axis = type_axis, empty_color = nothing)
+    color_per_group = get_category_colors(daf; axis = group_axis, empty_color = nothing)
+    color_palette = OrderedDict{AbstractString, AbstractString}()
+    for type_name in type_names
+        color_palette[type_name] = color_per_type[type_name]
+    end
+    for (group_name, group_color) in color_per_group
+        if group_name != group
+            color_palette[group_name] = color_other_groups ? group_color : EMPTY_CATEGORY_COLOR
+        end
+    end
+    if empty_color !== nothing
+        color_palette[empty_value] = empty_color
+    end
+    return color_palette
+end
+
+"""
+    fill_focused_type!(
+        sinks::VectorDataSinks,
+        daf::DafReader;
+        axis::AbstractString,
+        type_axis::AbstractString,
+        group_axis::AbstractString,
+        group::AbstractString,
+        entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+        via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
+        title::Maybe{AbstractString} = type_axis,
+        empty_value::AbstractString = "",
+        color_other_groups::Bool = false,
+        empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
+        show_legend::Bool = true,
+    )::Nothing
+
+Fill the `sinks` with the type of each of the `entries` of the `daf` `axis`, focused on one `group` (see
+[`get_focused_type_vector`](@ref)), shown by [`put_category_configuration!`](@ref) using the palette of
+[`get_focused_type_colors`](@ref), and name the entities after the `entries`.
+"""
+@documented function fill_focused_type!(
+    sinks::VectorDataSinks,
+    daf::DafReader;
+    axis::AbstractString,
+    type_axis::AbstractString,
+    group_axis::AbstractString,
+    group::AbstractString,
+    entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+    via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
+    title::Maybe{AbstractString} = type_axis,
+    empty_value::AbstractString = "",
+    color_other_groups::Bool = false,
+    empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
+    show_legend::Bool = true,
+)::Nothing
+    entries = sinks_entries(sinks, entries)
+    value_per_entry = get_focused_type_vector(daf; axis, type_axis, group_axis, group, entries, via, empty_value)
+    name_per_entry = get_axis_entries_vector(daf; axis, entries)
+    color_per_value =
+        get_focused_type_colors(daf; type_axis, group_axis, group, color_other_groups, empty_value, empty_color)
+    put_category_values!(sinks, value_per_entry, name_per_entry, color_per_value; title, show_legend)
+    return nothing
+end
+
+# The names of the types of the `daf` `type_axis` which are in the `group` of the `group_axis`. A `group` which the
+# `group_axis` doesn't have is an error.
+function focused_group_types(
+    daf::DafReader;
+    type_axis::AbstractString,
+    group_axis::AbstractString,
+    group::AbstractString,
+)::Vector{String}
+    if !(group in axis_vector(daf, group_axis))
+        error("unknown $(group_axis): $(group)\nof the daf data: $(daf.name)")
+    end
+    group_per_type = get_vector(daf, type_axis, group_axis)
+    return String[
+        type_name for (type_name, type_group) in zip(axis_vector(daf, type_axis), group_per_type) if type_group == group
+    ]
 end
 
 # The `Bool` scalar `name` of the `daf`, or the `default` if the `daf` doesn't have it.

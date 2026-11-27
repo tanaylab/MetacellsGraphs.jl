@@ -228,6 +228,9 @@ MetacellsGraphs.DataSources.get_type_vector
 MetacellsGraphs.DataSources.get_type_colors
 MetacellsGraphs.DataSources.get_type_axes
 MetacellsGraphs.DataSources.get_type_group_axes
+MetacellsGraphs.DataSources.fill_focused_type!
+MetacellsGraphs.DataSources.get_focused_type_vector
+MetacellsGraphs.DataSources.get_focused_type_colors
 ```
 
 ## Gene Flags
