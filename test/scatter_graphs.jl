@@ -172,6 +172,12 @@ nested_test("scatter_graphs") do
             add_gene_gene_default_sizes!(graph, daf; axis = "block")
             @test graph.data.points.colors.vector === nothing
             @test graph.data.points.sizes.vector == UInt32[30, 70]
+
+            # A `type` which isn't a type axis isn't a default.
+            set_scalar!(daf, "type_is_type", false)
+            graph = gene_gene_graph(daf; x_gene = "A", y_gene = "B")
+            add_gene_gene_default_colors!(graph, daf)
+            @test graph.data.points.colors.vector === nothing
             return nothing
         end
     end

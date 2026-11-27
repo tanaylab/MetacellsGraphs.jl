@@ -133,14 +133,15 @@ end
 
 Add the default annotations of the columns (the entries of the `axis`) of a [`genes_heatmap_graph`](@ref) of the `daf`:
 the type of each entry (see [`fill_type!`](@ref MetacellsGraphs.DataSources.fill_type!)). The `axis` must be the one the
-graph was made for. An annotation whose data the `daf` doesn't have is left out.
+graph was made for. An annotation whose data the `daf` doesn't have is left out: the type, if `type` isn't one of the
+type axes of the `axis` (see [`get_type_axes`](@ref MetacellsGraphs.DataSources.get_type_axes)).
 """
 function add_genes_heatmap_default_columns_annotations!(
     graph::HeatmapGraph,
     daf::DafReader;
     axis::AbstractString = "metacell",
 )::Nothing
-    if has_vector(daf, axis, "type") && has_axis(daf, "type")
+    if "type" in get_type_axes(daf; axis)
         fill_type!(columns_annotations_colors_vector_fields(graph, add_columns_annotation!(graph)), daf; axis)  # NOLINT
     end
     return nothing

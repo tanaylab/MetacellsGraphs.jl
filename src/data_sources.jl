@@ -2597,7 +2597,7 @@ Fill the `sinks` with the category `property` of each of the `entries` of the `d
 [`get_category_vector`](@ref)), shown by [`put_category_configuration!`](@ref), and name the entities after the
 `entries`. The palette covers the `colors_axis` (see [`get_category_colors`](@ref)).
 """
-function fill_category!(
+@documented function fill_category!(
     sinks::VectorDataSinks,
     daf::DafReader;
     axis::AbstractString,

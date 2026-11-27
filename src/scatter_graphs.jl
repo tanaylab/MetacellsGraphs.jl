@@ -105,10 +105,11 @@ end
 
 Add the default colors of the points (the entries of the `axis`) of a [`gene_gene_graph`](@ref) of the `daf`: the type
 of each entry (see [`fill_type!`](@ref MetacellsGraphs.DataSources.fill_type!)). The `axis` must be the one the graph
-was made for. If the `daf` doesn't have the types, the points are left uncolored.
+was made for. If `type` isn't one of the type axes of the `axis` (see
+[`get_type_axes`](@ref MetacellsGraphs.DataSources.get_type_axes)), the points are left uncolored.
 """
 function add_gene_gene_default_colors!(graph::PointsGraph, daf::DafReader; axis::AbstractString = "metacell")::Nothing
-    if has_vector(daf, axis, "type") && has_axis(daf, "type")
+    if "type" in get_type_axes(daf; axis)
         fill_type!(points_colors_vector_fields(graph), daf; axis)  # NOLINT
     end
     return nothing

@@ -162,6 +162,12 @@ nested_test("heatmap_graphs") do
             graph = genes_heatmap_graph(daf; axis = "block", genes)
             add_genes_heatmap_default_columns_annotations!(graph, daf; axis = "block")
             @test isempty(graph.data.columns.annotations)
+
+            # A `type` which isn't a type axis isn't a default.
+            set_scalar!(daf, "type_is_type", false)
+            graph = genes_heatmap_graph(daf; genes)
+            add_genes_heatmap_default_columns_annotations!(graph, daf)
+            @test isempty(graph.data.columns.annotations)
             return nothing
         end
 
