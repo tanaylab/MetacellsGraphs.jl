@@ -417,6 +417,70 @@ nested_test("data_sources") do
             return nothing
         end
 
+        nested_test("axes") do
+            # The `type` axis is a type axis without a scalar saying so.
+            nested_test("()") do
+                @test get_type_axes(daf; axis = "metacell") == ["type"]
+                @test get_type_axes(daf; axis = "block") == ["type"]
+                return nothing
+            end
+
+            nested_test("!type") do
+                set_scalar!(daf, "type_is_type", false)
+                @test get_type_axes(daf; axis = "metacell") == String[]
+                return nothing
+            end
+
+            # A marked type axis is offered only on the axes which have a vector named after it.
+            nested_test("marked") do
+                add_axis!(daf, "manual", ["P", "Q"])
+                set_vector!(daf, "metacell", "manual", ["P", "Q", "Q", "P"])
+                set_scalar!(daf, "manual_is_type", true)
+                @test get_type_axes(daf; axis = "metacell") == ["manual", "type"]
+                @test get_type_axes(daf; axis = "block") == ["type"]
+                return nothing
+            end
+
+            nested_test("unmarked") do
+                add_axis!(daf, "manual", ["P", "Q"])
+                set_vector!(daf, "metacell", "manual", ["P", "Q", "Q", "P"])
+                @test get_type_axes(daf; axis = "metacell") == ["type"]
+                return nothing
+            end
+
+            nested_test("!bool") do
+                add_axis!(daf, "manual", ["P", "Q"])
+                set_scalar!(daf, "manual_is_type", 1)
+                @test_throws "the scalar: manual_is_type is not a Bool: 1" get_type_axes(daf; axis = "metacell")
+                return nothing
+            end
+
+            # The group of the type of each entry is reached through the type.
+            nested_test("groups") do
+                add_axis!(daf, "system", ["S1", "S2"])
+                set_vector!(daf, "type", "system", ["S2", "S1"])
+
+                nested_test("()") do
+                    set_scalar!(daf, "system_is_type_group", true)
+                    @test get_type_group_axes(daf; type_axis = "type") == ["system"]
+                    @test get_category_vector(daf; axis = "metacell", property = "system", via = ["type"]) ==
+                          ["S1", "S1", "S2", "S2"]
+                    return nothing
+                end
+
+                nested_test("unmarked") do
+                    @test get_type_group_axes(daf; type_axis = "type") == String[]
+                    return nothing
+                end
+
+                nested_test("!marked") do
+                    set_scalar!(daf, "system_is_type_group", false)
+                    @test get_type_group_axes(daf; type_axis = "type") == String[]
+                    return nothing
+                end
+            end
+        end
+
         # The order is a property of the type, so all the entries of a type get the same number. The numbers are used
         # as they are, since the groups are laid out in the order of their numbers.
         nested_test("global_flow_order") do

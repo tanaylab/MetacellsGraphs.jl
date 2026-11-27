@@ -117,6 +117,8 @@ export get_most_correlated_gene_indices
 export get_size_vector
 export get_skeleton_gene_indices
 export get_top_marker_gene_indices
+export get_type_axes
+export get_type_group_axes
 export get_umap_vector
 export get_vector_query
 export MAX_FOLD_FOR_GRAPHS
@@ -2671,6 +2673,55 @@ define_bucket_data_sources(;
 )
 
 define_category_colors(CATEGORY_PROPERTIES)
+
+"""
+    get_type_axes(daf::DafReader; axis::AbstractString)::Vector{String}
+
+Get the names of the type axes of the entries of the `daf` `axis`, sorted by name. An axis `X` is a type axis if the
+`daf` has a `Bool` scalar `X_is_type` which is `true`. The `type` axis is a type axis without such a scalar, unless
+`type_is_type` is `false`. The entries have the types of a type axis `X` if the `axis` has a vector named `X`.
+
+Showing the type `X` of each entry is [`fill_category!`](@ref) with `property = X`. Its palette uses the `color` vector
+of the type axis, if it has one (see [`get_category_colors`](@ref)).
+"""
+function get_type_axes(daf::DafReader; axis::AbstractString)::Vector{String}
+    return sort!(
+        String[
+            type_axis for type_axis in axes_set(daf) if
+            get_flag_scalar(daf, "$(type_axis)_is_type"; default = type_axis == "type") &&
+            has_vector(daf, axis, type_axis)
+        ],
+    )
+end
+
+"""
+    get_type_group_axes(daf::DafReader; type_axis::AbstractString)::Vector{String}
+
+Get the names of the axes which group the types of the `daf` `type_axis`, sorted by name. An axis `Y` groups types if
+the `daf` has a `Bool` scalar `Y_is_type_group` which is `true`. It groups the types of the `type_axis` if the
+`type_axis` has a vector named `Y`.
+
+Showing the group `Y` of the type `X` of each entry is [`fill_category!`](@ref) with `property = Y` and `via = [X]`.
+Its palette uses the `color` vector of the group axis, if it has one (see [`get_category_colors`](@ref)).
+"""
+function get_type_group_axes(daf::DafReader; type_axis::AbstractString)::Vector{String}
+    return sort!(
+        String[
+            group_axis for group_axis in axes_set(daf) if
+            get_flag_scalar(daf, "$(group_axis)_is_type_group"; default = false) &&
+            has_vector(daf, type_axis, group_axis)
+        ],
+    )
+end
+
+# The `Bool` scalar `name` of the `daf`, or the `default` if the `daf` doesn't have it.
+function get_flag_scalar(daf::DafReader, name::AbstractString; default::Bool)::Bool
+    value = get_scalar(daf, name; default)
+    if !(value isa Bool)
+        error("the scalar: $(name) is not a Bool: $(value)\nof the daf data: $(daf.name)")
+    end
+    return value
+end
 
 """
     get_axis_entries_vector(

@@ -104,6 +104,8 @@ function run_workload()::Nothing
         fill_umap!(points_entities(points), daf; axis = "metacell", coordinate = "x")
         get_is_in_environment_vector(daf; axis = "metacell", block = "B1")
         get_skeleton_gene_indices(daf)
+        get_type_axes(daf; axis = "metacell")
+        get_type_group_axes(daf; type_axis = "type")
         graph_to_json(points)
 
         points = gene_gene_graph(daf; axis = "block", x_gene = "A", y_gene = "B")
