@@ -119,7 +119,7 @@ is lateral (see [`fill_is_lateral!`](@ref MetacellsGraphs.DataSources.fill_is_la
 """
 function add_genes_heatmap_default_rows_annotations!(graph::HeatmapGraph, daf::DafReader)::Nothing
     if has_vector(daf, "gene", "is_lateral")
-        fill_is_lateral!(rows_annotations_colors_vector_fields(graph, add_rows_annotation!(graph)), daf)  # NOLINT
+        fill_is_lateral!(rows_annotations_colors_vector_fields(graph, add_rows_annotation!(graph)), daf)
     end
     return nothing
 end
@@ -142,7 +142,7 @@ function add_genes_heatmap_default_columns_annotations!(
     axis::AbstractString = "metacell",
 )::Nothing
     if "type" in get_type_axes(daf; axis)
-        fill_type!(columns_annotations_colors_vector_fields(graph, add_columns_annotation!(graph)), daf; axis)  # NOLINT
+        fill_type!(columns_annotations_colors_vector_fields(graph, add_columns_annotation!(graph)), daf; axis)
     end
     return nothing
 end

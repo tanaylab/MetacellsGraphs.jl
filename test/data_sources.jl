@@ -331,6 +331,7 @@ nested_test("data_sources") do
         fill_umap!(x_axis_vector_fields(graph), daf; coordinate = "x")
         @test graph.data.x.vector == Float32[0.0, 1.0, 2.0, 3.0]
         @test graph.configuration.x_axis.title == "umap_x"
+        @test graph.configuration.x_axis.position == EdgePosition
         @test !graph.configuration.x_axis.show_ticks
         @test !graph.configuration.x_axis.show_grid
         @test graph.data.points.entities.names == ["M1", "M2", "M3", "M4"]
@@ -581,8 +582,9 @@ nested_test("data_sources") do
                     group_axis = "lineage",
                     group = "L1",
                 ) == ["Y", "Y", "Y", "Y"]
-                @test collect(keys(get_focused_type_colors(daf; type_axis = "type", group_axis = "lineage", group = "L1"))) ==
-                      ["Y", ""]
+                @test collect(
+                    keys(get_focused_type_colors(daf; type_axis = "type", group_axis = "lineage", group = "L1")),
+                ) == ["Y", ""]
                 return nothing
             end
         end

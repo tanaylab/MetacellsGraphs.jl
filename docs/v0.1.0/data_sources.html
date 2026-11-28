@@ -5,6 +5,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="referrer" content="no-referrer"/>
 <title>Data Sources · MetacellsGraphs.jl v0.1.0
 </title>
 <meta name="title" content="Data Sources · MetacellsGraphs.jl v0.1.0"/>
@@ -2258,7 +2259,7 @@
 <code class="language-julia hljs">put_coordinates_configuration!(sinks::Sinks; title::Maybe{AbstractString} = nothing)::Nothing
 </code>
 </pre>
-<p>Show the coordinates of an embedding (e.g. a UMAP) without ticks or a grid, named by the 
+<p>Show the coordinates of an embedding (e.g. a UMAP) without an axis line, ticks or a grid, named by the 
 <code>title
 </code>. Only which points are near which other points means anything, so the values themselves are not worth labelling.
 </p>
@@ -4321,6 +4322,321 @@
 </section>
 </details>
 </article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.get_type_axes">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.get_type_axes">
+<code>MetacellsGraphs.DataSources.get_type_axes
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">get_type_axes(daf::DafReader; axis::AbstractString)::Vector{String}
+</code>
+</pre>
+<p>Get the names of the type axes of the entries of the 
+<code>daf
+</code> 
+<code>axis
+</code>, sorted by name. An axis 
+<code>X
+</code> is a type axis if the 
+<code>daf
+</code> has a 
+<code>Bool
+</code> scalar 
+<code>X_is_type
+</code> which is 
+<code>true
+</code>. The 
+<code>type
+</code> axis is a type axis without such a scalar, unless 
+<code>type_is_type
+</code> is 
+<code>false
+</code>. The entries have the types of a type axis 
+<code>X
+</code> if the 
+<code>axis
+</code> has a vector named 
+<code>X
+</code>.
+</p>
+<p>Showing the type 
+<code>X
+</code> of each entry is 
+<a href="data_sources.html#MetacellsGraphs.DataSources.fill_category!">
+<code>fill_category!
+</code>
+</a> with 
+<code>property = X
+</code>. Its palette uses the 
+<code>color
+</code> vector of the type axis, if it has one (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_category_colors">
+<code>get_category_colors
+</code>
+</a>).
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.get_type_group_axes">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.get_type_group_axes">
+<code>MetacellsGraphs.DataSources.get_type_group_axes
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">get_type_group_axes(daf::DafReader; type_axis::AbstractString)::Vector{String}
+</code>
+</pre>
+<p>Get the names of the axes which group the types of the 
+<code>daf
+</code> 
+<code>type_axis
+</code>, sorted by name. An axis 
+<code>Y
+</code> groups types if the 
+<code>daf
+</code> has a 
+<code>Bool
+</code> scalar 
+<code>Y_is_type_group
+</code> which is 
+<code>true
+</code>. It groups the types of the 
+<code>type_axis
+</code> if the 
+<code>type_axis
+</code> has a vector named 
+<code>Y
+</code>.
+</p>
+<p>Showing the group 
+<code>Y
+</code> of the type 
+<code>X
+</code> of each entry is 
+<a href="data_sources.html#MetacellsGraphs.DataSources.fill_category!">
+<code>fill_category!
+</code>
+</a> with 
+<code>property = Y
+</code> and 
+<code>via = [X]
+</code>. Its palette uses the 
+<code>color
+</code> vector of the group axis, if it has one (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_category_colors">
+<code>get_category_colors
+</code>
+</a>).
+</p>
+<p>A type with the name of another group (not its own) gets a warning. Focusing on its group (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_focused_type_vector">
+<code>get_focused_type_vector
+</code>
+</a>) can&#39;t tell the two apart, so they share a value and a color.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.fill_focused_type!">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.fill_focused_type!">
+<code>MetacellsGraphs.DataSources.fill_focused_type!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">fill_focused_type!(
+    sinks::VectorDataSinks,
+    daf::DafReader;
+    axis::AbstractString,
+    type_axis::AbstractString,
+    group_axis::AbstractString,
+    group::AbstractString,
+    entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
+    via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{&lt;:AbstractString}}} = nothing,
+    title::Maybe{AbstractString} = type_axis,
+    empty_value::AbstractString = &quot;&quot;,
+    color_other_groups::Bool = false,
+    empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
+    show_legend::Bool = true,
+)::Nothing
+</code>
+</pre>
+<p>Fill the 
+<code>sinks
+</code> with the type of each of the 
+<code>entries
+</code> of the 
+<code>daf
+</code> 
+<code>axis
+</code>, focused on one 
+<code>group
+</code> (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_focused_type_vector">
+<code>get_focused_type_vector
+</code>
+</a>), shown by 
+<a href="data_sources.html#MetacellsGraphs.DataSources.put_category_configuration!">
+<code>put_category_configuration!
+</code>
+</a> using the palette of 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_focused_type_colors">
+<code>get_focused_type_colors
+</code>
+</a>, and name the entities after the 
+<code>entries
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.get_focused_type_vector">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.get_focused_type_vector">
+<code>MetacellsGraphs.DataSources.get_focused_type_vector
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">get_focused_type_vector(
+    daf::DafReader;
+    axis::AbstractString,
+    type_axis::AbstractString,
+    group_axis::AbstractString,
+    group::AbstractString,
+    entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
+    via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{&lt;:AbstractString}}} = nothing,
+    empty_value::AbstractString = &quot;&quot;,
+)::AbstractVector{&lt;:AbstractString}
+</code>
+</pre>
+<p>Get the type of each of the 
+<code>entries
+</code> of the 
+<code>daf
+</code> 
+<code>axis
+</code>, focused on one 
+<code>group
+</code> of the 
+<code>group_axis
+</code> which groups the 
+<code>type_axis
+</code> (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_type_group_axes">
+<code>get_type_group_axes
+</code>
+</a>). An entry whose type is in the 
+<code>group
+</code> gets its type. Any other entry gets the group of its type. An entry with no type gets the 
+<code>empty_value
+</code>. The type is reached 
+<code>via
+</code> a chain of axes, as in 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_category_vector">
+<code>get_category_vector
+</code>
+</a>.
+</p>
+<p>A 
+<code>group
+</code> which the 
+<code>group_axis
+</code> doesn&#39;t have is an error. A type of the 
+<code>group
+</code> with the name of another group shares its value with that group (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_type_group_axes">
+<code>get_type_group_axes
+</code>
+</a>, which warns about it).
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.get_focused_type_colors">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.get_focused_type_colors">
+<code>MetacellsGraphs.DataSources.get_focused_type_colors
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">get_focused_type_colors(
+    daf::DafReader;
+    type_axis::AbstractString,
+    group_axis::AbstractString,
+    group::AbstractString,
+    color_other_groups::Bool = false,
+    empty_value::AbstractString = &quot;&quot;,
+    empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
+)::OrderedDict{AbstractString, AbstractString}
+</code>
+</pre>
+<p>Get the palette of the values of 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_focused_type_vector">
+<code>get_focused_type_vector
+</code>
+</a>. The types of the 
+<code>group
+</code> get their colors (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_category_colors">
+<code>get_category_colors
+</code>
+</a>). The other groups are grey (the 
+<a href="data_sources.html#MetacellsGraphs.DataSources.EMPTY_CATEGORY_COLOR">
+<code>EMPTY_CATEGORY_COLOR
+</code>
+</a>), unless 
+<code>color_other_groups
+</code>, which gives each its own color. The 
+<code>empty_value
+</code> gets the 
+<code>empty_color
+</code>, as in 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_category_colors">
+<code>get_category_colors
+</code>
+</a>.
+</p>
+</div>
+</section>
+</details>
+</article>
 <h2 id="Gene-Flags">
 <a class="docs-heading-anchor" href="#Gene-Flags">Gene Flags
 </a>
@@ -5286,6 +5602,12 @@
 </a>
 </li>
 <li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.fill_focused_type!">
+<code>MetacellsGraphs.DataSources.fill_focused_type!
+</code>
+</a>
+</li>
+<li>
 <a href="data_sources.html#MetacellsGraphs.DataSources.fill_gene_correlation!">
 <code>MetacellsGraphs.DataSources.fill_gene_correlation!
 </code>
@@ -5520,6 +5842,18 @@
 </a>
 </li>
 <li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_focused_type_colors">
+<code>MetacellsGraphs.DataSources.get_focused_type_colors
+</code>
+</a>
+</li>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_focused_type_vector">
+<code>MetacellsGraphs.DataSources.get_focused_type_vector
+</code>
+</a>
+</li>
+<li>
 <a href="data_sources.html#MetacellsGraphs.DataSources.get_gene_correlation_change_vector">
 <code>MetacellsGraphs.DataSources.get_gene_correlation_change_vector
 </code>
@@ -5718,8 +6052,20 @@
 </a>
 </li>
 <li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_type_axes">
+<code>MetacellsGraphs.DataSources.get_type_axes
+</code>
+</a>
+</li>
+<li>
 <a href="data_sources.html#MetacellsGraphs.DataSources.get_type_colors">
 <code>MetacellsGraphs.DataSources.get_type_colors
+</code>
+</a>
+</li>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_type_group_axes">
+<code>MetacellsGraphs.DataSources.get_type_group_axes
 </code>
 </a>
 </li>
@@ -5872,7 +6218,7 @@
 <hr/>
 <p>This document was generated with 
 <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl
-</a> version 1.19.0. Using Julia version 1.12.6.
+</a> version 1.20.0. Using Julia version 1.12.6.
 </p>
 </section>
 <footer class="modal-card-foot">

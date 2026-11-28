@@ -5,6 +5,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="referrer" content="no-referrer"/>
 <title>Heatmap Graphs · MetacellsGraphs.jl v0.1.0
 </title>
 <meta name="title" content="Heatmap Graphs · MetacellsGraphs.jl v0.1.0"/>
@@ -351,7 +352,15 @@ fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
 <code>axis
 </code> must be the one the graph was made for. An annotation whose data the 
 <code>daf
-</code> doesn&#39;t have is left out.
+</code> doesn&#39;t have is left out: the type, if 
+<code>type
+</code> isn&#39;t one of the type axes of the 
+<code>axis
+</code> (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_type_axes">
+<code>get_type_axes
+</code>
+</a>).
 </p>
 </div>
 </section>
@@ -449,7 +458,7 @@ fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
 <hr/>
 <p>This document was generated with 
 <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl
-</a> version 1.19.0. Using Julia version 1.12.6.
+</a> version 1.20.0. Using Julia version 1.12.6.
 </p>
 </section>
 <footer class="modal-card-foot">

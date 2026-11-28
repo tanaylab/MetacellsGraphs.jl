@@ -110,7 +110,7 @@ was made for. If `type` isn't one of the type axes of the `axis` (see
 """
 function add_gene_gene_default_colors!(graph::PointsGraph, daf::DafReader; axis::AbstractString = "metacell")::Nothing
     if "type" in get_type_axes(daf; axis)
-        fill_type!(points_colors_vector_fields(graph), daf; axis)  # NOLINT
+        fill_type!(points_colors_vector_fields(graph), daf; axis)
     end
     return nothing
 end
@@ -128,7 +128,7 @@ one the graph was made for. If the `daf` doesn't have the numbers of cells, the 
 """
 function add_gene_gene_default_sizes!(graph::PointsGraph, daf::DafReader; axis::AbstractString = "metacell")::Nothing
     if has_vector(daf, axis, "n_cells")
-        fill_n_cells!(points_sizes_vector_fields(graph), daf; axis)  # NOLINT
+        fill_n_cells!(points_sizes_vector_fields(graph), daf; axis)
     end
     return nothing
 end

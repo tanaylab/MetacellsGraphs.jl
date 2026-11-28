@@ -149,11 +149,8 @@ function add_changed_genes_default_annotations!(
     daf::DafReader,  # NOLINT
     base_daf::DafReader,
 )::Nothing
-    for (property, fill_property!) in (
-        ("is_lateral", fill_is_lateral!),  # NOLINT
-        ("is_regulator", fill_is_regulator!),  # NOLINT
-        ("is_marker", fill_is_marker!),  # NOLINT
-    )
+    for (property, fill_property!) in
+        (("is_lateral", fill_is_lateral!), ("is_regulator", fill_is_regulator!), ("is_marker", fill_is_marker!))
         if has_vector(base_daf, "gene", property)
             fill_property!(annotations_colors_vector_fields(graph, add_annotation!(graph)), base_daf)
         end

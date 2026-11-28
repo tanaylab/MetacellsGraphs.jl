@@ -245,7 +245,7 @@ function define_bucket_data_sources(;
             keyword in (:(axis::AbstractString = $(line.axis)), ENTRIES_KEYWORDS..., get_keywords...)
         ]
         get_names = keyword_names(get_arguments)
-        define_property_data_source(;
+        define_property_data_source(;  # NOJET
             line,
             function_name = get_name,
             leading_arguments = (:(daf::DafReader),),
@@ -323,9 +323,9 @@ function define_property_data_source(;
                 $(strip(line.doc)) $(doc_suffix)
                 """
     @eval begin
-        @doc $docstring @documented function $function_name(  # NOLINT
-            $(leading_arguments...);  # NOLINT
-            $(keyword_arguments...),  # NOLINT
+        @doc $docstring @documented function $function_name(
+            $(leading_arguments...);
+            $(keyword_arguments...),
         )::$result_type
             return $body
         end
@@ -459,7 +459,7 @@ function put_fixed_size_configuration!(sizes::SizesConfiguration; size::Real)::N
 end
 
 function put_fixed_size_configuration!(sink::Any; size::Real)::Nothing  # NOLINT
-    throw(ArgumentError("a fixed size applies only to sizes, not to: $(typeof(sink))"))
+    return throw(ArgumentError("a fixed size applies only to sizes, not to: $(typeof(sink))"))
 end
 
 # The keywords of the size bucket's get and of its `put_size_values!`, other than the ones every generated data source
@@ -609,7 +609,7 @@ function get_mean_cells_per_metacell_vector(
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
 )::AbstractVector{<:AbstractFloat}
-    return get_n_cells_vector(daf; axis, entries, via) ./ get_n_metacells_vector(daf; axis, entries, via)  # NOLINT
+    return get_n_cells_vector(daf; axis, entries, via) ./ get_n_metacells_vector(daf; axis, entries, via)
 end
 
 """
@@ -663,7 +663,7 @@ function get_mean_total_UMIs_per_metacell_vector(
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
 )::AbstractVector{<:AbstractFloat}
-    return get_total_UMIs_vector(daf; axis, entries, via) ./ get_n_metacells_vector(daf; axis, entries, via)  # NOLINT
+    return get_total_UMIs_vector(daf; axis, entries, via) ./ get_n_metacells_vector(daf; axis, entries, via)
 end
 
 """
@@ -717,7 +717,7 @@ function get_mean_total_UMIs_per_cell_vector(
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
 )::AbstractVector{<:AbstractFloat}
-    return get_total_UMIs_vector(daf; axis, entries, via) ./ get_n_cells_vector(daf; axis, entries, via)  # NOLINT
+    return get_total_UMIs_vector(daf; axis, entries, via) ./ get_n_cells_vector(daf; axis, entries, via)
 end
 
 """
@@ -778,7 +778,7 @@ Unlike the markers these are not ranked, and there are few enough of them to sho
 blocks were computed from, so they show what the blocks were told apart by.
 """
 function get_skeleton_gene_indices(daf::DafReader)::Vector{Int}
-    return findall(get_is_skeleton_vector(daf))  # NOLINT
+    return findall(get_is_skeleton_vector(daf))
 end
 
 """
@@ -896,7 +896,7 @@ function get_is_in_neighborhood_vector(
         return is_in_neighborhood_per_block
     else
         neighborhood_blocks = Set(axis_vector(daf, "block")[is_in_neighborhood_per_block])
-        return in.(get_block_vector(daf; axis, via), Ref(neighborhood_blocks))  # NOLINT
+        return in.(get_block_vector(daf; axis, via), Ref(neighborhood_blocks))
     end
 end
 
@@ -1424,8 +1424,8 @@ function put_correlation_configuration!(
     title::Maybe{AbstractString} = "correlation",
     show_legend::Bool = true,
 )::Nothing
-    minimum_value = min(0, minimum(value for value in values if isfinite(value); init = 0))
-    maximum_value = max(0, maximum(value for value in values if isfinite(value); init = 0))
+    minimum_value = min(0, minimum(value for value in values if isfinite(value); init = 0))  # NOLINT
+    maximum_value = max(0, maximum(value for value in values if isfinite(value); init = 0))  # NOLINT
     if minimum_value == maximum_value
         minimum_value = -1
         maximum_value = 1
@@ -1899,8 +1899,8 @@ end
 """
     put_coordinates_configuration!(sinks::Sinks; title::Maybe{AbstractString} = nothing)::Nothing
 
-Show the coordinates of an embedding (e.g. a UMAP) without ticks or a grid, named by the `title`. Only which points are
-near which other points means anything, so the values themselves are not worth labelling.
+Show the coordinates of an embedding (e.g. a UMAP) without an axis line, ticks or a grid, named by the `title`. Only
+which points are near which other points means anything, so the values themselves are not worth labelling.
 """
 function put_coordinates_configuration!(
     sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector};
@@ -1924,6 +1924,7 @@ function put_coordinates_configuration!(axis::AxisConfiguration; title::Maybe{Ab
     if title !== nothing
         axis.title = title
     end
+    axis.position = EdgePosition
     axis.show_ticks = false
     axis.show_grid = false
     return nothing
@@ -2388,7 +2389,7 @@ function module_regulators_lines(
     lines = String["$(side_name) cells in no module: $(percent_text(frame[row_index, "$(prefix)_no_mod_f"]))"]
     for rank in 1:regulators_count
         regulator_name = frame[row_index, "$(prefix)_reg$(rank)"]
-        if regulator_name != ""
+        if !isempty(regulator_name)
             regulator_fraction = frame[row_index, "$(prefix)_reg$(rank)_f"]
             push!(lines, "$(side_name) cells in module with $(regulator_name): $(percent_text(regulator_fraction))")
         end
@@ -2532,7 +2533,7 @@ function define_category_colors(table::Tuple)::Nothing
                     at [`get_category_colors`](@ref).
                     """
         @eval begin
-            @doc $docstring function $function_name(  # NOLINT
+            @doc $docstring function $function_name(
                 daf::DafReader;
                 empty_value::AbstractString = "",
                 empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
@@ -2688,11 +2689,11 @@ Showing the type `X` of each entry is [`fill_category!`](@ref) with `property = 
 of the type axis, if it has one (see [`get_category_colors`](@ref)).
 """
 function get_type_axes(daf::DafReader; axis::AbstractString)::Vector{String}
-    return sort!(
+    return sort!(  # NOJET
         String[
-            type_axis for type_axis in axes_set(daf) if
-            get_flag_scalar(daf, "$(type_axis)_is_type"; default = type_axis == "type") &&
-            has_vector(daf, axis, type_axis)
+            type_axis for
+            type_axis in axes_set(daf) if get_flag_scalar(daf, "$(type_axis)_is_type"; default = type_axis == "type") &&
+                has_vector(daf, axis, type_axis)
         ],
     )
 end
@@ -2713,9 +2714,9 @@ A type with the name of another group (not its own) gets a warning. Focusing on 
 function get_type_group_axes(daf::DafReader; type_axis::AbstractString)::Vector{String}
     group_axes = sort!(
         String[
-            group_axis for group_axis in axes_set(daf) if
-            get_flag_scalar(daf, "$(group_axis)_is_type_group"; default = false) &&
-            has_vector(daf, type_axis, group_axis)
+            group_axis for
+            group_axis in axes_set(daf) if get_flag_scalar(daf, "$(group_axis)_is_type_group"; default = false) &&
+                has_vector(daf, type_axis, group_axis)
         ],
     )
     for group_axis in group_axes
@@ -2773,8 +2774,7 @@ function get_focused_type_vector(
     focused_group_types(daf; type_axis, group_axis, group)
     type_per_entry = get_category_vector(daf; axis, property = type_axis, entries, via, empty_value)
     group_via = via === nothing ? String[type_axis] : String[via..., type_axis]
-    group_per_entry =
-        get_category_vector(daf; axis, property = group_axis, entries, via = group_via, empty_value)
+    group_per_entry = get_category_vector(daf; axis, property = group_axis, entries, via = group_via, empty_value)
     return String[
         entry_group == group ? entry_type : entry_group for
         (entry_type, entry_group) in zip(type_per_entry, group_per_entry)
