@@ -20,7 +20,7 @@ function write_workload_daf(directory::AbstractString)::Nothing
     metacells = ["M1", "M2", "M3", "M4"]
 
     base = FilesDaf(joinpath(directory, "base"), "w"; name = "base")
-    add_axis!(base, "gene", genes)  # NOJET
+    add_axis!(base, "gene", genes)
     add_axis!(base, "metacell", metacells)
     add_axis!(base, "type", ["T1", "T2"])
     set_vector!(base, "type", "color", ["red", "blue"])

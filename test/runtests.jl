@@ -25,3 +25,5 @@ include("scatter_graphs.jl")
 include("heatmap_graphs.jl")
 include("bar_graphs.jl")
 include("workloads.jl")
+
+run_nested_tests()
