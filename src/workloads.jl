@@ -20,7 +20,7 @@ function write_workload_daf(directory::AbstractString)::Nothing
     metacells = ["M1", "M2", "M3", "M4"]
 
     base = FilesDaf(joinpath(directory, "base"), "w"; name = "base")
-    add_axis!(base, "gene", genes)
+    add_axis!(base, "gene", genes)  # NOJET
     add_axis!(base, "metacell", metacells)
     add_axis!(base, "type", ["T1", "T2"])
     set_vector!(base, "type", "color", ["red", "blue"])
@@ -84,7 +84,7 @@ function run_workload()::Nothing
             Core.invokelatest(fill_mean_total_UMIs_per_cell!, points_entities(points), daf; axis)
             Core.invokelatest(fill_gene_expression!, points_entities(points), daf; axis, gene = "C")
             Core.invokelatest(fill_global_flow_order!, points_entities(points), daf; axis)
-            graph_to_json(points)  # NOJET
+            graph_to_json(points)
 
             for heatmap in (
                 Core.invokelatest(genes_heatmap_graph, daf; axis),
@@ -115,13 +115,19 @@ function run_workload()::Nothing
                     daf;
                     axis,
                 )
-                graph_to_json(heatmap)  # NOJET
+                graph_to_json(heatmap)
             end
         end
 
         points = Core.invokelatest(gene_gene_graph, daf; axis = "metacell", x_gene = "A", y_gene = "B")
         Core.invokelatest(fill_block!, points_colors_vector_fields(points), daf; axis = "metacell")
-        Core.invokelatest(fill_category!, points_colors_vector_fields(points), daf; axis = "metacell", property = "type")
+        Core.invokelatest(
+            fill_category!,
+            points_colors_vector_fields(points),
+            daf;
+            axis = "metacell",
+            property = "type",
+        )
         Core.invokelatest(fill_boolean!, points_entities(points), daf; axis = "metacell", property = "is_doublet")
         Core.invokelatest(fill_umap!, points_entities(points), daf; axis = "metacell", coordinate = "x")
         Core.invokelatest(get_is_in_environment_vector, daf; axis = "metacell", block = "B1")

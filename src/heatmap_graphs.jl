@@ -80,7 +80,7 @@ end
 
 # The number of rows and columns of a `matrix`. A function barrier for its type.
 function matrix_size(matrix::AbstractMatrix)::Tuple{Int, Int}
-    return size(matrix)
+    return (size(matrix, 1), size(matrix, 2))
 end
 
 """
