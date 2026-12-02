@@ -69,51 +69,61 @@ end
 
 # Make the graphs a notebook makes, from a chain of repositories opened as a notebook opens them, filling them by each
 # data source a notebook offers, and convert each to JSON (which is what showing a graph does). This runs when the
-# package is precompiled.
+# package is precompiled. Each graph and data source is called through `Core.invokelatest`, as Python calls them
+# dynamically: a function called directly is inlined, so its own compiled code isn't cached.
 function run_workload()::Nothing
     mktempdir() do directory
         write_workload_daf(directory)
         daf = complete_daf(joinpath(directory, "top"))  # NOJET
         for axis in ("metacell", "block")
-            points = gene_gene_graph(daf; axis, x_gene = "A", y_gene = "B")
-            add_gene_gene_default_colors!(points, daf; axis)
-            add_gene_gene_default_sizes!(points, daf; axis)
-            fill_total_UMIs!(points_entities(points), daf; axis)
-            fill_mean_total_UMIs_per_cell!(points_entities(points), daf; axis)
-            fill_gene_expression!(points_entities(points), daf; axis, gene = "C")
-            fill_global_flow_order!(points_entities(points), daf; axis)
+            points = Core.invokelatest(gene_gene_graph, daf; axis, x_gene = "A", y_gene = "B")
+            Core.invokelatest(add_gene_gene_default_colors!, points, daf; axis)
+            Core.invokelatest(add_gene_gene_default_sizes!, points, daf; axis)
+            Core.invokelatest(fill_n_cells!, points_sizes_vector_fields(points), daf; axis)
+            Core.invokelatest(fill_total_UMIs!, points_entities(points), daf; axis)
+            Core.invokelatest(fill_mean_total_UMIs_per_cell!, points_entities(points), daf; axis)
+            Core.invokelatest(fill_gene_expression!, points_entities(points), daf; axis, gene = "C")
+            Core.invokelatest(fill_global_flow_order!, points_entities(points), daf; axis)
             graph_to_json(points)  # NOJET
 
             for heatmap in (
-                genes_heatmap_graph(daf; axis),
-                genes_heatmap_graph(
+                Core.invokelatest(genes_heatmap_graph, daf; axis),
+                Core.invokelatest(
+                    genes_heatmap_graph,
                     daf;
                     axis,
-                    genes = get_top_marker_gene_indices(daf; markers_count = 3),
-                    entries = get_is_in_neighborhood_vector(daf; axis, block = "B1") .|
-                              get_is_in_categories_vector(daf; axis, property = "type", categories = ["T2"]),
+                    genes = Core.invokelatest(get_top_marker_gene_indices, daf; markers_count = 3),
+                    entries = Core.invokelatest(get_is_in_neighborhood_vector, daf; axis, block = "B1") .|
+                              Core.invokelatest(
+                        get_is_in_categories_vector,
+                        daf;
+                        axis,
+                        property = "type",
+                        categories = ["T2"],
+                    ),
                 ),
             )
-                add_genes_heatmap_default_rows_annotations!(heatmap, daf)
-                add_genes_heatmap_default_columns_annotations!(heatmap, daf; axis)
+                Core.invokelatest(add_genes_heatmap_default_rows_annotations!, heatmap, daf)
+                Core.invokelatest(add_genes_heatmap_default_columns_annotations!, heatmap, daf; axis)
                 annotation = rows_annotations_colors_vector_fields(heatmap, add_rows_annotation!(heatmap))
-                fill_is_marker!(annotation, daf)
+                Core.invokelatest(fill_is_marker!, annotation, daf)
                 graph_to_json(heatmap)  # NOJET
             end
         end
 
-        points = gene_gene_graph(daf; axis = "metacell", x_gene = "A", y_gene = "B")
-        fill_block!(points_colors_vector_fields(points), daf; axis = "metacell")
-        fill_boolean!(points_entities(points), daf; axis = "metacell", property = "is_doublet")
-        fill_umap!(points_entities(points), daf; axis = "metacell", coordinate = "x")
-        get_is_in_environment_vector(daf; axis = "metacell", block = "B1")
-        get_skeleton_gene_indices(daf)
-        get_type_axes(daf; axis = "metacell")
-        get_type_group_axes(daf; type_axis = "type")
+        points = Core.invokelatest(gene_gene_graph, daf; axis = "metacell", x_gene = "A", y_gene = "B")
+        Core.invokelatest(fill_block!, points_colors_vector_fields(points), daf; axis = "metacell")
+        Core.invokelatest(fill_boolean!, points_entities(points), daf; axis = "metacell", property = "is_doublet")
+        Core.invokelatest(fill_umap!, points_entities(points), daf; axis = "metacell", coordinate = "x")
+        Core.invokelatest(get_is_in_environment_vector, daf; axis = "metacell", block = "B1")
+        Core.invokelatest(get_skeleton_gene_indices, daf)
+        Core.invokelatest(get_type_axes, daf; axis = "metacell")
+        Core.invokelatest(get_type_group_axes, daf; type_axis = "type")
         graph_to_json(points)
 
-        points = gene_gene_graph(daf; axis = "metacell", x_gene = "A", y_gene = "B")
-        fill_focused_type!(
+        points = Core.invokelatest(gene_gene_graph, daf; axis = "metacell", x_gene = "A", y_gene = "B")
+        Core.invokelatest(
+            fill_focused_type!,
             points_colors_vector_fields(points),
             daf;
             axis = "metacell",
@@ -123,10 +133,10 @@ function run_workload()::Nothing
         )
         graph_to_json(points)
 
-        points = gene_gene_graph(daf; axis = "block", x_gene = "A", y_gene = "B")
-        fill_n_metacells!(points_sizes_vector_fields(points), daf; axis = "block")
-        fill_mean_cells_per_metacell!(points_entities(points), daf; axis = "block")
-        fill_mean_total_UMIs_per_metacell!(points_entities(points), daf; axis = "block")
+        points = Core.invokelatest(gene_gene_graph, daf; axis = "block", x_gene = "A", y_gene = "B")
+        Core.invokelatest(fill_n_metacells!, points_sizes_vector_fields(points), daf; axis = "block")
+        Core.invokelatest(fill_mean_cells_per_metacell!, points_entities(points), daf; axis = "block")
+        Core.invokelatest(fill_mean_total_UMIs_per_metacell!, points_entities(points), daf; axis = "block")
         graph_to_json(points)
         return nothing
     end
