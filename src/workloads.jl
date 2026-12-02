@@ -107,12 +107,21 @@ function run_workload()::Nothing
                 Core.invokelatest(add_genes_heatmap_default_columns_annotations!, heatmap, daf; axis)
                 annotation = rows_annotations_colors_vector_fields(heatmap, add_rows_annotation!(heatmap))
                 Core.invokelatest(fill_is_marker!, annotation, daf)
+                annotation = columns_annotations_colors_vector_fields(heatmap, add_columns_annotation!(heatmap))
+                Core.invokelatest(fill_n_cells!, annotation, daf; axis)
+                Core.invokelatest(
+                    fill_global_flow_order!,
+                    Core.invokelatest(columns_order_by_vector_data_fields, heatmap),
+                    daf;
+                    axis,
+                )
                 graph_to_json(heatmap)  # NOJET
             end
         end
 
         points = Core.invokelatest(gene_gene_graph, daf; axis = "metacell", x_gene = "A", y_gene = "B")
         Core.invokelatest(fill_block!, points_colors_vector_fields(points), daf; axis = "metacell")
+        Core.invokelatest(fill_category!, points_colors_vector_fields(points), daf; axis = "metacell", property = "type")
         Core.invokelatest(fill_boolean!, points_entities(points), daf; axis = "metacell", property = "is_doublet")
         Core.invokelatest(fill_umap!, points_entities(points), daf; axis = "metacell", coordinate = "x")
         Core.invokelatest(get_is_in_environment_vector, daf; axis = "metacell", block = "B1")

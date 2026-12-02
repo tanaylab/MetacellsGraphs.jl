@@ -883,7 +883,7 @@ function get_is_in_neighborhood_vector(
     block::AbstractString,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
 )::Union{AbstractVector{Bool}, BitVector}
-    is_in_neighborhood_per_block = vec(
+    is_in_neighborhood_per_block = column_vector(
         get_axes_matrix(
             daf;
             rows_axis = "block",
@@ -930,7 +930,7 @@ function get_is_in_environment_vector(
             "of the daf data: $(daf.name)",
         )
     end
-    is_in_environment_per_metacell = vec(
+    is_in_environment_per_metacell = column_vector(
         get_axes_matrix(
             daf;
             rows_axis = "metacell",
@@ -946,6 +946,11 @@ function get_is_in_environment_vector(
         metacell_per_entry = get_axis_vector(daf; axis, query_suffix = ": metacell", via)
         return in.(metacell_per_entry, Ref(environment_metacells))
     end
+end
+
+# The only column of a single-column `matrix`, as a vector. A function barrier for its type.
+function column_vector(matrix::AbstractMatrix)::AbstractVector
+    return vec(matrix)
 end
 
 """

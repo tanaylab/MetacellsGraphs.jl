@@ -73,9 +73,14 @@ There are too many columns to label, so they are named in the hover of each cell
     end
     graph = heatmap_graph()
     fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes, axis, entries, max_fold)
-    n_genes, n_entries = size(graph.data.entries.matrix)
+    n_genes, n_entries = matrix_size(graph.data.entries.matrix)
     put_genes_heatmap_configuration!(graph.configuration; n_genes, n_entries, rows_axis_title, columns_axis_title)
     return graph
+end
+
+# The number of rows and columns of a `matrix`. A function barrier for its type.
+function matrix_size(matrix::AbstractMatrix)::Tuple{Int, Int}
+    return size(matrix)
 end
 
 """
