@@ -910,11 +910,17 @@ nested_test("data_sources") do
 
     # Two groups of metacells, pooled. The X group is M1 and M2, and the Y group is M3 and M4.
     nested_test("differential_expression") do
-        set_matrix!(daf, "gene", "metacell", "UMIs", UInt32[
-            10 20 30 40
-            40 30 20 10
-            0 5 0 5
-        ])
+        set_matrix!(
+            daf,
+            "gene",
+            "metacell",
+            "UMIs",
+            UInt32[
+                10 20 30 40
+                40 30 20 10
+                0 5 0 5
+            ],
+        )
         set_vector!(daf, "metacell", "total_UMIs", UInt32[100, 200, 300, 400])
         set_vector!(daf, "gene", "is_marker", [true, true, true])
         set_vector!(daf, "gene", "is_lateral", [false, true, false])

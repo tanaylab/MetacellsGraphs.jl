@@ -312,4 +312,167 @@ nested_test("scatter_graphs") do
             return nothing
         end
     end
+
+    nested_test("differential_expression") do
+        # Gene `D` falls from the X metacells to the Y ones, `U` and the lateral `L` rise, and `S` stays the same. `F`
+        # has too few UMIs to be shown, and `N` isn't a marker.
+        groups_daf = MemoryDaf(; name = "groups!")
+        add_axis!(groups_daf, "gene", ["D", "U", "S", "L", "F", "N"])
+        add_axis!(groups_daf, "metacell", ["M1", "M2", "M3", "M4"])
+        set_vector!(groups_daf, "gene", "is_marker", [true, true, true, true, true, false])
+        set_vector!(groups_daf, "gene", "is_lateral", [false, false, false, true, false, false])
+        set_vector!(groups_daf, "metacell", "total_UMIs", UInt32[10000, 10000, 10000, 10000])
+        set_matrix!(
+            groups_daf,
+            "gene",
+            "metacell",
+            "UMIs",
+            UInt32[
+                400 400 40 40
+                40 40 400 400
+                20 20 20 20
+                25 25 200 200
+                10 10 10 9
+                300 300 300 300
+            ],
+        )
+        x_entries = ["M1", "M2"]
+        y_entries = ["M3", "M4"]
+
+        nested_test("()") do
+            graph = differential_expression_graph(groups_daf; x_entries, y_entries)
+            @test graph.data.points.entities.names == ["D", "U", "S", "L"]
+            @test graph.data.x.vector == Float32[0.04, 0.004, 0.002, 0.0025]
+            @test graph.data.y.vector == Float32[0.004, 0.04, 0.002, 0.02]
+            @test graph.configuration.points_title == "gene"
+            @test graph.configuration.x_axis.title == "X percent"
+            @test graph.configuration.y_axis.title == "Y percent"
+            @test graph.configuration.same_scale
+            for scale in (graph.configuration.x_axis.scale, graph.configuration.y_axis.scale)
+                @test scale.log_base == Log10Base
+                @test scale.percent
+                @test scale.minimum == 0
+                @test scale.maximum == Float32(MAXIMUM_GENE_FRACTION_FOR_GRAPHS)
+            end
+
+            # The lateral gene rises as much as `U` does, but it is its own color, drawn under the pertinent genes.
+            @test graph.data.points.colors.vector ==
+                  ["q < 0.05 (pertinent)", "q < 0.05 (pertinent)", "q >= 0.05", "q < 0.05 (lateral)"]
+            @test collect(graph.configuration.points.colors.palette) ==
+                  ["q >= 0.05" => "grey", "q < 0.05 (lateral)" => "blue", "q < 0.05 (pertinent)" => "red"]
+            @test graph.configuration.points.colors.legend.show
+
+            # Every significant gene is labeled, since there are fewer of them than the labels on each side.
+            @test graph.data.points.label_directions == [
+                AwayFromRisingDiagonalDirection,
+                AwayFromRisingDiagonalDirection,
+                nothing,
+                AwayFromRisingDiagonalDirection,
+            ]
+
+            diagonal_bands = graph.configuration.diagonal_bands
+            @test diagonal_bands.low.offset == 1 / 8
+            @test diagonal_bands.low.line.style == DashLine
+            @test diagonal_bands.middle.offset == 1
+            @test diagonal_bands.middle.line.style == SolidLine
+            @test diagonal_bands.high.offset == 8
+            @test diagonal_bands.high.line.style == DashLine
+
+            @test hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
+                  "X UMIs: 800<br>Y UMIs: 80<br>X percent: 4.00% (<sub>10</sub>0.60)<br>" *
+                  "Y percent: 0.400% (<sub>10</sub>-0.40)<br>q value: 0.00e+00<br>is_lateral: false"
+            graph_to_figure(graph)
+            return nothing
+        end
+
+        nested_test("labels_count") do
+            graph = differential_expression_graph(groups_daf; x_entries, y_entries, labels_count = 1)
+            @test graph.data.points.label_directions ==
+                  [AwayFromRisingDiagonalDirection, AwayFromRisingDiagonalDirection, nothing, nothing]
+            return nothing
+        end
+
+        nested_test("!laterals") do
+            genes = get_is_pertinent_marker_vector(groups_daf)
+            graph = differential_expression_graph(groups_daf; x_entries, y_entries, genes)
+            @test graph.data.points.entities.names == ["D", "U", "S"]
+            @test graph.data.points.colors.vector == ["q < 0.05", "q < 0.05", "q >= 0.05"]
+            @test collect(graph.configuration.points.colors.palette) == ["q >= 0.05" => "grey", "q < 0.05" => "red"]
+            return nothing
+        end
+
+        nested_test("max_q_value") do
+            graph = differential_expression_graph(groups_daf; x_entries, y_entries, max_q_value = 0.01)
+            @test collect(keys(graph.configuration.points.colors.palette)) ==
+                  ["q >= 0.01", "q < 0.01 (lateral)", "q < 0.01 (pertinent)"]
+            return nothing
+        end
+
+        nested_test("titles") do
+            graph = differential_expression_graph(
+                groups_daf;
+                x_entries,
+                y_entries,
+                x_title = "Up",
+                y_title = "Down",
+                percent = false,
+            )
+            @test graph.configuration.x_axis.title == "Up fraction"
+            @test graph.configuration.y_axis.title == "Down fraction"
+            @test !graph.configuration.x_axis.scale.percent
+            @test startswith(
+                hover_lines_texts(graph.data.points.entities.hover_lines)[1],
+                "Up UMIs: 800<br>Down UMIs: 80<br>Up fraction: ",
+            )
+            return nothing
+        end
+
+        nested_test("log_base") do
+            graph = differential_expression_graph(groups_daf; x_entries, y_entries, log_base = Log2Base)
+            @test graph.configuration.x_axis.scale.log_base == Log2Base
+            @test graph.configuration.y_axis.scale.log_base == Log2Base
+            graph_to_figure(graph)
+            return nothing
+        end
+
+        nested_test("same_scale") do
+            graph = differential_expression_graph(groups_daf; x_entries, y_entries, same_scale = false)
+            @test !graph.configuration.same_scale
+            return nothing
+        end
+
+        nested_test("maximum_fraction") do
+            graph = differential_expression_graph(groups_daf; x_entries, y_entries, maximum_fraction = nothing)
+            for scale in (graph.configuration.x_axis.scale, graph.configuration.y_axis.scale)
+                @test scale.minimum === nothing
+                @test scale.maximum === nothing
+            end
+            return nothing
+        end
+
+        nested_test("band_fold") do
+            nested_test("value") do
+                graph = differential_expression_graph(groups_daf; x_entries, y_entries, band_fold = 1)
+                @test graph.configuration.diagonal_bands.low.offset == 1 / 2
+                @test graph.configuration.diagonal_bands.middle.offset == 1
+                @test graph.configuration.diagonal_bands.high.offset == 2
+                return nothing
+            end
+
+            nested_test("nothing") do
+                graph = differential_expression_graph(groups_daf; x_entries, y_entries, band_fold = nothing)
+                @test graph.configuration.diagonal_bands.low.offset === nothing
+                @test graph.configuration.diagonal_bands.middle.offset === nothing
+                @test graph.configuration.diagonal_bands.high.offset === nothing
+                graph_to_figure(graph)
+                return nothing
+            end
+        end
+
+        nested_test("!genes") do
+            message = "none of the genes has 40 UMIs in the X and Y entries of the metacell\nof the daf data: groups!"
+            @test_throws message differential_expression_graph(groups_daf; x_entries, y_entries, genes = ["F"])
+            return nothing
+        end
+    end
 end

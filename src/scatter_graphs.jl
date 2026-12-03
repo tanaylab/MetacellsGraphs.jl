@@ -14,12 +14,18 @@ module ScatterGraphs
 
 export add_gene_gene_default_colors!
 export add_gene_gene_default_sizes!
+export differential_expression_graph
 export gene_base_delta_correlations_graph
 export gene_gene_graph
+export put_differential_expression_configuration!
+export put_differential_expression_values!
 export put_hidden_entries_configuration!
 export umap_graph
 
 using DataAxesFormats
+using DataFrames
+using Metacells
+using OrderedCollections
 using SomeGraphs
 using TanayLabUtilities
 
@@ -129,6 +135,254 @@ one the graph was made for. If the `daf` doesn't have the numbers of cells, the 
 function add_gene_gene_default_sizes!(graph::PointsGraph, daf::DafReader; axis::AbstractString = "metacell")::Nothing
     if has_vector(daf, axis, "n_cells")
         fill_n_cells!(points_sizes_vector_fields(graph), daf; axis)
+    end
+    return nothing
+end
+
+"""
+    differential_expression_graph(
+        daf::DafReader;
+        axis::AbstractString = "metacell",
+        x_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
+        y_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
+        x_title::AbstractString = "X",
+        y_title::AbstractString = "Y",
+        genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = get_is_marker_vector(daf),
+        gene_fraction_regularization::Real = $(GENE_FRACTION_REGULARIZATION_FOR_GRAPHS),
+        log_base::LogBase = Log10Base,
+        percent::Bool = true,
+        same_scale::Bool = true,
+        maximum_fraction::Maybe{Real} = $(MAXIMUM_GENE_FRACTION_FOR_GRAPHS),
+        band_fold::Maybe{Real} = $(MAX_FOLD_FOR_GRAPHS),
+        min_significant_gene_UMIs::Integer = $(MIN_SIGNIFICANT_GENE_UMIS),
+        max_q_value::Real = 0.05,
+        labels_count::Integer = 10,
+    )::PointsGraph
+
+The expression of the `genes` in two groups of entries of the `axis`, a point per gene: its fraction in the `x_entries`
+against its fraction in the `y_entries`, on log scale. The `x_title` and the `y_title` name the two groups.
+
+This gets the report of the `daf` by
+[`get_differential_expression_report`](@ref MetacellsGraphs.DataSources.get_differential_expression_report) (see there
+for the groups, the `genes`, the `gene_fraction_regularization` and the `min_significant_gene_UMIs`). Then it shows the
+report by [`put_differential_expression_values!`](@ref) and [`put_differential_expression_configuration!`](@ref) (see
+there for the rest). If none of the `genes` has enough UMIs
+to be shown, this is an error rather than an empty graph.
+
+Unlike the other graphs here, this one colors its points: whether each gene differs significantly between the groups is
+part of what the graph is about.
+"""
+@documented function differential_expression_graph(
+    daf::DafReader;
+    axis::AbstractString = "metacell",
+    x_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
+    y_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
+    x_title::AbstractString = "X",
+    y_title::AbstractString = "Y",
+    genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = get_is_marker_vector(daf),
+    gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
+    log_base::LogBase = Log10Base,
+    percent::Bool = true,
+    same_scale::Bool = true,
+    maximum_fraction::Maybe{Real} = MAXIMUM_GENE_FRACTION_FOR_GRAPHS,
+    band_fold::Maybe{Real} = MAX_FOLD_FOR_GRAPHS,
+    min_significant_gene_UMIs::Integer = MIN_SIGNIFICANT_GENE_UMIS,
+    max_q_value::Real = 0.05,
+    labels_count::Integer = 10,
+)::PointsGraph
+    report = get_differential_expression_report(
+        daf;
+        axis,
+        x_entries,
+        y_entries,
+        genes,
+        gene_fraction_regularization,
+        min_significant_gene_UMIs,
+    )
+    if nrow(report) == 0
+        error(
+            "none of the genes has $(min_significant_gene_UMIs) UMIs in the X and Y entries of the $(axis)\n" *
+            "of the daf data: $(daf.name)",
+        )
+    end
+
+    graph = points_graph()
+    put_differential_expression_values!(graph, report; x_title, y_title, log_base, percent, max_q_value, labels_count)
+    put_differential_expression_configuration!(
+        graph.configuration;
+        x_title,
+        y_title,
+        gene_fraction_regularization,
+        log_base,
+        percent,
+        same_scale,
+        maximum_fraction,
+        band_fold,
+    )
+    return graph
+end
+
+"""
+    put_differential_expression_values!(
+        graph::PointsGraph,
+        report::DataFrame;
+        x_title::AbstractString = "X",
+        y_title::AbstractString = "Y",
+        log_base::LogBase = Log10Base,
+        percent::Bool = true,
+        max_q_value::Real = 0.05,
+        labels_count::Integer = 10,
+    )::Nothing
+
+Put a differential expression `report` (see
+[`get_differential_expression_report`](@ref MetacellsGraphs.DataSources.get_differential_expression_report)) into the
+`graph`, a point per gene, named after the gene. The `x` of a gene is its fraction in the X group, and its `y` is its
+fraction in the Y group. The `x_title` and the `y_title` name the groups.
+
+The color of a gene says whether its q value is below the `max_q_value`. An insignificant gene is grey. A significant
+gene is blue if it is lateral, and red otherwise. For a `max_q_value` of 0.05, the legend says `q >= 0.05`,
+`q < 0.05 (lateral)` and `q < 0.05 (pertinent)`. If none of the genes is lateral, it says just `q < 0.05` for the red
+genes. The red genes are drawn on top of the blue ones, which are drawn on top of the grey ones.
+
+The `labels_count` significant genes with the highest folds are labeled by their names, and so are the `labels_count`
+significant genes with the lowest folds. Each label points away from the rising diagonal of the shown data (see
+`SomeGraphs`' `LabelDirection`).
+
+The hover of a gene gives its UMIs and its fraction in each group, its q value, and whether it is lateral. If
+`percent`, the fractions are shown as percents. Each fraction is followed by its exponent in the `log_base`, as in
+[`gene_gene_graph`](@ref).
+"""
+function put_differential_expression_values!(
+    graph::PointsGraph,
+    report::DataFrame;
+    x_title::AbstractString = "X",
+    y_title::AbstractString = "Y",
+    log_base::LogBase = Log10Base,
+    percent::Bool = true,
+    max_q_value::Real = 0.05,
+    labels_count::Integer = 10,
+)::Nothing
+    @assert max_q_value > 0
+    @assert labels_count >= 0
+
+    entities = points_entities(graph)
+    put_vector_names_data!(entities, report.gene)
+    for (title, UMIs) in ((x_title, report.x_UMIs), (y_title, report.y_UMIs))
+        put_vector_data!(entities, UMIs; title = "$(title) UMIs", hover_format = SIZE_HOVER_FORMAT_FOR_GRAPHS)
+    end
+    fraction_hover_format = log_hover_format(
+        percent ? EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS : EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS;
+        log_base,
+        percent,
+    )
+    for (sinks, title, fractions) in (
+        (x_axis_vector_fields(graph), x_title, report.x_fraction),
+        (y_axis_vector_fields(graph), y_title, report.y_fraction),
+    )
+        put_vector_data!(
+            sinks,
+            fractions;
+            title = percent ? "$(title) percent" : "$(title) fraction",
+            hover_format = fraction_hover_format,
+        )
+    end
+    put_vector_data!(entities, report.q_value; title = "q value", hover_format = scientific_format(; digits = 2))
+    put_vector_data!(entities, report.is_lateral; title = "is_lateral")
+
+    is_significant_per_gene = report.q_value .< max_q_value
+    has_laterals = any(report.is_lateral)
+    insignificant = "q >= $(max_q_value)"
+    lateral = "q < $(max_q_value) (lateral)"
+    pertinent = has_laterals ? "q < $(max_q_value) (pertinent)" : "q < $(max_q_value)"
+    significance_per_gene = String[
+        if !is_significant
+            insignificant
+        elseif is_lateral
+            lateral
+        else
+            pertinent
+        end for (is_significant, is_lateral) in zip(is_significant_per_gene, report.is_lateral)
+    ]
+
+    # SomeGraphs draws the categories in the order of the palette, so the last ones are drawn on top.
+    color_per_significance = OrderedDict{String, String}(insignificant => "grey")
+    if has_laterals
+        color_per_significance[lateral] = "blue"
+    end
+    color_per_significance[pertinent] = "red"
+
+    colors = points_colors_vector_fields(graph)
+    put_vector_data!(colors, significance_per_gene; is_hovered = false)
+    put_category_configuration!(colors, color_per_significance)
+
+    significant_indices = findall(is_significant_per_gene)
+    fold_order = sortperm(report.fold[significant_indices])
+    n_labels_per_side = min(labels_count, length(significant_indices))
+    label_direction_per_gene = Vector{Maybe{LabelDirection}}(nothing, nrow(report))
+    for position in vcat(fold_order[1:n_labels_per_side], fold_order[(end - n_labels_per_side + 1):end])
+        label_direction_per_gene[significant_indices[position]] = AwayFromRisingDiagonalDirection
+    end
+    graph.data.points.label_directions = label_direction_per_gene
+
+    return nothing
+end
+
+"""
+    put_differential_expression_configuration!(
+        configuration::PointsGraphConfiguration;
+        x_title::AbstractString = "X",
+        y_title::AbstractString = "Y",
+        gene_fraction_regularization::Real = $(GENE_FRACTION_REGULARIZATION_FOR_GRAPHS),
+        log_base::LogBase = Log10Base,
+        percent::Bool = true,
+        same_scale::Bool = true,
+        maximum_fraction::Maybe{Real} = $(MAXIMUM_GENE_FRACTION_FOR_GRAPHS),
+        band_fold::Maybe{Real} = $(MAX_FOLD_FOR_GRAPHS),
+    )::Nothing
+
+Show the genes put by [`put_differential_expression_values!`](@ref): their fractions in the X group on the `x` axis,
+and in the Y group on the `y` axis. The axes are titled by the `x_title` and the `y_title`, followed by `percent` (if
+`percent`) or `fraction`. Both show expression levels (see
+[`put_expression_level_configuration!`](@ref MetacellsGraphs.DataSources.put_expression_level_configuration!)) on a
+log scale of the `log_base`. The `same_scale` and the `maximum_fraction` are as in [`gene_gene_graph`](@ref).
+
+Diagonal bands show how far the fraction of a gene in Y is from its fraction in X. A solid line is where they are equal.
+Dashed lines are where Y is `2^band_fold` times X, and where it is `2^-band_fold` times X (the fold is in log base 2,
+and the fractions are regularized, as in the report). If the `band_fold` is `nothing`, there are no bands.
+"""
+function put_differential_expression_configuration!(
+    configuration::PointsGraphConfiguration;
+    x_title::AbstractString = "X",
+    y_title::AbstractString = "Y",
+    gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
+    log_base::LogBase = Log10Base,
+    percent::Bool = true,
+    same_scale::Bool = true,
+    maximum_fraction::Maybe{Real} = MAXIMUM_GENE_FRACTION_FOR_GRAPHS,
+    band_fold::Maybe{Real} = MAX_FOLD_FOR_GRAPHS,
+)::Nothing
+    configuration.points_title = "gene"
+    configuration.same_scale = same_scale
+    for (axis_configuration, title) in ((configuration.x_axis, x_title), (configuration.y_axis, y_title))
+        put_expression_level_configuration!(
+            axis_configuration;
+            gene_fraction_regularization,
+            percent,
+            title = percent ? "$(title) percent" : "$(title) fraction",
+            log_base,
+        )
+        if maximum_fraction !== nothing
+            axis_configuration.scale.minimum = 0
+            axis_configuration.scale.maximum = maximum_fraction
+        end
+    end
+    if band_fold !== nothing
+        @assert band_fold > 0
+        diagonal_bands = configuration.diagonal_bands
+        diagonal_bands.low.offset = 2.0^-band_fold
+        diagonal_bands.low.line.style = DashLine
+        diagonal_bands.middle.offset = 1
+        diagonal_bands.high.offset = 2.0^band_fold
     end
     return nothing
 end

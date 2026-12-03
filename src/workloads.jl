@@ -94,16 +94,32 @@ function run_workload()::Nothing
                 get_differential_expression_report,
                 daf;
                 axis,
-                x_entries = [index == 1 for index in eachindex(entries)],
-                y_entries = [index == 2 for index in eachindex(entries)],
+                x_entries = Bool[index == 1 for index in eachindex(entries)],
+                y_entries = Bool[index == 2 for index in eachindex(entries)],
                 genes = Core.invokelatest(get_is_pertinent_marker_vector, daf),
             )
-            Core.invokelatest(
+            report = Core.invokelatest(
                 get_differential_expression_report,
                 daf;
                 axis,
                 x_entries = entries[1:1],
                 y_entries = entries[2:2],
+            )
+            points = points_graph()
+            Core.invokelatest(put_differential_expression_values!, points, report)
+            Core.invokelatest(put_differential_expression_configuration!, points.configuration)
+            graph_to_json(points)
+            graph_to_json(
+                Core.invokelatest(
+                    differential_expression_graph,
+                    daf;
+                    axis,
+                    x_entries = Bool[index == 1 for index in eachindex(entries)],
+                    y_entries = Bool[index == 2 for index in eachindex(entries)],
+                    x_title = "T1",
+                    y_title = "T2",
+                    genes = Core.invokelatest(get_is_pertinent_marker_vector, daf),
+                ),
             )
 
             for heatmap in (
