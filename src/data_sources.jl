@@ -98,6 +98,7 @@ export get_category_colors
 export get_category_vector
 export get_column_vector
 export get_correlation_vector
+export get_differential_expression_report
 export get_focused_type_colors
 export get_focused_type_vector
 export get_gene_correlation_change_vector
@@ -111,6 +112,7 @@ export get_global_flow_order_vector
 export get_is_in_categories_vector
 export get_is_in_environment_vector
 export get_is_in_neighborhood_vector
+export get_is_pertinent_marker_vector
 export get_matrix_query
 export get_mean_cells_per_metacell_vector
 export get_mean_total_UMIs_per_cell_vector
@@ -146,6 +148,7 @@ export TOP_MARKERS_COUNT_FOR_GRAPHS
 
 using DataAxesFormats
 using DataFrames
+using Metacells
 using OrderedCollections
 using SomeGraphs
 using Statistics
@@ -1191,6 +1194,31 @@ define_bucket_data_sources(;
 )
 
 """
+    get_is_pertinent_marker_vector(
+        daf::DafReader;
+        axis::AbstractString = "gene",
+        entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+        via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
+        empty_value::Bool = false,
+    )::Union{AbstractVector{Bool}, BitVector}
+
+Whether each gene is a pertinent marker: a marker gene (see [`get_is_marker_vector`](@ref)) which isn't lateral (see
+[`get_is_lateral_vector`](@ref)). The keywords are as theirs. An entry whose `via` chain breaks gets the `empty_value`.
+"""
+@documented function get_is_pertinent_marker_vector(
+    daf::DafReader;
+    axis::AbstractString = "gene",
+    entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+    via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
+    empty_value::Bool = false,
+)::Union{AbstractVector{Bool}, BitVector}
+    is_marker_per_entry = get_is_marker_vector(daf; axis, entries, via, empty_value)
+    # A broken chain gives the opposite to the lateral flag, so the result gives it the `empty_value`.
+    is_lateral_per_entry = get_is_lateral_vector(daf; axis, entries, via, empty_value = !empty_value)
+    return is_marker_per_entry .& .!is_lateral_per_entry
+end
+
+"""
     fill_gene_expression!(
         sinks::VectorDataSinks,
         daf::DafReader;
@@ -2067,6 +2095,106 @@ function put_fold_configuration!(
         colors.title = title
     end
     return nothing
+end
+
+"""
+    get_differential_expression_report(
+        daf::DafReader;
+        axis::AbstractString = "metacell",
+        x_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
+        y_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
+        genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = get_is_marker_vector(daf),
+        gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
+        min_significant_gene_UMIs::Integer = MIN_SIGNIFICANT_GENE_UMIS,
+    )::DataFrame
+
+Compare the expression of the `genes` between two groups of entries of the `daf` `axis`: the `x_entries` and the
+`y_entries`. Each of these is given by names, indices or a mask, like the `genes`. Neither group may be empty, and they
+may not share an entry.
+
+Each group pools its entries. The UMIs of a gene in a group are the sum of its `UMIs` in the group's entries. Its
+fraction in the group is these UMIs divided by the sum of the entries' `total_UMIs`. The fold of a gene is the log base
+2 of its fraction in Y over its fraction in X, each regularized by the `gene_fraction_regularization`. The q value of a
+gene is the false discovery rate of a chi-squared test of its UMIs in the two groups (by `TanayLabUtilities`'
+`chi_squared`). It is corrected over all the genes of the `daf`, not only the `genes`.
+
+The report has a row for each of the `genes` whose UMIs in the two groups add up to at least
+`min_significant_gene_UMIs`. Its columns are `gene` (the name), `x_UMIs`, `y_UMIs`, `x_fraction`, `y_fraction`,
+`fold`, `q_value` and `is_lateral`.
+"""
+@documented function get_differential_expression_report(
+    daf::DafReader;
+    axis::AbstractString = "metacell",
+    x_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
+    y_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
+    genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = get_is_marker_vector(daf),
+    gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
+    min_significant_gene_UMIs::Integer = MIN_SIGNIFICANT_GENE_UMIS,
+)::DataFrame
+    x_indices = entries_index_vector(daf, axis, x_entries)
+    y_indices = entries_index_vector(daf, axis, y_entries)
+    for (group, indices) in (("X", x_indices), ("Y", y_indices))
+        if isempty(indices)
+            error("the $(group) entries of the $(axis) are empty\nof the daf data: $(daf.name)")
+        end
+    end
+    shared_indices = intersect(x_indices, y_indices)
+    if !isempty(shared_indices)
+        error(
+            "the X and Y entries share the $(axis): $(join(axis_vector(daf, axis)[shared_indices], ", "))\n" *
+            "of the daf data: $(daf.name)",
+        )
+    end
+
+    UMIs_per_gene_per_entry = get_axes_matrix(daf; rows_axis = "gene", columns_axis = axis, query_suffix = ":: UMIs")
+    total_UMIs_per_entry = get_axis_vector(daf; axis, query_suffix = ": total_UMIs")
+    x_UMIs_per_gene = group_UMIs_per_gene(UMIs_per_gene_per_entry, x_indices)
+    y_UMIs_per_gene = group_UMIs_per_gene(UMIs_per_gene_per_entry, y_indices)
+    q_value_per_gene = chi_squared(x_UMIs_per_gene, y_UMIs_per_gene)[:, 3]
+
+    gene_indices = [
+        gene_index for gene_index in entries_index_vector(daf, "gene", genes) if
+        x_UMIs_per_gene[gene_index] + y_UMIs_per_gene[gene_index] >= min_significant_gene_UMIs
+    ]
+    x_UMIs = x_UMIs_per_gene[gene_indices]
+    y_UMIs = y_UMIs_per_gene[gene_indices]
+    x_fraction = Float32.(x_UMIs ./ sum(total_UMIs_per_entry[x_indices]))
+    y_fraction = Float32.(y_UMIs ./ sum(total_UMIs_per_entry[y_indices]))
+    regularization = Float32(gene_fraction_regularization)
+    fold = log2.((y_fraction .+ regularization) ./ (x_fraction .+ regularization))
+    return DataFrame(;
+        gene = axis_vector(daf, "gene")[gene_indices],
+        x_UMIs,
+        y_UMIs,
+        x_fraction,
+        y_fraction,
+        fold,
+        q_value = q_value_per_gene[gene_indices],
+        is_lateral = get_is_lateral_vector(daf; entries = gene_indices),
+    )
+end
+
+# The UMIs of each gene in a group of entries: the sum of its `UMIs_per_gene_per_entry` in the entries of the
+# `indices`. The sums are 64-bit, since a gene's UMIs in a large group may pass 2^32.
+function group_UMIs_per_gene(
+    UMIs_per_gene_per_entry::AbstractMatrix{<:Real},
+    indices::AbstractVector{<:Integer},
+)::Vector{UInt64}
+    return vec(sum(UInt64, view(UMIs_per_gene_per_entry, :, indices); dims = 2))
+end
+
+# The indices of the `entries` of an `axis`, given by their names, their indices or a mask, as a vector of indices.
+function entries_index_vector(
+    daf::DafReader,
+    axis::AbstractString,
+    entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
+)::Vector{Int}
+    indices = entries_indices(daf, axis, entries)
+    if eltype(indices) == Bool
+        return [index for (index, is_selected) in enumerate(indices) if is_selected]
+    else
+        return collect(Int, indices)
+    end
 end
 
 """

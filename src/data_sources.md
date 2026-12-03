@@ -123,6 +123,12 @@ MetacellsGraphs.DataSources.fill_genes_fold_matrix!
 MetacellsGraphs.DataSources.get_genes_fold_matrix
 ```
 
+## Differential Expression
+
+```@docs
+MetacellsGraphs.DataSources.get_differential_expression_report
+```
+
 ## Gene Correlations
 
 ```@docs
@@ -240,6 +246,7 @@ MetacellsGraphs.DataSources.fill_is_lateral!
 MetacellsGraphs.DataSources.get_is_lateral_vector
 MetacellsGraphs.DataSources.fill_is_marker!
 MetacellsGraphs.DataSources.get_is_marker_vector
+MetacellsGraphs.DataSources.get_is_pertinent_marker_vector
 MetacellsGraphs.DataSources.fill_is_transcription_factor!
 MetacellsGraphs.DataSources.get_is_transcription_factor_vector
 MetacellsGraphs.DataSources.fill_is_regulator!

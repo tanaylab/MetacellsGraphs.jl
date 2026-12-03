@@ -48,6 +48,8 @@ function write_workload_daf(directory::AbstractString)::Nothing
     ]
     set_matrix!(base, "gene", "metacell", "linear_fraction", fractions)  # NOJET
     set_matrix!(base, "gene", "metacell", "log_linear_fraction", log2.(fractions .+ Float32(1e-5)))
+    UMIs = round.(UInt32, fractions .* [100 200 300 400])
+    set_matrix!(base, "gene", "metacell", "UMIs", UMIs)
 
     top = FilesDaf(joinpath(directory, "top"), "w"; name = "top")
     add_axis!(top, "gene", genes)
@@ -61,6 +63,7 @@ function write_workload_daf(directory::AbstractString)::Nothing
     set_vector!(top, "block", "total_UMIs", UInt32[300, 700])
     set_matrix!(top, "gene", "block", "linear_fraction", fractions[:, [1, 3]])
     set_matrix!(top, "gene", "block", "log_linear_fraction", log2.(fractions[:, [1, 3]] .+ Float32(1e-5)))
+    set_matrix!(top, "gene", "block", "UMIs", hcat(UMIs[:, 1] .+ UMIs[:, 2], UMIs[:, 3] .+ UMIs[:, 4]))
     set_matrix!(top, "block", "block", "is_in_neighborhood", [true false; false true])
     is_in_environment = sparse([true false; true false; false true; false true])
     set_matrix!(top, "metacell", "block", "is_in_environment", is_in_environment)  # NOJET
@@ -85,6 +88,23 @@ function run_workload()::Nothing
             Core.invokelatest(fill_gene_expression!, points_entities(points), daf; axis, gene = "C")
             Core.invokelatest(fill_global_flow_order!, points_entities(points), daf; axis)
             graph_to_json(points)
+
+            entries = Core.invokelatest(get_axis_entries_vector, daf; axis)
+            Core.invokelatest(
+                get_differential_expression_report,
+                daf;
+                axis,
+                x_entries = [index == 1 for index in eachindex(entries)],
+                y_entries = [index == 2 for index in eachindex(entries)],
+                genes = Core.invokelatest(get_is_pertinent_marker_vector, daf),
+            )
+            Core.invokelatest(
+                get_differential_expression_report,
+                daf;
+                axis,
+                x_entries = entries[1:1],
+                y_entries = entries[2:2],
+            )
 
             for heatmap in (
                 Core.invokelatest(genes_heatmap_graph, daf; axis),

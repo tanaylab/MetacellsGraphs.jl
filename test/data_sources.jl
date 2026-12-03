@@ -894,6 +894,86 @@ nested_test("data_sources") do
         return nothing
     end
 
+    # A pertinent marker is a marker which isn't lateral. Through a broken `via` chain, it is the `empty_value`.
+    nested_test("pertinent_markers") do
+        set_vector!(daf, "gene", "is_marker", [true, true, false])
+        set_vector!(daf, "gene", "is_lateral", [false, true, false])
+        @test get_is_pertinent_marker_vector(daf) == [true, false, false]
+        @test get_is_pertinent_marker_vector(daf; entries = ["A", "B"]) == [true, false]
+
+        add_axis!(daf, "module", ["P", "Q"])
+        set_vector!(daf, "module", "gene", ["A", ""])
+        @test get_is_pertinent_marker_vector(daf; axis = "module", via = ["gene"]) == [true, false]
+        @test get_is_pertinent_marker_vector(daf; axis = "module", via = ["gene"], empty_value = true) == [true, true]
+        return nothing
+    end
+
+    # Two groups of metacells, pooled. The X group is M1 and M2, and the Y group is M3 and M4.
+    nested_test("differential_expression") do
+        set_matrix!(daf, "gene", "metacell", "UMIs", UInt32[
+            10 20 30 40
+            40 30 20 10
+            0 5 0 5
+        ])
+        set_vector!(daf, "metacell", "total_UMIs", UInt32[100, 200, 300, 400])
+        set_vector!(daf, "gene", "is_marker", [true, true, true])
+        set_vector!(daf, "gene", "is_lateral", [false, true, false])
+        x_UMIs = UInt64[30, 70, 5]
+        y_UMIs = UInt64[70, 30, 5]
+        x_fraction = Float32.(x_UMIs ./ 300)
+        y_fraction = Float32.(y_UMIs ./ 700)
+        regularization = Float32(GENE_FRACTION_REGULARIZATION_FOR_GRAPHS)
+        fold = log2.((y_fraction .+ regularization) ./ (x_fraction .+ regularization))
+        q_value = MetacellsGraphs.DataSources.chi_squared(x_UMIs, y_UMIs)[:, 3]
+
+        # Gene C has only 10 UMIs in both groups, fewer than the 40 of `MIN_SIGNIFICANT_GENE_UMIS`.
+        nested_test("()") do
+            report = get_differential_expression_report(daf; x_entries = ["M1", "M2"], y_entries = ["M3", "M4"])
+            @test report.gene == ["A", "B"]
+            @test report.x_UMIs == x_UMIs[1:2]
+            @test report.y_UMIs == y_UMIs[1:2]
+            @test report.x_fraction == x_fraction[1:2]
+            @test report.y_fraction == y_fraction[1:2]
+            @test report.fold == fold[1:2]
+            @test report.q_value == q_value[1:2]
+            @test report.is_lateral == [false, true]
+            return nothing
+        end
+
+        # The q values are corrected over all the genes, so they don't change when fewer genes are reported.
+        nested_test("genes") do
+            report = get_differential_expression_report(
+                daf;
+                x_entries = [true, true, false, false],
+                y_entries = [3, 4],
+                genes = ["B", "C"],
+                min_significant_gene_UMIs = 10,
+            )
+            @test report.gene == ["B", "C"]
+            @test report.fold == fold[2:3]
+            @test report.q_value == q_value[2:3]
+            return nothing
+        end
+
+        nested_test("!x") do
+            @test_throws "the X entries of the metacell are empty" get_differential_expression_report(
+                daf;
+                x_entries = String[],
+                y_entries = ["M3", "M4"],
+            )
+            return nothing
+        end
+
+        nested_test("shared") do
+            @test_throws "the X and Y entries share the metacell: M2" get_differential_expression_report(
+                daf;
+                x_entries = ["M1", "M2"],
+                y_entries = ["M2", "M3"],
+            )
+            return nothing
+        end
+    end
+
     nested_test("entry_masks") do
         add_axis!(daf, "type", ["X", "Y"])
         set_vector!(daf, "metacell", "type", ["X", "X", "Y", "Y"])
