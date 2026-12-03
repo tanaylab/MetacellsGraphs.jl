@@ -127,6 +127,7 @@ MetacellsGraphs.DataSources.get_genes_fold_matrix
 
 ```@docs
 MetacellsGraphs.DataSources.get_differential_expression_report
+MetacellsGraphs.DataSources.get_differential_expression_report_of_UMIs
 ```
 
 ## Gene Correlations

@@ -99,6 +99,7 @@ export get_category_vector
 export get_column_vector
 export get_correlation_vector
 export get_differential_expression_report
+export get_differential_expression_report_of_UMIs
 export get_focused_type_colors
 export get_focused_type_vector
 export get_gene_correlation_change_vector
@@ -2118,6 +2119,10 @@ fraction in the group is these UMIs divided by the sum of the entries' `total_UM
 gene is the false discovery rate of a chi-squared test of its UMIs in the two groups (by `TanayLabUtilities`'
 `chi_squared`). It is corrected over all the genes of the `daf`, not only the `genes`.
 
+The test treats the UMIs of each group as one sample. So a q value says whether the gene differs between these exact
+entries, not between the populations they were taken from. With many UMIs even a small difference is significant, so in
+large groups most genes are. The fold says how large the difference is.
+
 The report has a row for each of the `genes` whose UMIs in the two groups add up to at least
 `min_significant_gene_UMIs`. Its columns are `gene` (the name), `x_UMIs`, `y_UMIs`, `x_fraction`, `y_fraction`,
 `fold`, `q_value` and `is_lateral`.
@@ -2148,30 +2153,99 @@ The report has a row for each of the `genes` whose UMIs in the two groups add up
 
     UMIs_per_gene_per_entry = get_axes_matrix(daf; rows_axis = "gene", columns_axis = axis, query_suffix = ":: UMIs")
     total_UMIs_per_entry = get_axis_vector(daf; axis, query_suffix = ": total_UMIs")
-    x_UMIs_per_gene = group_UMIs_per_gene(UMIs_per_gene_per_entry, x_indices)
-    y_UMIs_per_gene = group_UMIs_per_gene(UMIs_per_gene_per_entry, y_indices)
-    q_value_per_gene = chi_squared(x_UMIs_per_gene, y_UMIs_per_gene)[:, 3]
+    return get_differential_expression_report_of_UMIs(;
+        gene_names = axis_vector(daf, "gene"),
+        x_UMIs_per_gene = group_UMIs_per_gene(UMIs_per_gene_per_entry, x_indices),
+        y_UMIs_per_gene = group_UMIs_per_gene(UMIs_per_gene_per_entry, y_indices),
+        x_total_UMIs = sum(total_UMIs_per_entry[x_indices]),
+        y_total_UMIs = sum(total_UMIs_per_entry[y_indices]),
+        is_lateral_per_gene = get_is_lateral_vector(daf),
+        genes = entries_index_vector(daf, "gene", genes),
+        gene_fraction_regularization,
+        min_significant_gene_UMIs,
+    )
+end
 
-    gene_indices = [
-        gene_index for gene_index in entries_index_vector(daf, "gene", genes) if
+"""
+    get_differential_expression_report_of_UMIs(;
+        gene_names::AbstractVector{<:AbstractString},
+        x_UMIs_per_gene::AbstractVector{<:Real},
+        y_UMIs_per_gene::AbstractVector{<:Real},
+        x_total_UMIs::Real,
+        y_total_UMIs::Real,
+        is_lateral_per_gene::AbstractVector{Bool},
+        genes::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+        gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
+        min_significant_gene_UMIs::Integer = MIN_SIGNIFICANT_GENE_UMIS,
+    )::DataFrame
+
+Compare the expression of the `genes` between two groups, given the UMIs each group holds. The `x_UMIs_per_gene` and
+the `y_UMIs_per_gene` are the UMIs of each of the `gene_names` in each group. The `x_total_UMIs` and the `y_total_UMIs`
+are the total UMIs of each group. The `is_lateral_per_gene` says which of the genes are lateral. The `genes` are given
+by names, indices or a mask. By default, all the genes are reported.
+
+This computes the report described in [`get_differential_expression_report`](@ref), which calls it after pooling the
+UMIs of two groups of entries of a `daf`. The q values are corrected over all the `gene_names`, so the vectors cover
+all the genes, not only the `genes`.
+"""
+@documented function get_differential_expression_report_of_UMIs(;
+    gene_names::AbstractVector{<:AbstractString},
+    x_UMIs_per_gene::AbstractVector{<:Real},
+    y_UMIs_per_gene::AbstractVector{<:Real},
+    x_total_UMIs::Real,
+    y_total_UMIs::Real,
+    is_lateral_per_gene::AbstractVector{Bool},
+    genes::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+    gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
+    min_significant_gene_UMIs::Integer = MIN_SIGNIFICANT_GENE_UMIS,
+)::DataFrame
+    n_genes = length(gene_names)
+    @assert length(x_UMIs_per_gene) == n_genes
+    @assert length(y_UMIs_per_gene) == n_genes
+    @assert length(is_lateral_per_gene) == n_genes
+    @assert x_total_UMIs > 0
+    @assert y_total_UMIs > 0
+
+    q_value_per_gene = chi_squared(x_UMIs_per_gene, y_UMIs_per_gene)[:, 3]
+    gene_indices = Int[
+        gene_index for gene_index in names_index_vector(gene_names, genes) if
         x_UMIs_per_gene[gene_index] + y_UMIs_per_gene[gene_index] >= min_significant_gene_UMIs
     ]
     x_UMIs = x_UMIs_per_gene[gene_indices]
     y_UMIs = y_UMIs_per_gene[gene_indices]
-    x_fraction = Float32.(x_UMIs ./ sum(total_UMIs_per_entry[x_indices]))
-    y_fraction = Float32.(y_UMIs ./ sum(total_UMIs_per_entry[y_indices]))
+    x_fraction = Float32.(x_UMIs ./ x_total_UMIs)
+    y_fraction = Float32.(y_UMIs ./ y_total_UMIs)
     regularization = Float32(gene_fraction_regularization)
     fold = log2.((y_fraction .+ regularization) ./ (x_fraction .+ regularization))
     return DataFrame(;
-        gene = axis_vector(daf, "gene")[gene_indices],
+        gene = gene_names[gene_indices],
         x_UMIs,
         y_UMIs,
         x_fraction,
         y_fraction,
         fold,
         q_value = q_value_per_gene[gene_indices],
-        is_lateral = get_is_lateral_vector(daf; entries = gene_indices),
+        is_lateral = is_lateral_per_gene[gene_indices],
     )
+end
+
+# The indices of the `entries` among the `names`, given by their names, their indices or a mask, as a vector of
+# indices. If the `entries` are `nothing`, these are all the indices.
+function names_index_vector(
+    names::AbstractVector{<:AbstractString},
+    entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}},
+)::Vector{Int}
+    if entries === nothing
+        return collect(1:length(names))
+    elseif eltype(entries) == Bool
+        @assert length(entries) == length(names)
+        return findall(entries)
+    elseif eltype(entries) <: Integer
+        return collect(Int, entries)
+    else
+        index_per_name = Dict{String, Int}(String(name) => index for (index, name) in enumerate(names))
+        return Int[index_per_name[String(name)] for name in entries]
+    end
 end
 
 # The UMIs of each gene in a group of entries: the sum of its `UMIs_per_gene_per_entry` in the entries of the
@@ -2191,7 +2265,7 @@ function entries_index_vector(
 )::Vector{Int}
     indices = entries_indices(daf, axis, entries)
     if eltype(indices) == Bool
-        return [index for (index, is_selected) in enumerate(indices) if is_selected]
+        return Int[index for (index, is_selected) in enumerate(indices) if is_selected]
     else
         return collect(Int, indices)
     end

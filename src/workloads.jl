@@ -105,6 +105,15 @@ function run_workload()::Nothing
                 x_entries = entries[1:1],
                 y_entries = entries[2:2],
             )
+            Core.invokelatest(
+                get_differential_expression_report_of_UMIs;
+                gene_names = report.gene,
+                x_UMIs_per_gene = report.x_UMIs,
+                y_UMIs_per_gene = report.y_UMIs,
+                x_total_UMIs = UInt64(1000),
+                y_total_UMIs = UInt64(1000),
+                is_lateral_per_gene = report.is_lateral,
+            )
             points = points_graph()
             Core.invokelatest(put_differential_expression_values!, points, report)
             Core.invokelatest(put_differential_expression_configuration!, points.configuration)

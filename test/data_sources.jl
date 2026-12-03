@@ -978,6 +978,38 @@ nested_test("data_sources") do
             )
             return nothing
         end
+
+        # The same report from the pooled UMIs in hand, as an `AnnData` gives them.
+        nested_test("of_UMIs") do
+            UMIs_data = (;
+                gene_names = ["A", "B", "C"],
+                x_UMIs_per_gene = x_UMIs,
+                y_UMIs_per_gene = y_UMIs,
+                x_total_UMIs = 300,
+                y_total_UMIs = 700,
+                is_lateral_per_gene = [false, true, false],
+            )
+
+            nested_test("()") do
+                report = get_differential_expression_report_of_UMIs(; UMIs_data...)
+                @test report ==
+                      get_differential_expression_report(daf; x_entries = ["M1", "M2"], y_entries = ["M3", "M4"])
+                return nothing
+            end
+
+            nested_test("genes") do
+                for genes in (["B", "C"], [2, 3], [false, true, true])
+                    report = get_differential_expression_report_of_UMIs(;
+                        UMIs_data...,
+                        genes,
+                        min_significant_gene_UMIs = 10,
+                    )
+                    @test report.gene == ["B", "C"]
+                    @test report.q_value == q_value[2:3]
+                end
+                return nothing
+            end
+        end
     end
 
     nested_test("entry_masks") do
