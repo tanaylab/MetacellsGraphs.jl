@@ -86,6 +86,12 @@
 </a>
 </li>
 <li>
+<a class="tocitem" href="#Differential-Expression">
+<span>Differential Expression
+</span>
+</a>
+</li>
+<li>
 <a class="tocitem" href="#Gene-Correlations">
 <span>Gene Correlations
 </span>
@@ -2598,6 +2604,156 @@
 </section>
 </details>
 </article>
+<h2 id="Differential-Expression">
+<a class="docs-heading-anchor" href="#Differential-Expression">Differential Expression
+</a>
+<a id="Differential-Expression-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#Differential-Expression" title="Permalink">
+</a>
+</h2>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.get_differential_expression_report">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.get_differential_expression_report">
+<code>MetacellsGraphs.DataSources.get_differential_expression_report
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">get_differential_expression_report(
+    daf::DafReader;
+    axis::AbstractString = &quot;metacell&quot;,
+    x_entries::Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}},
+    y_entries::Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}},
+    genes::Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}} = get_is_marker_vector(daf),
+    gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
+    min_significant_gene_UMIs::Integer = MIN_SIGNIFICANT_GENE_UMIS,
+)::DataFrame
+</code>
+</pre>
+<p>Compare the expression of the 
+<code>genes
+</code> between two groups of entries of the 
+<code>daf
+</code> 
+<code>axis
+</code>: the 
+<code>x_entries
+</code> and the 
+<code>y_entries
+</code>. Each of these is given by names, indices or a mask, like the 
+<code>genes
+</code>. Neither group may be empty, and they may not share an entry.
+</p>
+<p>Each group pools its entries. The UMIs of a gene in a group are the sum of its 
+<code>UMIs
+</code> in the group&#39;s entries. Its fraction in the group is these UMIs divided by the sum of the entries&#39; 
+<code>total_UMIs
+</code>. The fold of a gene is the log base 2 of its fraction in Y over its fraction in X, each regularized by the 
+<code>gene_fraction_regularization
+</code>. The q value of a gene is the false discovery rate of a chi-squared test of its UMIs in the two groups (by 
+<code>TanayLabUtilities
+</code>&#39; 
+<code>chi_squared
+</code>). It is corrected over all the genes of the 
+<code>daf
+</code>, not only the 
+<code>genes
+</code>.
+</p>
+<p>The test treats the UMIs of each group as one sample. So a q value says whether the gene differs between these exact entries, not between the populations they were taken from. With many UMIs even a small difference is significant, so in large groups most genes are. The fold says how large the difference is.
+</p>
+<p>The report has a row for each of the 
+<code>genes
+</code> whose UMIs in the two groups add up to at least 
+<code>min_significant_gene_UMIs
+</code>. Its columns are 
+<code>gene
+</code> (the name), 
+<code>x_UMIs
+</code>, 
+<code>y_UMIs
+</code>, 
+<code>x_fraction
+</code>, 
+<code>y_fraction
+</code>, 
+<code>fold
+</code>, 
+<code>q_value
+</code> and 
+<code>is_lateral
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.get_differential_expression_report_of_UMIs">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.get_differential_expression_report_of_UMIs">
+<code>MetacellsGraphs.DataSources.get_differential_expression_report_of_UMIs
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">get_differential_expression_report_of_UMIs(;
+    gene_names::AbstractVector{&lt;:AbstractString},
+    x_UMIs_per_gene::AbstractVector{&lt;:Real},
+    y_UMIs_per_gene::AbstractVector{&lt;:Real},
+    x_total_UMIs::Real,
+    y_total_UMIs::Real,
+    is_lateral_per_gene::AbstractVector{Bool},
+    genes::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
+    gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
+    min_significant_gene_UMIs::Integer = MIN_SIGNIFICANT_GENE_UMIS,
+)::DataFrame
+</code>
+</pre>
+<p>Compare the expression of the 
+<code>genes
+</code> between two groups, given the UMIs each group holds. The 
+<code>x_UMIs_per_gene
+</code> and the 
+<code>y_UMIs_per_gene
+</code> are the UMIs of each of the 
+<code>gene_names
+</code> in each group. The 
+<code>x_total_UMIs
+</code> and the 
+<code>y_total_UMIs
+</code> are the total UMIs of each group. The 
+<code>is_lateral_per_gene
+</code> says which of the genes are lateral. The 
+<code>genes
+</code> are given by names, indices or a mask. By default, all the genes are reported.
+</p>
+<p>This computes the report described in 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_differential_expression_report">
+<code>get_differential_expression_report
+</code>
+</a>, which calls it after pooling the UMIs of two groups of entries of a 
+<code>daf
+</code>. The q values are corrected over all the 
+<code>gene_names
+</code>, so the vectors cover all the genes, not only the 
+<code>genes
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
 <h2 id="Gene-Correlations">
 <a class="docs-heading-anchor" href="#Gene-Correlations">Gene Correlations
 </a>
@@ -4789,6 +4945,46 @@
 </article>
 <article>
 <details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.get_is_pertinent_marker_vector">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.get_is_pertinent_marker_vector">
+<code>MetacellsGraphs.DataSources.get_is_pertinent_marker_vector
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">get_is_pertinent_marker_vector(
+    daf::DafReader;
+    axis::AbstractString = &quot;gene&quot;,
+    entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
+    via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{&lt;:AbstractString}}} = nothing,
+    empty_value::Bool = false,
+)::Union{AbstractVector{Bool}, BitVector}
+</code>
+</pre>
+<p>Whether each gene is a pertinent marker: a marker gene (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_is_marker_vector">
+<code>get_is_marker_vector
+</code>
+</a>) which isn&#39;t lateral (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_is_lateral_vector">
+<code>get_is_lateral_vector
+</code>
+</a>). The keywords are as theirs. An entry whose 
+<code>via
+</code> chain breaks gets the 
+<code>empty_value
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
 <summary id="MetacellsGraphs.DataSources.fill_is_transcription_factor!">
 <a class="docstring-binding" href="#MetacellsGraphs.DataSources.fill_is_transcription_factor!">
 <code>MetacellsGraphs.DataSources.fill_is_transcription_factor!
@@ -5842,6 +6038,18 @@
 </a>
 </li>
 <li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_differential_expression_report">
+<code>MetacellsGraphs.DataSources.get_differential_expression_report
+</code>
+</a>
+</li>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_differential_expression_report_of_UMIs">
+<code>MetacellsGraphs.DataSources.get_differential_expression_report_of_UMIs
+</code>
+</a>
+</li>
+<li>
 <a href="data_sources.html#MetacellsGraphs.DataSources.get_focused_type_colors">
 <code>MetacellsGraphs.DataSources.get_focused_type_colors
 </code>
@@ -5952,6 +6160,12 @@
 <li>
 <a href="data_sources.html#MetacellsGraphs.DataSources.get_is_mitochondrial_vector">
 <code>MetacellsGraphs.DataSources.get_is_mitochondrial_vector
+</code>
+</a>
+</li>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_is_pertinent_marker_vector">
+<code>MetacellsGraphs.DataSources.get_is_pertinent_marker_vector
 </code>
 </a>
 </li>

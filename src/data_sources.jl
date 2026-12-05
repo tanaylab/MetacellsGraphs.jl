@@ -887,20 +887,22 @@ function get_is_in_neighborhood_vector(
     block::AbstractString,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
 )::Union{AbstractVector{Bool}, BitVector}
-    is_in_neighborhood_per_block = column_vector(
-        get_axes_matrix(
-            daf;
-            rows_axis = "block",
-            columns_axis = "block",
-            query_suffix = ":: is_in_neighborhood",
-            column_entries = [block],
-        ),
+    is_in_neighborhood_matrix = get_axes_matrix(
+        daf;
+        rows_axis = "block",
+        columns_axis = "block",
+        query_suffix = ":: is_in_neighborhood",
+        column_entries = [block],
     )
     if axis == "block"
-        return is_in_neighborhood_per_block
+        return Core.invokelatest(vec, is_in_neighborhood_matrix)
     else
-        neighborhood_blocks = Set(axis_vector(daf, "block")[is_in_neighborhood_per_block])
-        return in.(get_block_vector(daf; axis, via), Ref(neighborhood_blocks))
+        return Core.invokelatest(
+            is_in_selected_names,
+            get_block_vector(daf; axis, via),
+            axis_vector(daf, "block"),
+            is_in_neighborhood_matrix,
+        )::BitVector
     end
 end
 
@@ -934,27 +936,34 @@ function get_is_in_environment_vector(
             "of the daf data: $(daf.name)",
         )
     end
-    is_in_environment_per_metacell = column_vector(
-        get_axes_matrix(
-            daf;
-            rows_axis = "metacell",
-            columns_axis = "block",
-            query_suffix = ":: is_in_environment",
-            column_entries = [block],
-        ),
+    is_in_environment_matrix = get_axes_matrix(
+        daf;
+        rows_axis = "metacell",
+        columns_axis = "block",
+        query_suffix = ":: is_in_environment",
+        column_entries = [block],
     )
     if axis == "metacell"
-        return is_in_environment_per_metacell
+        return Core.invokelatest(vec, is_in_environment_matrix)
     else
-        environment_metacells = Set(axis_vector(daf, "metacell")[is_in_environment_per_metacell])
-        metacell_per_entry = get_axis_vector(daf; axis, query_suffix = ": metacell", via)
-        return in.(metacell_per_entry, Ref(environment_metacells))
+        return Core.invokelatest(
+            is_in_selected_names,
+            get_axis_vector(daf; axis, query_suffix = ": metacell", via),
+            axis_vector(daf, "metacell"),
+            is_in_environment_matrix,
+        )::BitVector
     end
 end
 
-# The only column of a single-column `matrix`, as a vector. A function barrier for its type.
-function column_vector(matrix::AbstractMatrix)::AbstractVector
-    return vec(matrix)
+# Whether the name of each entry (in the `name_per_entry`) is one of the `names` which the only column of the
+# `is_selected_matrix` selects.
+function is_in_selected_names(
+    name_per_entry::AbstractVector{<:AbstractString},
+    names::AbstractVector{<:AbstractString},
+    is_selected_matrix::AbstractMatrix{Bool},
+)::BitVector
+    selected_names = Set(names[vec(is_selected_matrix)])
+    return in.(name_per_entry, Ref(selected_names))
 end
 
 """

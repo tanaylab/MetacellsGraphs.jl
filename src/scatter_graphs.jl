@@ -264,10 +264,49 @@ function put_differential_expression_values!(
 )::Nothing
     @assert max_q_value > 0
     @assert labels_count >= 0
+    Core.invokelatest(
+        put_differential_expression_columns!,
+        graph;
+        gene_names = report[!, "gene"],
+        x_UMIs_per_gene = report[!, "x_UMIs"],
+        y_UMIs_per_gene = report[!, "y_UMIs"],
+        x_fraction_per_gene = report[!, "x_fraction"],
+        y_fraction_per_gene = report[!, "y_fraction"],
+        fold_per_gene = report[!, "fold"],
+        q_value_per_gene = report[!, "q_value"],
+        is_lateral_per_gene = report[!, "is_lateral"],
+        x_title,
+        y_title,
+        log_base,
+        percent,
+        max_q_value,
+        labels_count,
+    )::Nothing
+    return nothing
+end
 
+# Put the columns of a differential expression report into the `graph` (see `put_differential_expression_values!`). A
+# function barrier for the columns' types.
+function put_differential_expression_columns!(
+    graph::PointsGraph;
+    gene_names::AbstractVector{<:AbstractString},
+    x_UMIs_per_gene::AbstractVector{<:Real},
+    y_UMIs_per_gene::AbstractVector{<:Real},
+    x_fraction_per_gene::AbstractVector{<:Real},
+    y_fraction_per_gene::AbstractVector{<:Real},
+    fold_per_gene::AbstractVector{<:Real},
+    q_value_per_gene::AbstractVector{<:Real},
+    is_lateral_per_gene::AbstractVector{Bool},
+    x_title::AbstractString,
+    y_title::AbstractString,
+    log_base::LogBase,
+    percent::Bool,
+    max_q_value::Real,
+    labels_count::Integer,
+)::Nothing
     entities = points_entities(graph)
-    put_vector_names_data!(entities, report.gene)
-    for (title, UMIs) in ((x_title, report.x_UMIs), (y_title, report.y_UMIs))
+    put_vector_names_data!(entities, gene_names)
+    for (title, UMIs) in ((x_title, x_UMIs_per_gene), (y_title, y_UMIs_per_gene))
         put_vector_data!(entities, UMIs; title = "$(title) UMIs", hover_format = SIZE_HOVER_FORMAT_FOR_GRAPHS)
     end
     fraction_hover_format = log_hover_format(
@@ -276,8 +315,8 @@ function put_differential_expression_values!(
         percent,
     )
     for (sinks, title, fractions) in (
-        (x_axis_vector_fields(graph), x_title, report.x_fraction),
-        (y_axis_vector_fields(graph), y_title, report.y_fraction),
+        (x_axis_vector_fields(graph), x_title, x_fraction_per_gene),
+        (y_axis_vector_fields(graph), y_title, y_fraction_per_gene),
     )
         put_vector_data!(
             sinks,
@@ -286,11 +325,11 @@ function put_differential_expression_values!(
             hover_format = fraction_hover_format,
         )
     end
-    put_vector_data!(entities, report.q_value; title = "q value", hover_format = scientific_format(; digits = 2))
-    put_vector_data!(entities, report.is_lateral; title = "is_lateral")
+    put_vector_data!(entities, q_value_per_gene; title = "q value", hover_format = scientific_format(; digits = 2))
+    put_vector_data!(entities, is_lateral_per_gene; title = "is_lateral")
 
-    is_significant_per_gene = report.q_value .< max_q_value
-    has_laterals = any(report.is_lateral)
+    is_significant_per_gene = q_value_per_gene .< max_q_value
+    has_laterals = any(is_lateral_per_gene)
     insignificant = "q >= $(max_q_value)"
     lateral = "q < $(max_q_value) (lateral)"
     pertinent = has_laterals ? "q < $(max_q_value) (pertinent)" : "q < $(max_q_value)"
@@ -301,7 +340,7 @@ function put_differential_expression_values!(
             lateral
         else
             pertinent
-        end for (is_significant, is_lateral) in zip(is_significant_per_gene, report.is_lateral)
+        end for (is_significant, is_lateral) in zip(is_significant_per_gene, is_lateral_per_gene)
     ]
 
     # SomeGraphs draws the categories in the order of the palette, so the last ones are drawn on top.
@@ -316,9 +355,9 @@ function put_differential_expression_values!(
     put_category_configuration!(colors, color_per_significance)
 
     significant_indices = findall(is_significant_per_gene)
-    fold_order = sortperm(report.fold[significant_indices])
+    fold_order = sortperm(fold_per_gene[significant_indices])
     n_labels_per_side = min(labels_count, length(significant_indices))
-    label_direction_per_gene = Vector{Maybe{LabelDirection}}(nothing, nrow(report))
+    label_direction_per_gene = Vector{Maybe{LabelDirection}}(nothing, length(gene_names))
     for position in vcat(fold_order[1:n_labels_per_side], fold_order[(end - n_labels_per_side + 1):end])
         label_direction_per_gene[significant_indices[position]] = AwayFromRisingDiagonalDirection
     end

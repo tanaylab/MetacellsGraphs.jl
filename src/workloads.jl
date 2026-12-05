@@ -90,6 +90,7 @@ function run_workload()::Nothing
             graph_to_json(points)
 
             entries = Core.invokelatest(get_axis_entries_vector, daf; axis)
+            Core.invokelatest(get_is_marker_vector, daf)
             Core.invokelatest(
                 get_differential_expression_report,
                 daf;
@@ -107,14 +108,14 @@ function run_workload()::Nothing
             )
             Core.invokelatest(
                 get_differential_expression_report_of_UMIs;
-                gene_names = report.gene,
-                x_UMIs_per_gene = report.x_UMIs,
-                y_UMIs_per_gene = report.y_UMIs,
+                gene_names = report[!, "gene"],
+                x_UMIs_per_gene = report[!, "x_UMIs"],
+                y_UMIs_per_gene = report[!, "y_UMIs"],
                 x_total_UMIs = UInt64(1000),
                 y_total_UMIs = UInt64(1000),
-                is_lateral_per_gene = report.is_lateral,
+                is_lateral_per_gene = report[!, "is_lateral"],
             )
-            points = points_graph()
+            points = Core.invokelatest(points_graph)
             Core.invokelatest(put_differential_expression_values!, points, report)
             Core.invokelatest(put_differential_expression_configuration!, points.configuration)
             graph_to_json(points)

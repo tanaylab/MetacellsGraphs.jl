@@ -329,6 +329,238 @@ fill_type!(points_colors_vector_fields(graph), daf)
 </article>
 <article>
 <details class="docstring" open="true">
+<summary id="MetacellsGraphs.ScatterGraphs.differential_expression_graph">
+<a class="docstring-binding" href="#MetacellsGraphs.ScatterGraphs.differential_expression_graph">
+<code>MetacellsGraphs.ScatterGraphs.differential_expression_graph
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">differential_expression_graph(
+    daf::DafReader;
+    axis::AbstractString = &quot;metacell&quot;,
+    x_entries::Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}},
+    y_entries::Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}},
+    x_title::AbstractString = &quot;X&quot;,
+    y_title::AbstractString = &quot;Y&quot;,
+    genes::Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}} = get_is_marker_vector(daf),
+    gene_fraction_regularization::Real = 1.0e-5,
+    log_base::LogBase = Log10Base,
+    percent::Bool = true,
+    same_scale::Bool = true,
+    maximum_fraction::Maybe{Real} = 0.01,
+    band_fold::Maybe{Real} = 3.0,
+    min_significant_gene_UMIs::Integer = 40,
+    max_q_value::Real = 0.05,
+    labels_count::Integer = 10,
+)::PointsGraph
+</code>
+</pre>
+<p>The expression of the 
+<code>genes
+</code> in two groups of entries of the 
+<code>axis
+</code>, a point per gene: its fraction in the 
+<code>x_entries
+</code> against its fraction in the 
+<code>y_entries
+</code>, on log scale. The 
+<code>x_title
+</code> and the 
+<code>y_title
+</code> name the two groups.
+</p>
+<p>This gets the report of the 
+<code>daf
+</code> by 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_differential_expression_report">
+<code>get_differential_expression_report
+</code>
+</a> (see there for the groups, the 
+<code>genes
+</code>, the 
+<code>gene_fraction_regularization
+</code> and the 
+<code>min_significant_gene_UMIs
+</code>). Then it shows the report by 
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.put_differential_expression_values!">
+<code>put_differential_expression_values!
+</code>
+</a> and 
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.put_differential_expression_configuration!">
+<code>put_differential_expression_configuration!
+</code>
+</a> (see there for the rest). If none of the 
+<code>genes
+</code> has enough UMIs to be shown, this is an error rather than an empty graph.
+</p>
+<p>Unlike the other graphs here, this one colors its points: whether each gene differs significantly between the groups is part of what the graph is about.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.ScatterGraphs.put_differential_expression_values!">
+<a class="docstring-binding" href="#MetacellsGraphs.ScatterGraphs.put_differential_expression_values!">
+<code>MetacellsGraphs.ScatterGraphs.put_differential_expression_values!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">put_differential_expression_values!(
+    graph::PointsGraph,
+    report::DataFrame;
+    x_title::AbstractString = &quot;X&quot;,
+    y_title::AbstractString = &quot;Y&quot;,
+    log_base::LogBase = Log10Base,
+    percent::Bool = true,
+    max_q_value::Real = 0.05,
+    labels_count::Integer = 10,
+)::Nothing
+</code>
+</pre>
+<p>Put a differential expression 
+<code>report
+</code> (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_differential_expression_report">
+<code>get_differential_expression_report
+</code>
+</a>) into the 
+<code>graph
+</code>, a point per gene, named after the gene. The 
+<code>x
+</code> of a gene is its fraction in the X group, and its 
+<code>y
+</code> is its fraction in the Y group. The 
+<code>x_title
+</code> and the 
+<code>y_title
+</code> name the groups.
+</p>
+<p>The color of a gene says whether its q value is below the 
+<code>max_q_value
+</code>. An insignificant gene is grey. A significant gene is blue if it is lateral, and red otherwise. For a 
+<code>max_q_value
+</code> of 0.05, the legend says 
+<code>q &gt;= 0.05
+</code>, 
+<code>q &lt; 0.05 (lateral)
+</code> and 
+<code>q &lt; 0.05 (pertinent)
+</code>. If none of the genes is lateral, it says just 
+<code>q &lt; 0.05
+</code> for the red genes. The red genes are drawn on top of the blue ones, which are drawn on top of the grey ones.
+</p>
+<p>The 
+<code>labels_count
+</code> significant genes with the highest folds are labeled by their names, and so are the 
+<code>labels_count
+</code> significant genes with the lowest folds. Each label points away from the rising diagonal of the shown data (see 
+<code>SomeGraphs
+</code>&#39; 
+<code>LabelDirection
+</code>).
+</p>
+<p>The hover of a gene gives its UMIs and its fraction in each group, its q value, and whether it is lateral. If 
+<code>percent
+</code>, the fractions are shown as percents. Each fraction is followed by its exponent in the 
+<code>log_base
+</code>, as in 
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.gene_gene_graph">
+<code>gene_gene_graph
+</code>
+</a>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.ScatterGraphs.put_differential_expression_configuration!">
+<a class="docstring-binding" href="#MetacellsGraphs.ScatterGraphs.put_differential_expression_configuration!">
+<code>MetacellsGraphs.ScatterGraphs.put_differential_expression_configuration!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">put_differential_expression_configuration!(
+    configuration::PointsGraphConfiguration;
+    x_title::AbstractString = &quot;X&quot;,
+    y_title::AbstractString = &quot;Y&quot;,
+    gene_fraction_regularization::Real = 1.0e-5,
+    log_base::LogBase = Log10Base,
+    percent::Bool = true,
+    same_scale::Bool = true,
+    maximum_fraction::Maybe{Real} = 0.01,
+    band_fold::Maybe{Real} = 3.0,
+)::Nothing
+</code>
+</pre>
+<p>Show the genes put by 
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.put_differential_expression_values!">
+<code>put_differential_expression_values!
+</code>
+</a>: their fractions in the X group on the 
+<code>x
+</code> axis, and in the Y group on the 
+<code>y
+</code> axis. The axes are titled by the 
+<code>x_title
+</code> and the 
+<code>y_title
+</code>, followed by 
+<code>percent
+</code> (if 
+<code>percent
+</code>) or 
+<code>fraction
+</code>. Both show expression levels (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.put_expression_level_configuration!">
+<code>put_expression_level_configuration!
+</code>
+</a>) on a log scale of the 
+<code>log_base
+</code>. The 
+<code>same_scale
+</code> and the 
+<code>maximum_fraction
+</code> are as in 
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.gene_gene_graph">
+<code>gene_gene_graph
+</code>
+</a>.
+</p>
+<p>Diagonal bands show how far the fraction of a gene in Y is from its fraction in X. A solid line is where they are equal. Dashed lines are where Y is 
+<code>2^band_fold
+</code> times X, and where it is 
+<code>2^-band_fold
+</code> times X (the fold is in log base 2, and the fractions are regularized, as in the report). If the 
+<code>band_fold
+</code> is 
+<code>nothing
+</code>, there are no bands.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
 <summary id="MetacellsGraphs.ScatterGraphs.umap_graph">
 <a class="docstring-binding" href="#MetacellsGraphs.ScatterGraphs.umap_graph">
 <code>MetacellsGraphs.ScatterGraphs.umap_graph
@@ -479,6 +711,12 @@ fill_type!(points_colors_vector_fields(graph), daf)
 </a>
 </li>
 <li>
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.differential_expression_graph">
+<code>MetacellsGraphs.ScatterGraphs.differential_expression_graph
+</code>
+</a>
+</li>
+<li>
 <a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.gene_base_delta_correlations_graph">
 <code>MetacellsGraphs.ScatterGraphs.gene_base_delta_correlations_graph
 </code>
@@ -487,6 +725,18 @@ fill_type!(points_colors_vector_fields(graph), daf)
 <li>
 <a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.gene_gene_graph">
 <code>MetacellsGraphs.ScatterGraphs.gene_gene_graph
+</code>
+</a>
+</li>
+<li>
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.put_differential_expression_configuration!">
+<code>MetacellsGraphs.ScatterGraphs.put_differential_expression_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.put_differential_expression_values!">
+<code>MetacellsGraphs.ScatterGraphs.put_differential_expression_values!
 </code>
 </a>
 </li>
