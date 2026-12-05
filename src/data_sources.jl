@@ -895,7 +895,7 @@ function get_is_in_neighborhood_vector(
         column_entries = [block],
     )
     if axis == "block"
-        return Core.invokelatest(vec, is_in_neighborhood_matrix)
+        return Core.invokelatest(column_vector, is_in_neighborhood_matrix)
     else
         return Core.invokelatest(
             is_in_selected_names,
@@ -944,7 +944,7 @@ function get_is_in_environment_vector(
         column_entries = [block],
     )
     if axis == "metacell"
-        return Core.invokelatest(vec, is_in_environment_matrix)
+        return Core.invokelatest(column_vector, is_in_environment_matrix)
     else
         return Core.invokelatest(
             is_in_selected_names,
@@ -953,6 +953,11 @@ function get_is_in_environment_vector(
             is_in_environment_matrix,
         )::BitVector
     end
+end
+
+# The only column of a single-column `matrix`, as a vector. A function barrier for its type.
+function column_vector(matrix::AbstractMatrix)::AbstractVector
+    return vec(matrix)
 end
 
 # Whether the name of each entry (in the `name_per_entry`) is one of the `names` which the only column of the
