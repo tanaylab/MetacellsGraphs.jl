@@ -151,6 +151,11 @@ function run_workload()::Nothing
             )
             graph_to_json(differential_expression)
             Core.invokelatest(add_differential_expression_default_sizes!, Core.invokelatest(points_graph))
+            Core.invokelatest(
+                put_fixed_size_configuration!,
+                points_sizes_vector_fields(Core.invokelatest(points_graph));
+                size = 8,
+            )
 
             for heatmap in (
                 Core.invokelatest(genes_heatmap_graph, daf; axis),

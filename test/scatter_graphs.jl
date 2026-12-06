@@ -224,6 +224,17 @@ nested_test("scatter_graphs") do
             graph = umap_graph(daf)
             add_umap_default_sizes!(graph, daf)
             @test graph.data.points.sizes.vector == UInt32[10, 20, 30, 40]
+
+            # Genes have their own fixed size, and an axis without one is an error.
+            graph = points_graph()
+            add_umap_default_sizes!(graph, daf; axis = "gene")
+            @test graph.configuration.points.sizes.fixed == GENE_POINT_SIZE_FOR_GRAPHS
+            add_axis!(daf, "cell", ["C1", "C2"])
+            @test_throws "no default point size for the axis: cell" add_umap_default_sizes!(
+                points_graph(),
+                daf;
+                axis = "cell",
+            )
             return nothing
         end
     end
