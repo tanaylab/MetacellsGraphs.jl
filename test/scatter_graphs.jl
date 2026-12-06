@@ -149,23 +149,30 @@ nested_test("scatter_graphs") do
             end
         end
 
-        # The default colors and sizes are those the data has: none until the types and the numbers of cells are set,
-        # and the blocks have no types.
+        # The default colors and sizes are those the data has. The points are uncolored until the types are set, and
+        # until the numbers of cells are set they get the fixed size of their axis. The blocks have no types.
         nested_test("defaults") do
             graph = gene_gene_graph(daf; x_gene = "A", y_gene = "B")
             add_gene_gene_default_colors!(graph, daf)
             add_gene_gene_default_sizes!(graph, daf)
             @test graph.data.points.colors.vector === nothing
             @test graph.data.points.sizes.vector === nothing
+            @test graph.configuration.points.sizes.fixed == METACELL_POINT_SIZE_FOR_GRAPHS
+
+            graph = gene_gene_graph(daf; axis = "block", x_gene = "A", y_gene = "B")
+            add_gene_gene_default_sizes!(graph, daf; axis = "block")
+            @test graph.configuration.points.sizes.fixed == BLOCK_POINT_SIZE_FOR_GRAPHS
 
             add_axis!(daf, "type", ["X", "Y"])
             set_vector!(daf, "metacell", "type", ["X", "X", "Y", "Y"])
             set_vector!(daf, "metacell", "n_cells", UInt32[10, 20, 30, 40])
             set_vector!(daf, "block", "n_cells", UInt32[30, 70])
+            graph = gene_gene_graph(daf; x_gene = "A", y_gene = "B")
             add_gene_gene_default_colors!(graph, daf)
             add_gene_gene_default_sizes!(graph, daf)
             @test graph.data.points.colors.vector == ["X", "X", "Y", "Y"]
             @test graph.data.points.sizes.vector == UInt32[10, 20, 30, 40]
+            @test graph.configuration.points.sizes.fixed === nothing
 
             graph = gene_gene_graph(daf; axis = "block", x_gene = "A", y_gene = "B")
             add_gene_gene_default_colors!(graph, daf; axis = "block")
@@ -204,6 +211,19 @@ nested_test("scatter_graphs") do
             @test graph.data.x.vector == Float32[0.5, 2.5]
             @test graph.data.y.vector == Float32[2.5, 0.5]
             @test graph.data.points.entities.names == ["B1", "B2"]
+            return nothing
+        end
+
+        # The default sizes are the numbers of cells, or the fixed size of the axis without them.
+        nested_test("defaults") do
+            graph = umap_graph(daf)
+            add_umap_default_sizes!(graph, daf)
+            @test graph.configuration.points.sizes.fixed == METACELL_POINT_SIZE_FOR_GRAPHS
+
+            set_vector!(daf, "metacell", "n_cells", UInt32[10, 20, 30, 40])
+            graph = umap_graph(daf)
+            add_umap_default_sizes!(graph, daf)
+            @test graph.data.points.sizes.vector == UInt32[10, 20, 30, 40]
             return nothing
         end
     end
@@ -387,10 +407,24 @@ nested_test("scatter_graphs") do
             return nothing
         end
 
-        # The default sizes are the UMIs of each gene pooled over both groups.
+        # The default sizes are the small fixed size of genes, since there are many of them.
         nested_test("default_sizes") do
             graph = differential_expression_graph(groups_daf; x_entries, y_entries)
-            add_differential_expression_default_sizes!(graph, groups_daf; x_entries, y_entries)
+            add_differential_expression_default_sizes!(graph)
+            @test graph.data.points.sizes.vector === nothing
+            @test graph.configuration.points.sizes.fixed == GENE_POINT_SIZE_FOR_GRAPHS
+            graph_to_figure(graph)
+            return nothing
+        end
+
+        # The genes may be sized by their UMIs pooled over both groups.
+        nested_test("pooled_UMIs") do
+            graph = differential_expression_graph(groups_daf; x_entries, y_entries)
+            fill_pooled_UMIs!(
+                points_sizes_vector_fields(graph),
+                groups_daf;
+                pooled_entries = vcat(x_entries, y_entries),
+            )
             @test graph.data.points.sizes.vector == UInt64[880, 880, 1200, 440]
             @test graph.configuration.points.sizes.title == "pooled UMIs"
             @test graph.configuration.points.sizes.scale.log_base == Log10Base

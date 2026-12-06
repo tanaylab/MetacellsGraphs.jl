@@ -15,6 +15,7 @@ module ScatterGraphs
 export add_differential_expression_default_sizes!
 export add_gene_gene_default_colors!
 export add_gene_gene_default_sizes!
+export add_umap_default_sizes!
 export differential_expression_graph
 export gene_base_delta_correlations_graph
 export gene_gene_graph
@@ -131,41 +132,66 @@ end
 
 Add the default sizes of the points (the entries of the `axis`) of a [`gene_gene_graph`](@ref) of the `daf`: the number
 of cells of each entry (see [`fill_n_cells!`](@ref MetacellsGraphs.DataSources.fill_n_cells!)). The `axis` must be the
-one the graph was made for. If the `daf` doesn't have the numbers of cells, the points are left unsized.
+one the graph was made for. If the `daf` doesn't have the numbers of cells, the points get the fixed size of the entries
+of the `axis` (see [`METACELL_POINT_SIZE_FOR_GRAPHS`](@ref MetacellsGraphs.DataSources.METACELL_POINT_SIZE_FOR_GRAPHS)
+and [`BLOCK_POINT_SIZE_FOR_GRAPHS`](@ref MetacellsGraphs.DataSources.BLOCK_POINT_SIZE_FOR_GRAPHS)).
 """
 function add_gene_gene_default_sizes!(graph::PointsGraph, daf::DafReader; axis::AbstractString = "metacell")::Nothing
-    if has_vector(daf, axis, "n_cells")
-        fill_n_cells!(points_sizes_vector_fields(graph), daf; axis)
-    end
+    add_entries_default_sizes!(graph, daf; axis)
     return nothing
 end
 
 """
-    add_differential_expression_default_sizes!(
+    add_umap_default_sizes!(
         graph::PointsGraph,
         daf::DafReader;
         axis::AbstractString = "metacell",
-        x_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
-        y_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
     )::Nothing
 
-Add the default sizes of the points (the genes) of a [`differential_expression_graph`](@ref) of the `daf`: the UMIs of
-each gene, pooled over both groups of entries of the `axis` (see
-[`fill_pooled_UMIs!`](@ref MetacellsGraphs.DataSources.fill_pooled_UMIs!)). The `axis`, the `x_entries` and the
-`y_entries` must be the ones the graph was made for.
+Add the default sizes of the points (the entries of the `axis`) of a [`umap_graph`](@ref) of the `daf`, as
+[`add_gene_gene_default_sizes!`](@ref) does: the number of cells of each entry, or, if the `daf` doesn't have them, the
+fixed size of the entries of the `axis`.
 """
-function add_differential_expression_default_sizes!(
-    graph::PointsGraph,
-    daf::DafReader;
-    axis::AbstractString = "metacell",
-    x_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
-    y_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
-)::Nothing
-    pooled_entries = vcat(
-        get_axis_entries_vector(daf; axis, entries = x_entries),
-        get_axis_entries_vector(daf; axis, entries = y_entries),
-    )
-    fill_pooled_UMIs!(points_sizes_vector_fields(graph), daf; pooled_axis = axis, pooled_entries)
+function add_umap_default_sizes!(graph::PointsGraph, daf::DafReader; axis::AbstractString = "metacell")::Nothing
+    add_entries_default_sizes!(graph, daf; axis)
+    return nothing
+end
+
+# Size the points of a graph with a point per entry of the `axis` by the number of cells of each entry, or, if the `daf`
+# doesn't have them, by the fixed size of the entries of the `axis`.
+function add_entries_default_sizes!(graph::PointsGraph, daf::DafReader; axis::AbstractString)::Nothing
+    sizes = points_sizes_vector_fields(graph)
+    if has_vector(daf, axis, "n_cells")
+        fill_n_cells!(sizes, daf; axis)
+    else
+        put_fixed_size_configuration!(sizes; size = axis_point_size(axis))
+    end
+    return nothing
+end
+
+# The fixed size of the points of a graph with a point per entry of the `axis`.
+function axis_point_size(axis::AbstractString)::Int
+    if axis == "metacell"
+        return METACELL_POINT_SIZE_FOR_GRAPHS
+    elseif axis == "block"
+        return BLOCK_POINT_SIZE_FOR_GRAPHS
+    elseif axis == "gene"
+        return GENE_POINT_SIZE_FOR_GRAPHS
+    else
+        error("no default point size for the axis: $(axis)")
+    end
+end
+
+"""
+    add_differential_expression_default_sizes!(graph::PointsGraph)::Nothing
+
+Add the default sizes of the points (the genes) of a [`differential_expression_graph`](@ref): the fixed size of genes
+(see [`GENE_POINT_SIZE_FOR_GRAPHS`](@ref MetacellsGraphs.DataSources.GENE_POINT_SIZE_FOR_GRAPHS)), since such a graph
+has many points. To size the genes by data instead, fill their sizes (e.g. by their UMIs pooled over both groups, see
+[`fill_pooled_UMIs!`](@ref MetacellsGraphs.DataSources.fill_pooled_UMIs!)).
+"""
+function add_differential_expression_default_sizes!(graph::PointsGraph)::Nothing
+    put_fixed_size_configuration!(points_sizes_vector_fields(graph); size = GENE_POINT_SIZE_FOR_GRAPHS)
     return nothing
 end
 

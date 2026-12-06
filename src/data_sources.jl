@@ -61,6 +61,7 @@ module DataSources
 
 # The data sources generated from the table of each display bucket (e.g. `fill_n_cells!`) are exported where they are
 # defined, by `define_bucket_data_sources`.
+export BLOCK_POINT_SIZE_FOR_GRAPHS
 export CORRELATION_HOVER_FORMAT_FOR_GRAPHS
 export EMPTY_CATEGORY_COLOR
 export EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS
@@ -92,6 +93,7 @@ export fill_size!
 export fill_umap!
 export FOLD_HOVER_FORMAT_FOR_GRAPHS
 export GENE_FRACTION_REGULARIZATION_FOR_GRAPHS
+export GENE_POINT_SIZE_FOR_GRAPHS
 export get_axes_matrix
 export get_axis_entries_vector
 export get_axis_vector
@@ -134,6 +136,7 @@ export get_vector_query
 export MAX_FOLD_FOR_GRAPHS
 export MAXIMUM_GENE_FRACTION_FOR_GRAPHS
 export MEAN_SIZE_HOVER_FORMAT_FOR_GRAPHS
+export METACELL_POINT_SIZE_FOR_GRAPHS
 export MOST_CORRELATED_GENES_COUNT_FOR_GRAPHS
 export put_boolean_configuration!
 export put_boolean_values!
@@ -186,6 +189,26 @@ The number of the genes most correlated with a gene which are offered to pick fr
 [`get_most_correlated_gene_indices`](@ref)).
 """
 MOST_CORRELATED_GENES_COUNT_FOR_GRAPHS::Int = 200
+
+"""
+The default size (in pixels) of the points of a graph with a point per gene, when it isn't sized by data (e.g. a
+[`differential_expression_graph`](@ref MetacellsGraphs.ScatterGraphs.differential_expression_graph)). Such graphs have
+many points, so they are small.
+"""
+GENE_POINT_SIZE_FOR_GRAPHS::Int = 6
+
+"""
+The default size (in pixels) of the points of a graph with a point per metacell, when it isn't sized by data (e.g. a
+[`gene_gene_graph`](@ref MetacellsGraphs.ScatterGraphs.gene_gene_graph) of a data set without numbers of cells).
+"""
+METACELL_POINT_SIZE_FOR_GRAPHS::Int = 8
+
+"""
+The default size (in pixels) of the points of a graph with a point per block, when it isn't sized by data (e.g. a
+[`gene_gene_graph`](@ref MetacellsGraphs.ScatterGraphs.gene_gene_graph) of the blocks of a data set without numbers of
+cells).
+"""
+BLOCK_POINT_SIZE_FOR_GRAPHS::Int = 10
 
 """
 The `hover_format` of a size (a count): a whole number.

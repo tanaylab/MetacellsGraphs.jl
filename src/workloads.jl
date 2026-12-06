@@ -143,14 +143,14 @@ function run_workload()::Nothing
                 genes = Core.invokelatest(get_is_pertinent_marker_vector, daf),
             )
             Core.invokelatest(
-                add_differential_expression_default_sizes!,
-                differential_expression,
+                fill_pooled_UMIs!,
+                points_sizes_vector_fields(differential_expression),
                 daf;
-                axis,
-                x_entries,
-                y_entries,
+                pooled_axis = axis,
+                pooled_entries = x_entries .| y_entries,
             )
             graph_to_json(differential_expression)
+            Core.invokelatest(add_differential_expression_default_sizes!, Core.invokelatest(points_graph))
 
             for heatmap in (
                 Core.invokelatest(genes_heatmap_graph, daf; axis),
