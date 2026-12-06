@@ -969,6 +969,21 @@ nested_test("data_sources") do
             return nothing
         end
 
+        # Sparse UMIs (as of cells) are pooled over their nonzeros, to the same sums.
+        nested_test("sparse") do
+            sparse_UMIs = sparse(UInt32[
+                10 20 30 40
+                40 30 20 10
+                0 5 0 5
+            ])
+            set_matrix!(daf, "gene", "metacell", "UMIs", sparse_UMIs; overwrite = true)
+            @test get_pooled_UMIs_vector(daf; pooled_entries = ["M1", "M4"], entries = ["C", "A"]) == UInt64[5, 50]
+            report = get_differential_expression_report(daf; x_entries = ["M1", "M2"], y_entries = ["M3", "M4"])
+            @test report.x_UMIs == x_UMIs[1:2]
+            @test report.y_UMIs == y_UMIs[1:2]
+            return nothing
+        end
+
         # The fraction of each gene, pooled over some of the metacells, is the report's fraction of its group.
         nested_test("pooled_fraction") do
             @test get_pooled_fraction_vector(daf; pooled_entries = ["M1", "M2"]) == x_fraction

@@ -159,8 +159,11 @@ using DataFrames
 using Metacells
 using OrderedCollections
 using SomeGraphs
+using SparseArrays
 using Statistics
 using TanayLabUtilities
+
+import SparseArrays.AbstractSparseMatrixCSC
 
 """
 The regularization added to a gene fraction before taking its log.
@@ -805,14 +808,13 @@ function get_pooled_UMIs_vector(
     pooled_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
 )::Vector{UInt64}
-    UMIs_per_gene_per_entry =
-        get_axes_matrix(daf; rows_axis = "gene", columns_axis = pooled_axis, query_suffix = ":: UMIs")
+    UMIs_per_gene_per_entry = get_matrix(daf, "gene", pooled_axis, "UMIs").array
     pooled_indices = if pooled_entries === nothing
         collect(1:axis_length(daf, pooled_axis))
     else
         entries_index_vector(daf, pooled_axis, pooled_entries)
     end
-    UMIs_per_gene = group_UMIs_per_gene(UMIs_per_gene_per_entry, pooled_indices)
+    UMIs_per_gene = Core.invokelatest(group_UMIs_per_gene, UMIs_per_gene_per_entry, pooled_indices)::Vector{UInt64}
     if entries === nothing
         return UMIs_per_gene
     else
@@ -2336,12 +2338,12 @@ The report has a row for each of the `genes` whose UMIs in the two groups add up
         )
     end
 
-    UMIs_per_gene_per_entry = get_axes_matrix(daf; rows_axis = "gene", columns_axis = axis, query_suffix = ":: UMIs")
+    UMIs_per_gene_per_entry = get_matrix(daf, "gene", axis, "UMIs").array
     total_UMIs_per_entry = get_axis_vector(daf; axis, query_suffix = ": total_UMIs")
     return get_differential_expression_report_of_UMIs(;
         gene_names = axis_vector(daf, "gene"),
-        x_UMIs_per_gene = group_UMIs_per_gene(UMIs_per_gene_per_entry, x_indices),
-        y_UMIs_per_gene = group_UMIs_per_gene(UMIs_per_gene_per_entry, y_indices),
+        x_UMIs_per_gene = Core.invokelatest(group_UMIs_per_gene, UMIs_per_gene_per_entry, x_indices)::Vector{UInt64},
+        y_UMIs_per_gene = Core.invokelatest(group_UMIs_per_gene, UMIs_per_gene_per_entry, y_indices)::Vector{UInt64},
         x_total_UMIs = sum(total_UMIs_per_entry[x_indices]),
         y_total_UMIs = sum(total_UMIs_per_entry[y_indices]),
         is_lateral_per_gene = get_is_lateral_vector(daf),
@@ -2434,12 +2436,32 @@ function names_index_vector(
 end
 
 # The UMIs of each gene in a group of entries: the sum of its `UMIs_per_gene_per_entry` in the entries of the
-# `indices`. The sums are 64-bit, since a gene's UMIs in a large group may pass 2^32.
+# `indices`. The sums are 64-bit, since a gene's UMIs in a large group may pass 2^32. A sparse matrix (e.g. of cells)
+# is summed over its nonzeros, and never made dense.
 function group_UMIs_per_gene(
     UMIs_per_gene_per_entry::AbstractMatrix{<:Real},
     indices::AbstractVector{<:Integer},
 )::Vector{UInt64}
     return vec(sum(UInt64, view(UMIs_per_gene_per_entry, :, indices); dims = 2))
+end
+
+function group_UMIs_per_gene(
+    UMIs_per_gene_per_entry::AbstractSparseMatrixCSC{<:Real},
+    indices::AbstractVector{<:Integer},
+)::Vector{UInt64}
+    UMIs_per_gene = zeros(UInt64, size(UMIs_per_gene_per_entry, 1))
+    gene_index_per_position = rowvals(UMIs_per_gene_per_entry)
+    UMIs_per_position = nonzeros(UMIs_per_gene_per_entry)
+    for entry_index in indices
+        for position in nzrange(UMIs_per_gene_per_entry, entry_index)
+            UMIs_per_gene[gene_index_per_position[position]] += UMIs_per_position[position]
+        end
+    end
+    return UMIs_per_gene
+end
+
+function group_UMIs_per_gene(UMIs_per_gene_per_entry::ReadOnlyArray, indices::AbstractVector{<:Integer})::Vector{UInt64}
+    return group_UMIs_per_gene(parent(UMIs_per_gene_per_entry), indices)
 end
 
 # The indices of the `entries` of an `axis`, given by their names, their indices or a mask, as a vector of indices.
