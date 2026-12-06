@@ -123,6 +123,13 @@ MetacellsGraphs.DataSources.fill_genes_fold_matrix!
 MetacellsGraphs.DataSources.get_genes_fold_matrix
 ```
 
+### Pooled Gene Expression
+
+```@docs
+MetacellsGraphs.DataSources.fill_pooled_fraction!
+MetacellsGraphs.DataSources.get_pooled_fraction_vector
+```
+
 ## Differential Expression
 
 ```@docs
@@ -210,6 +217,13 @@ MetacellsGraphs.DataSources.fill_mean_total_UMIs_per_metacell!
 MetacellsGraphs.DataSources.get_mean_total_UMIs_per_metacell_vector
 MetacellsGraphs.DataSources.fill_mean_total_UMIs_per_cell!
 MetacellsGraphs.DataSources.get_mean_total_UMIs_per_cell_vector
+```
+
+### Pooled UMIs
+
+```@docs
+MetacellsGraphs.DataSources.fill_pooled_UMIs!
+MetacellsGraphs.DataSources.get_pooled_UMIs_vector
 ```
 
 ## Blocks

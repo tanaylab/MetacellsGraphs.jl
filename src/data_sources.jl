@@ -86,6 +86,8 @@ export fill_mean_cells_per_metacell!
 export fill_mean_total_UMIs_per_cell!
 export fill_mean_total_UMIs_per_metacell!
 export fill_module_regulators_hovers!
+export fill_pooled_fraction!
+export fill_pooled_UMIs!
 export fill_size!
 export fill_umap!
 export FOLD_HOVER_FORMAT_FOR_GRAPHS
@@ -120,6 +122,8 @@ export get_mean_total_UMIs_per_cell_vector
 export get_mean_total_UMIs_per_metacell_vector
 export get_module_regulators_hovers
 export get_most_correlated_gene_indices
+export get_pooled_fraction_vector
+export get_pooled_UMIs_vector
 export get_size_vector
 export get_skeleton_gene_indices
 export get_top_marker_gene_indices
@@ -755,6 +759,150 @@ Fill the `sinks` with the mean total UMIs per cell of each of the `entries` of t
     value_per_entry = get_mean_total_UMIs_per_cell_vector(daf; axis, entries, via)
     name_per_entry = get_axis_entries_vector(daf; axis, entries)
     put_size_values!(sinks, value_per_entry, name_per_entry; title, show_legend, log_base, hover_format)
+    return nothing
+end
+
+"""
+    get_pooled_UMIs_vector(
+        daf::DafReader;
+        pooled_axis::AbstractString = "metacell",
+        pooled_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+        entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+    )::Vector{UInt64}
+
+Get the UMIs of each of the `entries` of the `daf` `gene` axis, pooled over the `pooled_entries` of the `pooled_axis`.
+The pooled UMIs of a gene are the sum of its `UMIs` in these entries. Each of the `entries` and the `pooled_entries` is
+given by names, indices or a mask, and `nothing` is all of the axis. For example, the genes of a
+[`differential_expression_graph`](@ref MetacellsGraphs.ScatterGraphs.differential_expression_graph) have their UMIs
+pooled over both of its groups.
+"""
+function get_pooled_UMIs_vector(
+    daf::DafReader;
+    pooled_axis::AbstractString = "metacell",
+    pooled_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+    entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+)::Vector{UInt64}
+    UMIs_per_gene_per_entry =
+        get_axes_matrix(daf; rows_axis = "gene", columns_axis = pooled_axis, query_suffix = ":: UMIs")
+    pooled_indices = if pooled_entries === nothing
+        collect(1:axis_length(daf, pooled_axis))
+    else
+        entries_index_vector(daf, pooled_axis, pooled_entries)
+    end
+    UMIs_per_gene = group_UMIs_per_gene(UMIs_per_gene_per_entry, pooled_indices)
+    if entries === nothing
+        return UMIs_per_gene
+    else
+        return UMIs_per_gene[entries_index_vector(daf, "gene", entries)]
+    end
+end
+
+"""
+    fill_pooled_UMIs!(
+        sinks::VectorDataSinks,
+        daf::DafReader;
+        pooled_axis::AbstractString = "metacell",
+        pooled_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+        entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+        title::Maybe{AbstractString} = "pooled UMIs",
+        show_legend::Bool = true,
+        log_base::Maybe{LogBase} = Log10Base,
+        hover_format::Maybe{HoverFormat} = SIZE_HOVER_FORMAT_FOR_GRAPHS,
+    )::Nothing
+
+Fill the `sinks` with the UMIs of each of the `entries` of the `daf` `gene` axis, pooled over the `pooled_entries` of
+the `pooled_axis` (see [`get_pooled_UMIs_vector`](@ref)), shown by [`put_size_configuration!`](@ref), and name the
+entities after the `entries`.
+"""
+@documented function fill_pooled_UMIs!(
+    sinks::VectorDataSinks,
+    daf::DafReader;
+    pooled_axis::AbstractString = "metacell",
+    pooled_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+    entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+    title::Maybe{AbstractString} = "pooled UMIs",
+    show_legend::Bool = true,
+    log_base::Maybe{LogBase} = Log10Base,
+    hover_format::Maybe{HoverFormat} = SIZE_HOVER_FORMAT_FOR_GRAPHS,
+)::Nothing
+    entries = sinks_entries(sinks, entries)
+    value_per_entry = get_pooled_UMIs_vector(daf; pooled_axis, pooled_entries, entries)
+    name_per_entry = get_axis_entries_vector(daf; axis = "gene", entries)
+    put_size_values!(sinks, value_per_entry, name_per_entry; title, show_legend, log_base, hover_format)
+    return nothing
+end
+
+"""
+    get_pooled_fraction_vector(
+        daf::DafReader;
+        pooled_axis::AbstractString = "metacell",
+        pooled_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+        entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+    )::Vector{Float32}
+
+Get the expression level (linear fraction) of each of the `entries` of the `daf` `gene` axis, pooled over the
+`pooled_entries` of the `pooled_axis`. This is its pooled UMIs (see [`get_pooled_UMIs_vector`](@ref)) divided by the sum
+of the `total_UMIs` of these entries.
+"""
+function get_pooled_fraction_vector(
+    daf::DafReader;
+    pooled_axis::AbstractString = "metacell",
+    pooled_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+    entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+)::Vector{Float32}
+    pooled_UMIs_per_gene = get_pooled_UMIs_vector(daf; pooled_axis, pooled_entries, entries)
+    total_UMIs_per_entry =
+        get_axis_vector(daf; axis = pooled_axis, query_suffix = ": total_UMIs", entries = pooled_entries)
+    return Float32.(pooled_UMIs_per_gene ./ sum(UInt64, total_UMIs_per_entry))
+end
+
+"""
+    fill_pooled_fraction!(
+        sinks::VectorDataSinks,
+        daf::DafReader;
+        pooled_axis::AbstractString = "metacell",
+        pooled_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+        entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+        gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
+        percent::Bool = true,
+        title::Maybe{AbstractString} = percent ? "pooled percent" : "pooled fraction",
+        show_legend::Bool = true,
+        log_base::Maybe{LogBase} = Log10Base,
+        hover_format::Maybe{HoverFormat} = percent ? EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS :
+                                        EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS,
+    )::Nothing
+
+Fill the `sinks` with the expression level (linear fraction) of each of the `entries` of the `daf` `gene` axis, pooled
+over the `pooled_entries` of the `pooled_axis` (see [`get_pooled_fraction_vector`](@ref)), shown by
+[`put_expression_level_configuration!`](@ref), and name the entities after the `entries`. The hovers show each value by
+the `hover_format`, followed by its exponent in the `log_base` (if any), by `SomeGraphs`' `log_hover_format`.
+"""
+@documented function fill_pooled_fraction!(
+    sinks::VectorDataSinks,
+    daf::DafReader;
+    pooled_axis::AbstractString = "metacell",
+    pooled_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+    entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+    gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
+    percent::Bool = true,
+    title::Maybe{AbstractString} = percent ? "pooled percent" : "pooled fraction",
+    show_legend::Bool = true,
+    log_base::Maybe{LogBase} = Log10Base,
+    hover_format::Maybe{HoverFormat} = if percent
+        EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS
+    else
+        EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS
+    end,
+)::Nothing
+    entries = sinks_entries(sinks, entries)
+    put_vector_data!(
+        sinks,
+        get_pooled_fraction_vector(daf; pooled_axis, pooled_entries, entries);
+        title,
+        hover_format = log_hover_format(something(hover_format, DEFAULT_HOVER_FORMAT); log_base, percent),
+    )
+    put_expression_level_configuration!(sinks; gene_fraction_regularization, percent, title, show_legend, log_base)
+    fill_axis_names_data!(sinks, daf; axis = "gene", entries)
     return nothing
 end
 

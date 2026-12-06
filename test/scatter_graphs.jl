@@ -314,8 +314,8 @@ nested_test("scatter_graphs") do
     end
 
     nested_test("differential_expression") do
-        # Gene `D` falls from the X metacells to the Y ones, `U` and the lateral `L` rise, and `S` stays the same. `F`
-        # has too few UMIs to be shown, and `N` isn't a marker.
+        # Gene `D` falls 10x from the X metacells to the Y ones, and `U` and the lateral `L` rise 10x. `S` rises only
+        # 2x, which is significant but inside the bands. `F` has too few UMIs to be shown, and `N` isn't a marker.
         groups_daf = MemoryDaf(; name = "groups!")
         add_axis!(groups_daf, "gene", ["D", "U", "S", "L", "F", "N"])
         add_axis!(groups_daf, "metacell", ["M1", "M2", "M3", "M4"])
@@ -330,8 +330,8 @@ nested_test("scatter_graphs") do
             UInt32[
                 400 400 40 40
                 40 40 400 400
-                20 20 20 20
-                25 25 200 200
+                200 200 400 400
+                20 20 200 200
                 10 10 10 9
                 300 300 300 300
             ],
@@ -342,8 +342,8 @@ nested_test("scatter_graphs") do
         nested_test("()") do
             graph = differential_expression_graph(groups_daf; x_entries, y_entries)
             @test graph.data.points.entities.names == ["D", "U", "S", "L"]
-            @test graph.data.x.vector == Float32[0.04, 0.004, 0.002, 0.0025]
-            @test graph.data.y.vector == Float32[0.004, 0.04, 0.002, 0.02]
+            @test graph.data.x.vector == Float32[0.04, 0.004, 0.02, 0.002]
+            @test graph.data.y.vector == Float32[0.004, 0.04, 0.04, 0.02]
             @test graph.configuration.points_title == "gene"
             @test graph.configuration.x_axis.title == "X percent"
             @test graph.configuration.y_axis.title == "Y percent"
@@ -357,9 +357,10 @@ nested_test("scatter_graphs") do
 
             # The lateral gene rises as much as `U` does, but it is its own color, drawn under the pertinent genes.
             @test graph.data.points.colors.vector ==
-                  ["q < 0.05 (pertinent)", "q < 0.05 (pertinent)", "q >= 0.05", "q < 0.05 (lateral)"]
+                  ["significant (pertinent)", "significant (pertinent)", "not significant", "significant (lateral)"]
             @test collect(graph.configuration.points.colors.palette) ==
-                  ["q >= 0.05" => "grey", "q < 0.05 (lateral)" => "blue", "q < 0.05 (pertinent)" => "red"]
+                  ["not significant" => "grey", "significant (lateral)" => "blue", "significant (pertinent)" => "red"]
+            @test graph.configuration.points.colors.title == "q < 0.05, fold >= 8x"
             @test graph.configuration.points.colors.legend.show
 
             # Every significant gene is labeled, since there are fewer of them than the labels on each side.
@@ -379,8 +380,21 @@ nested_test("scatter_graphs") do
             @test diagonal_bands.high.line.style == DashLine
 
             @test hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
-                  "X UMIs: 800<br>Y UMIs: 80<br>X percent: 4.00% (<sub>10</sub>0.60)<br>" *
-                  "Y percent: 0.400% (<sub>10</sub>-0.40)<br>q value: 0.00e+00<br>is_lateral: false"
+                  "X UMIs: 800 (<sub>10</sub>2.90)<br>Y UMIs: 80 (<sub>10</sub>1.90)<br>" *
+                  "X percent: 4.00% (<sub>10</sub>0.60)<br>Y percent: 0.400% (<sub>10</sub>-0.40)<br>" *
+                  "fold: 0.100 (<sub>2</sub>-3.32)<br>q value: 0.00e+00<br>is_lateral: false"
+            graph_to_figure(graph)
+            return nothing
+        end
+
+        # The default sizes are the UMIs of each gene pooled over both groups.
+        nested_test("default_sizes") do
+            graph = differential_expression_graph(groups_daf; x_entries, y_entries)
+            add_differential_expression_default_sizes!(graph, groups_daf; x_entries, y_entries)
+            @test graph.data.points.sizes.vector == UInt64[880, 880, 1200, 440]
+            @test graph.configuration.points.sizes.title == "pooled UMIs"
+            @test graph.configuration.points.sizes.scale.log_base == Log10Base
+            @test graph.configuration.points.sizes.legend.show
             graph_to_figure(graph)
             return nothing
         end
@@ -396,15 +410,15 @@ nested_test("scatter_graphs") do
             genes = get_is_pertinent_marker_vector(groups_daf)
             graph = differential_expression_graph(groups_daf; x_entries, y_entries, genes)
             @test graph.data.points.entities.names == ["D", "U", "S"]
-            @test graph.data.points.colors.vector == ["q < 0.05", "q < 0.05", "q >= 0.05"]
-            @test collect(graph.configuration.points.colors.palette) == ["q >= 0.05" => "grey", "q < 0.05" => "red"]
+            @test graph.data.points.colors.vector == ["significant", "significant", "not significant"]
+            @test collect(graph.configuration.points.colors.palette) ==
+                  ["not significant" => "grey", "significant" => "red"]
             return nothing
         end
 
         nested_test("max_q_value") do
             graph = differential_expression_graph(groups_daf; x_entries, y_entries, max_q_value = 0.01)
-            @test collect(keys(graph.configuration.points.colors.palette)) ==
-                  ["q >= 0.01", "q < 0.01 (lateral)", "q < 0.01 (pertinent)"]
+            @test graph.configuration.points.colors.title == "q < 0.01, fold >= 8x"
             return nothing
         end
 
@@ -422,7 +436,7 @@ nested_test("scatter_graphs") do
             @test !graph.configuration.x_axis.scale.percent
             @test startswith(
                 hover_lines_texts(graph.data.points.entities.hover_lines)[1],
-                "Up UMIs: 800<br>Down UMIs: 80<br>Up fraction: ",
+                "Up UMIs: 800 (<sub>10</sub>2.90)<br>Down UMIs: 80 (<sub>10</sub>1.90)<br>Up fraction: ",
             )
             return nothing
         end
@@ -456,6 +470,13 @@ nested_test("scatter_graphs") do
                 @test graph.configuration.diagonal_bands.low.offset == 1 / 2
                 @test graph.configuration.diagonal_bands.middle.offset == 1
                 @test graph.configuration.diagonal_bands.high.offset == 2
+                @test graph.configuration.points.colors.title == "q < 0.05, fold >= 2x"
+                return nothing
+            end
+
+            nested_test("fraction") do
+                graph = differential_expression_graph(groups_daf; x_entries, y_entries, band_fold = 2.5)
+                @test graph.configuration.points.colors.title == "q < 0.05, fold >= 5.66x"
                 return nothing
             end
 
@@ -464,6 +485,14 @@ nested_test("scatter_graphs") do
                 @test graph.configuration.diagonal_bands.low.offset === nothing
                 @test graph.configuration.diagonal_bands.middle.offset === nothing
                 @test graph.configuration.diagonal_bands.high.offset === nothing
+                # Without the bands, the q value alone decides, so `S` is significant too.
+                @test graph.data.points.colors.vector == [
+                    "significant (pertinent)",
+                    "significant (pertinent)",
+                    "significant (pertinent)",
+                    "significant (lateral)",
+                ]
+                @test graph.configuration.points.colors.title == "q < 0.05"
                 graph_to_figure(graph)
                 return nothing
             end

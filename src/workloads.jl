@@ -116,21 +116,41 @@ function run_workload()::Nothing
                 is_lateral_per_gene = report[!, "is_lateral"],
             )
             points = Core.invokelatest(points_graph)
+            for (sinks, pooled_entries) in
+                ((x_axis_vector_fields(points), entries[1:1]), (y_axis_vector_fields(points), entries[2:2]))
+                Core.invokelatest(
+                    fill_pooled_fraction!,
+                    sinks,
+                    daf;
+                    pooled_axis = axis,
+                    pooled_entries,
+                    entries = report[!, "gene"],
+                )
+            end
             Core.invokelatest(put_differential_expression_values!, points, report)
             Core.invokelatest(put_differential_expression_configuration!, points.configuration)
             graph_to_json(points)
-            graph_to_json(
-                Core.invokelatest(
-                    differential_expression_graph,
-                    daf;
-                    axis,
-                    x_entries = Bool[index == 1 for index in eachindex(entries)],
-                    y_entries = Bool[index == 2 for index in eachindex(entries)],
-                    x_title = "T1",
-                    y_title = "T2",
-                    genes = Core.invokelatest(get_is_pertinent_marker_vector, daf),
-                ),
+            x_entries = Bool[index == 1 for index in eachindex(entries)]
+            y_entries = Bool[index == 2 for index in eachindex(entries)]
+            differential_expression = Core.invokelatest(
+                differential_expression_graph,
+                daf;
+                axis,
+                x_entries,
+                y_entries,
+                x_title = "T1",
+                y_title = "T2",
+                genes = Core.invokelatest(get_is_pertinent_marker_vector, daf),
             )
+            Core.invokelatest(
+                add_differential_expression_default_sizes!,
+                differential_expression,
+                daf;
+                axis,
+                x_entries,
+                y_entries,
+            )
+            graph_to_json(differential_expression)
 
             for heatmap in (
                 Core.invokelatest(genes_heatmap_graph, daf; axis),

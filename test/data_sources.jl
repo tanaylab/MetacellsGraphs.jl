@@ -961,6 +961,21 @@ nested_test("data_sources") do
             return nothing
         end
 
+        # The UMIs of each gene, pooled over some of the metacells (all of them by default).
+        nested_test("pooled_UMIs") do
+            @test get_pooled_UMIs_vector(daf) == UInt64[100, 100, 10]
+            @test get_pooled_UMIs_vector(daf; pooled_entries = ["M1", "M4"], entries = ["C", "A"]) == UInt64[5, 50]
+            @test get_pooled_UMIs_vector(daf; pooled_entries = [true, false, false, true]) == UInt64[50, 50, 5]
+            return nothing
+        end
+
+        # The fraction of each gene, pooled over some of the metacells, is the report's fraction of its group.
+        nested_test("pooled_fraction") do
+            @test get_pooled_fraction_vector(daf; pooled_entries = ["M1", "M2"]) == x_fraction
+            @test get_pooled_fraction_vector(daf; pooled_entries = [3, 4], entries = ["B"]) == y_fraction[2:2]
+            return nothing
+        end
+
         nested_test("!x") do
             @test_throws "the X entries of the metacell are empty" get_differential_expression_report(
                 daf;
