@@ -1368,6 +1368,72 @@
 </article>
 <article>
 <details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.GENE_POINT_SIZE_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.GENE_POINT_SIZE_FOR_GRAPHS">
+<code>MetacellsGraphs.DataSources.GENE_POINT_SIZE_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The default size (in pixels) of the points of a graph with a point per gene, when it isn&#39;t sized by data (e.g. a 
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.differential_expression_graph">
+<code>differential_expression_graph
+</code>
+</a>). Such graphs have many points, so they are small.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.METACELL_POINT_SIZE_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.METACELL_POINT_SIZE_FOR_GRAPHS">
+<code>MetacellsGraphs.DataSources.METACELL_POINT_SIZE_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The default size (in pixels) of the points of a graph with a point per metacell, when it isn&#39;t sized by data (e.g. a 
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.gene_gene_graph">
+<code>gene_gene_graph
+</code>
+</a> of a data set without numbers of cells).
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.BLOCK_POINT_SIZE_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.BLOCK_POINT_SIZE_FOR_GRAPHS">
+<code>MetacellsGraphs.DataSources.BLOCK_POINT_SIZE_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The default size (in pixels) of the points of a graph with a point per block, when it isn&#39;t sized by data (e.g. a 
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.gene_gene_graph">
+<code>gene_gene_graph
+</code>
+</a> of the blocks of a data set without numbers of cells).
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
 <summary id="MetacellsGraphs.DataSources.put_expression_level_configuration!">
 <a class="docstring-binding" href="#MetacellsGraphs.DataSources.put_expression_level_configuration!">
 <code>MetacellsGraphs.DataSources.put_expression_level_configuration!
@@ -2599,6 +2665,122 @@
 </code>. The median of each gene is taken across the 
 <code>entries
 </code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<h3 id="Pooled-Gene-Expression">
+<a class="docs-heading-anchor" href="#Pooled-Gene-Expression">Pooled Gene Expression
+</a>
+<a id="Pooled-Gene-Expression-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#Pooled-Gene-Expression" title="Permalink">
+</a>
+</h3>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.fill_pooled_fraction!">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.fill_pooled_fraction!">
+<code>MetacellsGraphs.DataSources.fill_pooled_fraction!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">fill_pooled_fraction!(
+    sinks::VectorDataSinks,
+    daf::DafReader;
+    pooled_axis::AbstractString = &quot;metacell&quot;,
+    pooled_entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
+    entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
+    gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
+    percent::Bool = true,
+    title::Maybe{AbstractString} = percent ? &quot;pooled percent&quot; : &quot;pooled fraction&quot;,
+    show_legend::Bool = true,
+    log_base::Maybe{LogBase} = Log10Base,
+    hover_format::Maybe{HoverFormat} = percent ? EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS :
+                                    EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS,
+)::Nothing
+</code>
+</pre>
+<p>Fill the 
+<code>sinks
+</code> with the expression level (linear fraction) of each of the 
+<code>entries
+</code> of the 
+<code>daf
+</code> 
+<code>gene
+</code> axis, pooled over the 
+<code>pooled_entries
+</code> of the 
+<code>pooled_axis
+</code> (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_pooled_fraction_vector">
+<code>get_pooled_fraction_vector
+</code>
+</a>), shown by 
+<a href="data_sources.html#MetacellsGraphs.DataSources.put_expression_level_configuration!">
+<code>put_expression_level_configuration!
+</code>
+</a>, and name the entities after the 
+<code>entries
+</code>. The hovers show each value by the 
+<code>hover_format
+</code>, followed by its exponent in the 
+<code>log_base
+</code> (if any), by 
+<code>SomeGraphs
+</code>&#39; 
+<code>log_hover_format
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.get_pooled_fraction_vector">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.get_pooled_fraction_vector">
+<code>MetacellsGraphs.DataSources.get_pooled_fraction_vector
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">get_pooled_fraction_vector(
+    daf::DafReader;
+    pooled_axis::AbstractString = &quot;metacell&quot;,
+    pooled_entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
+    entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
+)::Vector{Float32}
+</code>
+</pre>
+<p>Get the expression level (linear fraction) of each of the 
+<code>entries
+</code> of the 
+<code>daf
+</code> 
+<code>gene
+</code> axis, pooled over the 
+<code>pooled_entries
+</code> of the 
+<code>pooled_axis
+</code>. This is its pooled UMIs (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_pooled_UMIs_vector">
+<code>get_pooled_UMIs_vector
+</code>
+</a>) divided by the sum of the 
+<code>total_UMIs
+</code> of these entries.
 </p>
 </div>
 </section>
@@ -4155,6 +4337,117 @@
 </section>
 </details>
 </article>
+<h3 id="Pooled-UMIs">
+<a class="docs-heading-anchor" href="#Pooled-UMIs">Pooled UMIs
+</a>
+<a id="Pooled-UMIs-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#Pooled-UMIs" title="Permalink">
+</a>
+</h3>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.fill_pooled_UMIs!">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.fill_pooled_UMIs!">
+<code>MetacellsGraphs.DataSources.fill_pooled_UMIs!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">fill_pooled_UMIs!(
+    sinks::VectorDataSinks,
+    daf::DafReader;
+    pooled_axis::AbstractString = &quot;metacell&quot;,
+    pooled_entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
+    entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
+    title::Maybe{AbstractString} = &quot;pooled UMIs&quot;,
+    show_legend::Bool = true,
+    log_base::Maybe{LogBase} = Log10Base,
+    hover_format::Maybe{HoverFormat} = SIZE_HOVER_FORMAT_FOR_GRAPHS,
+)::Nothing
+</code>
+</pre>
+<p>Fill the 
+<code>sinks
+</code> with the UMIs of each of the 
+<code>entries
+</code> of the 
+<code>daf
+</code> 
+<code>gene
+</code> axis, pooled over the 
+<code>pooled_entries
+</code> of the 
+<code>pooled_axis
+</code> (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_pooled_UMIs_vector">
+<code>get_pooled_UMIs_vector
+</code>
+</a>), shown by 
+<a href="data_sources.html#MetacellsGraphs.DataSources.put_size_configuration!">
+<code>put_size_configuration!
+</code>
+</a>, and name the entities after the 
+<code>entries
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.get_pooled_UMIs_vector">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.get_pooled_UMIs_vector">
+<code>MetacellsGraphs.DataSources.get_pooled_UMIs_vector
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">get_pooled_UMIs_vector(
+    daf::DafReader;
+    pooled_axis::AbstractString = &quot;metacell&quot;,
+    pooled_entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
+    entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
+)::Vector{UInt64}
+</code>
+</pre>
+<p>Get the UMIs of each of the 
+<code>entries
+</code> of the 
+<code>daf
+</code> 
+<code>gene
+</code> axis, pooled over the 
+<code>pooled_entries
+</code> of the 
+<code>pooled_axis
+</code>. The pooled UMIs of a gene are the sum of its 
+<code>UMIs
+</code> in these entries. Each of the 
+<code>entries
+</code> and the 
+<code>pooled_entries
+</code> is given by names, indices or a mask, and 
+<code>nothing
+</code> is all of the axis. For example, the genes of a 
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.differential_expression_graph">
+<code>differential_expression_graph
+</code>
+</a> have their UMIs pooled over both of its groups.
+</p>
+</div>
+</section>
+</details>
+</article>
 <h2 id="Blocks">
 <a class="docs-heading-anchor" href="#Blocks">Blocks
 </a>
@@ -5642,6 +5935,12 @@
 </a>
 </li>
 <li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.BLOCK_POINT_SIZE_FOR_GRAPHS">
+<code>MetacellsGraphs.DataSources.BLOCK_POINT_SIZE_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
 <a href="data_sources.html#MetacellsGraphs.DataSources.CORRELATION_HOVER_FORMAT_FOR_GRAPHS">
 <code>MetacellsGraphs.DataSources.CORRELATION_HOVER_FORMAT_FOR_GRAPHS
 </code>
@@ -5678,6 +5977,12 @@
 </a>
 </li>
 <li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.GENE_POINT_SIZE_FOR_GRAPHS">
+<code>MetacellsGraphs.DataSources.GENE_POINT_SIZE_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
 <a href="data_sources.html#MetacellsGraphs.DataSources.MAXIMUM_GENE_FRACTION_FOR_GRAPHS">
 <code>MetacellsGraphs.DataSources.MAXIMUM_GENE_FRACTION_FOR_GRAPHS
 </code>
@@ -5692,6 +5997,12 @@
 <li>
 <a href="data_sources.html#MetacellsGraphs.DataSources.MEAN_SIZE_HOVER_FORMAT_FOR_GRAPHS">
 <code>MetacellsGraphs.DataSources.MEAN_SIZE_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.METACELL_POINT_SIZE_FOR_GRAPHS">
+<code>MetacellsGraphs.DataSources.METACELL_POINT_SIZE_FOR_GRAPHS
 </code>
 </a>
 </li>
@@ -5932,6 +6243,18 @@
 <li>
 <a href="data_sources.html#MetacellsGraphs.DataSources.fill_n_metacells!">
 <code>MetacellsGraphs.DataSources.fill_n_metacells!
+</code>
+</a>
+</li>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.fill_pooled_UMIs!">
+<code>MetacellsGraphs.DataSources.fill_pooled_UMIs!
+</code>
+</a>
+</li>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.fill_pooled_fraction!">
+<code>MetacellsGraphs.DataSources.fill_pooled_fraction!
 </code>
 </a>
 </li>
@@ -6238,6 +6561,18 @@
 <li>
 <a href="data_sources.html#MetacellsGraphs.DataSources.get_n_metacells_vector">
 <code>MetacellsGraphs.DataSources.get_n_metacells_vector
+</code>
+</a>
+</li>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_pooled_UMIs_vector">
+<code>MetacellsGraphs.DataSources.get_pooled_UMIs_vector
+</code>
+</a>
+</li>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_pooled_fraction_vector">
+<code>MetacellsGraphs.DataSources.get_pooled_fraction_vector
 </code>
 </a>
 </li>

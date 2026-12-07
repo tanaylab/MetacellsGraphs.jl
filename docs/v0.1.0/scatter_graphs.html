@@ -321,7 +321,17 @@ fill_type!(points_colors_vector_fields(graph), daf)
 <code>axis
 </code> must be the one the graph was made for. If the 
 <code>daf
-</code> doesn&#39;t have the numbers of cells, the points are left unsized.
+</code> doesn&#39;t have the numbers of cells, the points get the fixed size of the entries of the 
+<code>axis
+</code> (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.METACELL_POINT_SIZE_FOR_GRAPHS">
+<code>METACELL_POINT_SIZE_FOR_GRAPHS
+</code>
+</a> and 
+<a href="data_sources.html#MetacellsGraphs.DataSources.BLOCK_POINT_SIZE_FOR_GRAPHS">
+<code>BLOCK_POINT_SIZE_FOR_GRAPHS
+</code>
+</a>).
 </p>
 </div>
 </section>
@@ -386,11 +396,25 @@ fill_type!(points_colors_vector_fields(graph), daf)
 <code>gene_fraction_regularization
 </code> and the 
 <code>min_significant_gene_UMIs
-</code>). Then it shows the report by 
+</code>). Its genes are the points. The fraction of each gene in each group is its coordinate (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.fill_pooled_fraction!">
+<code>fill_pooled_fraction!
+</code>
+</a>), shown as a percent if 
+<code>percent
+</code>. The hover of each gene gives its UMIs in each group (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.fill_pooled_UMIs!">
+<code>fill_pooled_UMIs!
+</code>
+</a>). Then it shows the comparison by 
 <a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.put_differential_expression_values!">
 <code>put_differential_expression_values!
 </code>
-</a> and 
+</a>, adds whether each gene is lateral to its hover (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.fill_is_lateral!">
+<code>fill_is_lateral!
+</code>
+</a>), and lays out the graph by 
 <a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.put_differential_expression_configuration!">
 <code>put_differential_expression_configuration!
 </code>
@@ -420,16 +444,13 @@ fill_type!(points_colors_vector_fields(graph), daf)
 <code class="language-julia hljs">put_differential_expression_values!(
     graph::PointsGraph,
     report::DataFrame;
-    x_title::AbstractString = &quot;X&quot;,
-    y_title::AbstractString = &quot;Y&quot;,
-    log_base::LogBase = Log10Base,
-    percent::Bool = true,
     max_q_value::Real = 0.05,
+    band_fold::Maybe{Real} = 3.0,
     labels_count::Integer = 10,
 )::Nothing
 </code>
 </pre>
-<p>Put a differential expression 
+<p>Put the comparison of the two groups of a differential expression 
 <code>report
 </code> (see 
 <a href="data_sources.html#MetacellsGraphs.DataSources.get_differential_expression_report">
@@ -437,29 +458,35 @@ fill_type!(points_colors_vector_fields(graph), daf)
 </code>
 </a>) into the 
 <code>graph
-</code>, a point per gene, named after the gene. The 
-<code>x
-</code> of a gene is its fraction in the X group, and its 
-<code>y
-</code> is its fraction in the Y group. The 
-<code>x_title
-</code> and the 
-<code>y_title
-</code> name the groups.
+</code>, a point per gene, named after the gene: the color of each gene, the labels of some of the genes, and the fold and the q value of each gene in its hover. The coordinates of the genes (their fractions in the two groups) and the rest of their hovers come from other data sources (see 
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.differential_expression_graph">
+<code>differential_expression_graph
+</code>
+</a>).
 </p>
-<p>The color of a gene says whether its q value is below the 
+<p>The color of a gene says whether it is significant. A gene is significant if its q value is below the 
 <code>max_q_value
-</code>. An insignificant gene is grey. A significant gene is blue if it is lateral, and red otherwise. For a 
-<code>max_q_value
-</code> of 0.05, the legend says 
-<code>q &gt;= 0.05
+</code> and the absolute value of its fold is at least the 
+<code>band_fold
+</code> (log base 2), that is, if it lies outside the bands of 
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.put_differential_expression_configuration!">
+<code>put_differential_expression_configuration!
+</code>
+</a>. If the 
+<code>band_fold
+</code> is 
+<code>nothing
+</code>, the q value alone decides. A gene which isn&#39;t significant is grey. A significant gene is blue if it is lateral, and red otherwise. The legend&#39;s title states the rule (e.g. 
+<code>q &lt; 0.05, fold &gt;= 8x
+</code>), and its entries are 
+<code>not significant
 </code>, 
-<code>q &lt; 0.05 (lateral)
+<code>significant (lateral)
 </code> and 
-<code>q &lt; 0.05 (pertinent)
-</code>. If none of the genes is lateral, it says just 
-<code>q &lt; 0.05
-</code> for the red genes. The red genes are drawn on top of the blue ones, which are drawn on top of the grey ones.
+<code>significant (pertinent)
+</code>. If none of the genes is lateral, the red genes are just 
+<code>significant
+</code>. The red genes are drawn on top of the blue ones, which are drawn on top of the grey ones.
 </p>
 <p>The 
 <code>labels_count
@@ -471,15 +498,7 @@ fill_type!(points_colors_vector_fields(graph), daf)
 <code>LabelDirection
 </code>).
 </p>
-<p>The hover of a gene gives its UMIs and its fraction in each group, its q value, and whether it is lateral. If 
-<code>percent
-</code>, the fractions are shown as percents. Each fraction is followed by its exponent in the 
-<code>log_base
-</code>, as in 
-<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.gene_gene_graph">
-<code>gene_gene_graph
-</code>
-</a>.
+<p>The hover of a gene gets its fold, shown as the ratio of its fraction in Y to its fraction in X followed by its exponent in base 2, and its q value.
 </p>
 </div>
 </section>
@@ -561,6 +580,40 @@ fill_type!(points_colors_vector_fields(graph), daf)
 </article>
 <article>
 <details class="docstring" open="true">
+<summary id="MetacellsGraphs.ScatterGraphs.add_differential_expression_default_sizes!">
+<a class="docstring-binding" href="#MetacellsGraphs.ScatterGraphs.add_differential_expression_default_sizes!">
+<code>MetacellsGraphs.ScatterGraphs.add_differential_expression_default_sizes!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">add_differential_expression_default_sizes!(graph::PointsGraph)::Nothing
+</code>
+</pre>
+<p>Add the default sizes of the points (the genes) of a 
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.differential_expression_graph">
+<code>differential_expression_graph
+</code>
+</a>: the fixed size of genes (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.GENE_POINT_SIZE_FOR_GRAPHS">
+<code>GENE_POINT_SIZE_FOR_GRAPHS
+</code>
+</a>), since such a graph has many points. To size the genes by data instead, fill their sizes (e.g. by their UMIs pooled over both groups, see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.fill_pooled_UMIs!">
+<code>fill_pooled_UMIs!
+</code>
+</a>).
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
 <summary id="MetacellsGraphs.ScatterGraphs.umap_graph">
 <a class="docstring-binding" href="#MetacellsGraphs.ScatterGraphs.umap_graph">
 <code>MetacellsGraphs.ScatterGraphs.umap_graph
@@ -598,6 +651,48 @@ fill_type!(points_colors_vector_fields(graph), daf)
 <p>The hover of each point names its entry (titled by the 
 <code>axis
 </code>). It doesn&#39;t give the coordinates, which mean nothing on their own.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.ScatterGraphs.add_umap_default_sizes!">
+<a class="docstring-binding" href="#MetacellsGraphs.ScatterGraphs.add_umap_default_sizes!">
+<code>MetacellsGraphs.ScatterGraphs.add_umap_default_sizes!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">add_umap_default_sizes!(
+    graph::PointsGraph,
+    daf::DafReader;
+    axis::AbstractString = &quot;metacell&quot;,
+)::Nothing
+</code>
+</pre>
+<p>Add the default sizes of the points (the entries of the 
+<code>axis
+</code>) of a 
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.umap_graph">
+<code>umap_graph
+</code>
+</a> of the 
+<code>daf
+</code>, as 
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.add_gene_gene_default_sizes!">
+<code>add_gene_gene_default_sizes!
+</code>
+</a> does: the number of cells of each entry, or, if the 
+<code>daf
+</code> doesn&#39;t have them, the fixed size of the entries of the 
+<code>axis
+</code>.
 </p>
 </div>
 </section>
@@ -699,6 +794,12 @@ fill_type!(points_colors_vector_fields(graph), daf)
 </a>
 </li>
 <li>
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.add_differential_expression_default_sizes!">
+<code>MetacellsGraphs.ScatterGraphs.add_differential_expression_default_sizes!
+</code>
+</a>
+</li>
+<li>
 <a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.add_gene_gene_default_colors!">
 <code>MetacellsGraphs.ScatterGraphs.add_gene_gene_default_colors!
 </code>
@@ -707,6 +808,12 @@ fill_type!(points_colors_vector_fields(graph), daf)
 <li>
 <a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.add_gene_gene_default_sizes!">
 <code>MetacellsGraphs.ScatterGraphs.add_gene_gene_default_sizes!
+</code>
+</a>
+</li>
+<li>
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.add_umap_default_sizes!">
+<code>MetacellsGraphs.ScatterGraphs.add_umap_default_sizes!
 </code>
 </a>
 </li>
