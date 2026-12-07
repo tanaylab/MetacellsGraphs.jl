@@ -2262,12 +2262,27 @@ function get_genes_fold_matrix(
         return fold_per_gene_per_entry
     end
 
-    # `Significant` prunes each column, so the genes are the columns of its input.
-    significant_fold_per_entry_per_gene = compute_eltwise(  # NOJET
+    return Core.invokelatest(
+        significant_rows_folds,
+        fold_per_gene_per_entry,
+        significant_fold,
+        minimal_fold,
+    )::Matrix{<:AbstractFloat}
+end
+
+# The `fold_per_row_per_column`, pruned row by row by `DataAxesFormats`' `Significant` (see `get_genes_fold_matrix`). A
+# function barrier for the type of the matrix.
+function significant_rows_folds(
+    fold_per_row_per_column::AbstractMatrix{<:AbstractFloat},
+    significant_fold::Real,
+    minimal_fold::Real,
+)::Matrix{<:AbstractFloat}
+    # `Significant` prunes each column, so the rows are the columns of its input.
+    significant_fold_per_column_per_row = compute_eltwise(  # NOJET
         Significant(; high = significant_fold, low = minimal_fold),
-        permutedims(fold_per_gene_per_entry),
+        permutedims(fold_per_row_per_column),
     )
-    return Matrix(transpose(significant_fold_per_entry_per_gene))
+    return Matrix(transpose(significant_fold_per_column_per_row))
 end
 
 """
