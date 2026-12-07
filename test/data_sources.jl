@@ -296,7 +296,7 @@ nested_test("data_sources") do
         graph = heatmap_graph()
 
         nested_test("()") do
-            fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2])
+            fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2], significant_fold = nothing)
             @test graph.data.entries.matrix[1, :] == Float32[0.5, 1.0, 1.0, 2.0]
             @test graph.data.entries.matrix[2, :] == Float32[2.0, 1.0, 1.0, 0.5]
             @test hover_lines_texts(graph.data.cells.hover_lines)[1, 1] == "fold from median: 0.500 (<sub>2</sub>-1.00)"
@@ -306,6 +306,20 @@ nested_test("data_sources") do
             @test graph.configuration.entries.colors.scale.log_base == Log2Base
             @test graph.configuration.entries.colors.scale.minimum == 2.0^-MAX_FOLD_FOR_GRAPHS
             @test graph.configuration.entries.colors.scale.maximum == 2.0^MAX_FOLD_FOR_GRAPHS
+            return nothing
+        end
+
+        # The folds of both genes reach 1 and no further, so both are significant at the default 1, and pruned entirely
+        # at 1.5.
+        nested_test("significant") do
+            fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2])
+            @test graph.data.entries.matrix[1, :] == Float32[0.5, 1.0, 1.0, 2.0]
+            return nothing
+        end
+
+        nested_test("insignificant") do
+            fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2], significant_fold = 1.5)
+            @test all(graph.data.entries.matrix .== 1)
             return nothing
         end
 

@@ -55,7 +55,7 @@ nested_test("heatmap_graphs") do
     nested_test("genes") do
         nested_test("markers") do
             genes = get_top_marker_gene_indices(daf; markers_count = 100)
-            graph = genes_heatmap_graph(daf; genes, rows_axis_title = "Marker genes")
+            graph = genes_heatmap_graph(daf; significant_fold = nothing, genes, rows_axis_title = "Marker genes")
             @test graph.data.rows.entities.names == ["A", "B", "C", "D"]
             @test graph.data.columns.entities.names == ["M1", "M2", "M3", "M4"]
             @test graph.data.entries.matrix[1, :] == Float32[0.5, 1.0, 1.0, 2.0]
@@ -80,14 +80,28 @@ nested_test("heatmap_graphs") do
 
         # By default, the genes are the strongest markers, so `E`, which is no marker, is left out.
         nested_test("default") do
+            graph = genes_heatmap_graph(daf; significant_fold = nothing)
+            @test graph.data.rows.entities.names == ["A", "B", "C", "D"]
+            @test graph.data.rows.entities.mask === nothing
+            return nothing
+        end
+
+        # The folds of `A` and `B` reach 1, those of `C` only 0.5, and those of `D` are 0. So at the default significant
+        # fold of 1, `C` and `D` are hidden, and at 1.5, no gene is significant.
+        nested_test("significant") do
             graph = genes_heatmap_graph(daf)
             @test graph.data.rows.entities.names == ["A", "B", "C", "D"]
+            @test graph.data.rows.entities.mask == [true, true, false, false]
+            @test_throws "no gene has a fold of at least the significant_fold: 1.5" genes_heatmap_graph(
+                daf;
+                significant_fold = 1.5,
+            )
             return nothing
         end
 
         nested_test("markers_count") do
             genes = get_top_marker_gene_indices(daf; markers_count = 2)
-            graph = genes_heatmap_graph(daf; genes)
+            graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
             @test graph.data.rows.entities.names == ["A", "B"]
             @test graph.configuration.rows.title == "gene"
             return nothing
@@ -95,7 +109,7 @@ nested_test("heatmap_graphs") do
 
         nested_test("skeletons") do
             genes = get_skeleton_gene_indices(daf)
-            graph = genes_heatmap_graph(daf; genes, rows_axis_title = "Skeleton genes")
+            graph = genes_heatmap_graph(daf; significant_fold = nothing, genes, rows_axis_title = "Skeleton genes")
             @test graph.data.rows.entities.names == ["A", "B"]
             @test graph.data.entries.matrix[2, :] == Float32[2.0, 1.0, 1.0, 0.5]
             return nothing
@@ -103,7 +117,7 @@ nested_test("heatmap_graphs") do
 
         nested_test("blocks") do
             genes = get_top_marker_gene_indices(daf; markers_count = 100)
-            graph = genes_heatmap_graph(daf; axis = "block", genes)
+            graph = genes_heatmap_graph(daf; significant_fold = nothing, axis = "block", genes)
             @test graph.data.rows.entities.names == ["A", "B", "C", "D"]
             @test graph.data.columns.entities.names == ["B1", "B2"]
             @test graph.data.entries.matrix[1, :] == 2 .^ Float32[-0.5, 0.5]
@@ -113,7 +127,7 @@ nested_test("heatmap_graphs") do
 
         # A single gene has nothing to be ordered against, so there is nothing to cluster.
         nested_test("one") do
-            graph = genes_heatmap_graph(daf; genes = ["A"])
+            graph = genes_heatmap_graph(daf; significant_fold = nothing, genes = ["A"])
             @test graph.data.rows.entities.names == ["A"]
             @test graph.configuration.rows.tree_source === nothing
             @test graph.configuration.columns.tree_source == ClusteredTree
@@ -133,7 +147,7 @@ nested_test("heatmap_graphs") do
         genes = get_skeleton_gene_indices(daf)
 
         nested_test("annotation") do
-            graph = genes_heatmap_graph(daf; genes)
+            graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
             index = add_columns_annotation!(graph)
             fill_type!(columns_annotations_colors_vector_fields(graph, index), daf; show_legend = false)
             @test graph.data.columns.annotations[1].values.vector == ["X", "X", "Y", "Y"]
@@ -149,7 +163,7 @@ nested_test("heatmap_graphs") do
         # The default annotations are those the data has: the types of the metacells, but the genes have no lateral flag
         # until it is set, and the blocks have no types.
         nested_test("default_annotations") do
-            graph = genes_heatmap_graph(daf; genes)
+            graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
             add_genes_heatmap_default_rows_annotations!(graph, daf)
             add_genes_heatmap_default_columns_annotations!(graph, daf)
             @test isempty(graph.data.rows.annotations)
@@ -159,27 +173,27 @@ nested_test("heatmap_graphs") do
             add_genes_heatmap_default_rows_annotations!(graph, daf)
             @test graph.data.rows.annotations[1].values.vector == ["false", "true"]
 
-            graph = genes_heatmap_graph(daf; axis = "block", genes)
+            graph = genes_heatmap_graph(daf; significant_fold = nothing, axis = "block", genes)
             add_genes_heatmap_default_columns_annotations!(graph, daf; axis = "block")
             @test isempty(graph.data.columns.annotations)
 
             # A `type` which isn't a type axis isn't a default.
             set_scalar!(daf, "type_is_type", false)
-            graph = genes_heatmap_graph(daf; genes)
+            graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
             add_genes_heatmap_default_columns_annotations!(graph, daf)
             @test isempty(graph.data.columns.annotations)
             return nothing
         end
 
         nested_test("group_by_type") do
-            graph = genes_heatmap_graph(daf; genes)
+            graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
             fill_type!(columns_groups_vector_data_fields(graph), daf)
             @test graph.data.columns.arrangement.groups.vector == ["X", "X", "Y", "Y"]
             return nothing
         end
 
         nested_test("group_by_block") do
-            graph = genes_heatmap_graph(daf; genes)
+            graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
             fill_block!(columns_groups_vector_data_fields(graph), daf)
             @test graph.data.columns.arrangement.groups.vector == ["B1", "B1", "B2", "B2"]
             @test hover_lines_texts(graph.data.columns.entities.hover_lines) ==
@@ -189,7 +203,7 @@ nested_test("heatmap_graphs") do
 
         # Naming both levels nests them: the blocks are grouped inside the types.
         nested_test("group_by_both") do
-            graph = genes_heatmap_graph(daf; genes)
+            graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
             fill_global_flow_order!(columns_groups_vector_data_fields(graph), daf)
             fill_block!(columns_subgroups_vector_data_fields(graph), daf)
             @test graph.data.columns.arrangement.groups.vector == UInt32[2, 2, 1, 1]
@@ -200,7 +214,7 @@ nested_test("heatmap_graphs") do
         # Ordering is apart from grouping: each block stays together, and the blocks follow the flow order of their
         # types, which puts `B2` (of type `Y`) first.
         nested_test("group_by_block_order_by_flow") do
-            graph = genes_heatmap_graph(daf; genes)
+            graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
             fill_block!(columns_groups_vector_data_fields(graph), daf)
             fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
             @test graph.data.columns.arrangement.order_by.vector == UInt32[2, 2, 1, 1]

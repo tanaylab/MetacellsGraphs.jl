@@ -44,10 +44,14 @@ using ..DataSources
         rows_axis_title::Maybe{AbstractString} = "gene",
         columns_axis_title::Maybe{AbstractString} = axis,
         max_fold::Real = $(MAX_FOLD_FOR_GRAPHS),
+        significant_fold::Maybe{Real} = $(SIGNIFICANT_FOLD_FOR_GRAPHS),
+        minimal_fold::Real = $(MINIMAL_FOLD_FOR_GRAPHS),
     )::HeatmapGraph
 
 The expression of the `genes` in each of the `entries` of the `axis`, as the fold factor of the gene from its median
-across the `entries`.
+across the `entries`. Unless the `significant_fold` is `nothing`, the folds are pruned (see
+[`get_genes_fold_matrix`](@ref MetacellsGraphs.DataSources.get_genes_fold_matrix)), and the genes with no significant
+fold are hidden.
 
 The genes are the rows and the entries are the columns; both are clustered. By default, the genes are the
 [`TOP_MARKERS_COUNT_FOR_GRAPHS`](@ref MetacellsGraphs.DataSources.TOP_MARKERS_COUNT_FOR_GRAPHS) strongest markers (see
@@ -67,12 +71,30 @@ There are too many columns to label, so they are named in the hover of each cell
     rows_axis_title::Maybe{AbstractString} = "gene",
     columns_axis_title::Maybe{AbstractString} = axis,
     max_fold::Real = MAX_FOLD_FOR_GRAPHS,
+    significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FOR_GRAPHS,
+    minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS,
 )::HeatmapGraph
     if genes === nothing
         genes = get_top_marker_gene_indices(daf; markers_count = TOP_MARKERS_COUNT_FOR_GRAPHS)
     end
     graph = heatmap_graph()
-    fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes, axis, entries, max_fold)
+    fill_genes_fold_matrix!(
+        entries_matrix_fields(graph),
+        daf;
+        genes,
+        axis,
+        entries,
+        max_fold,
+        significant_fold,
+        minimal_fold,
+    )
+    if significant_fold !== nothing
+        is_significant_per_gene = Core.invokelatest(is_significant_per_row, graph.data.entries.matrix)::BitVector
+        if !any(is_significant_per_gene)
+            throw(ArgumentError("no gene has a fold of at least the significant_fold: $(significant_fold)"))
+        end
+        put_vector_mask_data!(rows_entities(graph), is_significant_per_gene)
+    end
     n_genes, n_entries = Core.invokelatest(matrix_size, graph.data.entries.matrix)::Tuple{Int, Int}
     put_genes_heatmap_configuration!(graph.configuration; n_genes, n_entries, rows_axis_title, columns_axis_title)
     return graph
@@ -81,6 +103,12 @@ end
 # The number of rows and columns of a `matrix`. A function barrier for its type.
 function matrix_size(matrix::AbstractMatrix)::Tuple{Int, Int}
     return (size(matrix, 1), size(matrix, 2))
+end
+
+# Whether each row of a matrix of pruned fold ratios (2 to the power of the folds) has a significant fold. The pruning
+# sets every fold of a gene with no significant fold to 0, so all its ratios are exactly 1.
+function is_significant_per_row(ratio_per_row_per_column::AbstractMatrix)::BitVector
+    return vec(any(!=(1), ratio_per_row_per_column; dims = 2))
 end
 
 """

@@ -1640,6 +1640,54 @@
 </article>
 <article>
 <details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.SIGNIFICANT_FOLD_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.SIGNIFICANT_FOLD_FOR_GRAPHS">
+<code>MetacellsGraphs.DataSources.SIGNIFICANT_FOLD_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>A gene&#39;s log-base-2 fold factor (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_genes_fold_matrix">
+<code>get_genes_fold_matrix
+</code>
+</a>) is significant if its absolute value is at least this. A gene with no significant fold is hidden from a 
+<a href="heatmap_graphs.html#MetacellsGraphs.HeatmapGraphs.genes_heatmap_graph">
+<code>genes_heatmap_graph
+</code>
+</a>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.MINIMAL_FOLD_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.MINIMAL_FOLD_FOR_GRAPHS">
+<code>MetacellsGraphs.DataSources.MINIMAL_FOLD_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The log-base-2 fold factors of a gene with a significant fold (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.SIGNIFICANT_FOLD_FOR_GRAPHS">
+<code>SIGNIFICANT_FOLD_FOR_GRAPHS
+</code>
+</a>) whose absolute value is below this are shown as 0.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
 <summary id="MetacellsGraphs.DataSources.FOLD_HOVER_FORMAT_FOR_GRAPHS">
 <a class="docstring-binding" href="#MetacellsGraphs.DataSources.FOLD_HOVER_FORMAT_FOR_GRAPHS">
 <code>MetacellsGraphs.DataSources.FOLD_HOVER_FORMAT_FOR_GRAPHS
@@ -2585,6 +2633,8 @@
     axis::AbstractString = &quot;metacell&quot;,
     entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
     max_fold::Real = MAX_FOLD_FOR_GRAPHS,
+    significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FOR_GRAPHS,
+    minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS,
     title::Maybe{AbstractString} = &quot;fold from median&quot;,
     show_legend::Bool = true,
     hover_format::Maybe{HoverFormat} = FOLD_HOVER_FORMAT_FOR_GRAPHS,
@@ -2613,7 +2663,15 @@
 <code>log_linear_fraction
 </code> per gene per 
 <code>axis
-</code>, which is already a log, so there&#39;s no regularization to apply here. The values are the ratios the folds stand for (2 to the power of the fold), so the color scale labels them as log2 scales are. The hovers show each ratio by the 
+</code>, which is already a log, so there&#39;s no regularization to apply here. The folds are pruned by the 
+<code>significant_fold
+</code> and the 
+<code>minimal_fold
+</code> (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_genes_fold_matrix">
+<code>get_genes_fold_matrix
+</code>
+</a>). The values are the ratios the folds stand for (2 to the power of the fold), so the color scale labels them as log2 scales are. The hovers show each ratio by the 
 <code>hover_format
 </code>, followed by its fold (its log2 exponent), by 
 <code>SomeGraphs
@@ -2643,6 +2701,8 @@
     genes::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
     axis::AbstractString = &quot;metacell&quot;,
     entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
+    significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FOR_GRAPHS,
+    minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS,
 )::AbstractMatrix{&lt;:AbstractFloat}
 </code>
 </pre>
@@ -2665,6 +2725,20 @@
 </code>. The median of each gene is taken across the 
 <code>entries
 </code>.
+</p>
+<p>Unless the 
+<code>significant_fold
+</code> is 
+<code>nothing
+</code>, the folds are pruned by 
+<code>DataAxesFormats
+</code>&#39; 
+<code>Significant
+</code>, gene by gene. All the folds of a gene with no fold whose absolute value is at least the 
+<code>significant_fold
+</code> are 0. In any other gene, the folds whose absolute value is below the 
+<code>minimal_fold
+</code> are 0.
 </p>
 </div>
 </section>
@@ -6007,8 +6081,20 @@
 </a>
 </li>
 <li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.MINIMAL_FOLD_FOR_GRAPHS">
+<code>MetacellsGraphs.DataSources.MINIMAL_FOLD_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
 <a href="data_sources.html#MetacellsGraphs.DataSources.MOST_CORRELATED_GENES_COUNT_FOR_GRAPHS">
 <code>MetacellsGraphs.DataSources.MOST_CORRELATED_GENES_COUNT_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.SIGNIFICANT_FOLD_FOR_GRAPHS">
+<code>MetacellsGraphs.DataSources.SIGNIFICANT_FOLD_FOR_GRAPHS
 </code>
 </a>
 </li>

@@ -137,6 +137,7 @@ export MAX_FOLD_FOR_GRAPHS
 export MAXIMUM_GENE_FRACTION_FOR_GRAPHS
 export MEAN_SIZE_HOVER_FORMAT_FOR_GRAPHS
 export METACELL_POINT_SIZE_FOR_GRAPHS
+export MINIMAL_FOLD_FOR_GRAPHS
 export MOST_CORRELATED_GENES_COUNT_FOR_GRAPHS
 export put_boolean_configuration!
 export put_boolean_values!
@@ -151,6 +152,7 @@ export put_fold_configuration!
 export put_size_configuration!
 export put_size_values!
 export put_umap_data!
+export SIGNIFICANT_FOLD_FOR_GRAPHS
 export SIZE_HOVER_FORMAT_FOR_GRAPHS
 export TOP_MARKERS_COUNT_FOR_GRAPHS
 
@@ -163,6 +165,7 @@ using SparseArrays
 using Statistics
 using TanayLabUtilities
 
+import DataAxesFormats.Registry.compute_eltwise
 import SparseArrays.AbstractSparseMatrixCSC
 
 """
@@ -180,6 +183,19 @@ MAXIMUM_GENE_FRACTION_FOR_GRAPHS::Float64 = 0.01
 The extreme of the color scale of the log-base-2 fold factors between gene expression and median gene expression.
 """
 MAX_FOLD_FOR_GRAPHS::Float64 = 3
+
+"""
+A gene's log-base-2 fold factor (see [`get_genes_fold_matrix`](@ref)) is significant if its absolute value is at least
+this. A gene with no significant fold is hidden from a
+[`genes_heatmap_graph`](@ref MetacellsGraphs.HeatmapGraphs.genes_heatmap_graph).
+"""
+SIGNIFICANT_FOLD_FOR_GRAPHS::Float64 = 1
+
+"""
+The log-base-2 fold factors of a gene with a significant fold (see [`SIGNIFICANT_FOLD_FOR_GRAPHS`](@ref)) whose
+absolute value is below this are shown as 0.
+"""
+MINIMAL_FOLD_FOR_GRAPHS::Float64 = 0.1
 
 """
 The number of the strongest marker genes a graph shows when it isn't told which genes to show (see
@@ -2159,6 +2175,8 @@ end
         axis::AbstractString = "metacell",
         entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
         max_fold::Real = MAX_FOLD_FOR_GRAPHS,
+        significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FOR_GRAPHS,
+        minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS,
         title::Maybe{AbstractString} = "fold from median",
         show_legend::Bool = true,
         hover_format::Maybe{HoverFormat} = FOLD_HOVER_FORMAT_FOR_GRAPHS,
@@ -2167,9 +2185,10 @@ end
 Fill the `sinks` with the `genes` fold (log base-2 minus the median) per each of the `entries` of some `daf` `axis`,
 shown by [`put_fold_configuration!`](@ref), and name the rows and the columns. The `genes` are the rows and the
 `entries` are the columns. This is based on the `log_linear_fraction` per gene per `axis`, which is already a log, so
-there's no regularization to apply here. The values are the ratios the folds stand for (2 to the power of the fold), so
-the color scale labels them as log2 scales are. The hovers show each ratio by the `hover_format`, followed by its fold
-(its log2 exponent), by `SomeGraphs`' `log_hover_format`.
+there's no regularization to apply here. The folds are pruned by the `significant_fold` and the `minimal_fold` (see
+[`get_genes_fold_matrix`](@ref)). The values are the ratios the folds stand for (2 to the power of the fold), so the
+color scale labels them as log2 scales are. The hovers show each ratio by the `hover_format`, followed by its fold (its
+log2 exponent), by `SomeGraphs`' `log_hover_format`.
 """
 function fill_genes_fold_matrix!(
     sinks::MatrixDataSinks,
@@ -2178,6 +2197,8 @@ function fill_genes_fold_matrix!(
     axis::AbstractString = "metacell",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     max_fold::Real = MAX_FOLD_FOR_GRAPHS,
+    significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FOR_GRAPHS,
+    minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS,
     title::Maybe{AbstractString} = "fold from median",
     show_legend::Bool = true,
     hover_format::Maybe{HoverFormat} = FOLD_HOVER_FORMAT_FOR_GRAPHS,
@@ -2185,7 +2206,7 @@ function fill_genes_fold_matrix!(
     genes, entries = sinks_matrix_entries(sinks, genes, entries)
     put_matrix_data!(
         sinks,
-        2 .^ get_genes_fold_matrix(daf; genes, axis, entries);
+        2 .^ get_genes_fold_matrix(daf; genes, axis, entries, significant_fold, minimal_fold);
         title,
         hover_format = log_hover_format(something(hover_format, DEFAULT_HOVER_FORMAT); log_base = Log2Base),
     )
@@ -2207,17 +2228,25 @@ end
         genes::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
         axis::AbstractString = "metacell",
         entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+        significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FOR_GRAPHS,
+        minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS,
     )::AbstractMatrix{<:AbstractFloat}
 
 Get the matrix of the `genes` fold (log base-2 minus the median) per each of the `entries` of some `daf` `axis`. The
 `genes` are the rows and the `entries` are the columns. This is based on the `log_linear_fraction` per gene per `axis`.
 The median of each gene is taken across the `entries`.
+
+Unless the `significant_fold` is `nothing`, the folds are pruned by `DataAxesFormats`' `Significant`, gene by gene. All
+the folds of a gene with no fold whose absolute value is at least the `significant_fold` are 0. In any other gene, the
+folds whose absolute value is below the `minimal_fold` are 0.
 """
 function get_genes_fold_matrix(
     daf::DafReader;
     genes::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     axis::AbstractString = "metacell",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+    significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FOR_GRAPHS,
+    minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS,
 )::AbstractMatrix{<:AbstractFloat}
     log_linear_fraction_per_gene_per_entry = get_axes_matrix(
         daf;
@@ -2227,7 +2256,18 @@ function get_genes_fold_matrix(
         row_entries = genes,
         column_entries = entries,
     )
-    return log_linear_fraction_per_gene_per_entry .- median(log_linear_fraction_per_gene_per_entry; dims = 2)  # NOJET
+    fold_per_gene_per_entry =  # NOJET
+        log_linear_fraction_per_gene_per_entry .- median(log_linear_fraction_per_gene_per_entry; dims = 2)
+    if significant_fold === nothing
+        return fold_per_gene_per_entry
+    end
+
+    # `Significant` prunes each column, so the genes are the columns of its input.
+    significant_fold_per_entry_per_gene = compute_eltwise(  # NOJET
+        Significant(; high = significant_fold, low = minimal_fold),
+        permutedims(fold_per_gene_per_entry),
+    )
+    return Matrix(transpose(significant_fold_per_entry_per_gene))
 end
 
 """
@@ -2921,7 +2961,7 @@ function get_category_colors(
 )::OrderedDict{AbstractString, AbstractString}
     if has_vector(daf, axis, "color")
         color_per_entry = get_vector(daf, axis, "color")
-        color_palette = OrderedDict{AbstractString, AbstractString}(zip(names(color_per_entry)[1], color_per_entry))  # NOJET
+        color_palette = OrderedDict{AbstractString, AbstractString}(zip(names(color_per_entry)[1], color_per_entry))
     else
         color_palette = OrderedDict{AbstractString, AbstractString}(categorical_palette(axis_vector(daf, axis)))  # NOJET
     end

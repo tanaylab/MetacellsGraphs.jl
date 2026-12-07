@@ -39,10 +39,12 @@ function write_workload_daf(directory::AbstractString)::Nothing
     set_vector!(base, "metacell", "is_doublet", [false, true, false, false])
     set_vector!(base, "metacell", "umap_x", Float32[0, 1, 2, 3])
     set_vector!(base, "metacell", "umap_y", Float32[3, 2, 1, 0])
+    # The third gene differs by far more than the significant fold between the blocks, so the genes heatmap of either
+    # axis has a significant gene.
     fractions = Float32[
         0.1 0.2 0.3 0.4
         0.4 0.3 0.2 0.1
-        0.0 0.1 0.0 0.1
+        0.0 0.0 0.1 0.1
         0.2 0.2 0.2 0.2
         0.1 0.1 0.1 0.1
     ]

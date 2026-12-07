@@ -199,6 +199,8 @@ fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
     rows_axis_title::Maybe{AbstractString} = &quot;gene&quot;,
     columns_axis_title::Maybe{AbstractString} = axis,
     max_fold::Real = 3.0,
+    significant_fold::Maybe{Real} = 1.0,
+    minimal_fold::Real = 0.1,
 )::HeatmapGraph
 </code>
 </pre>
@@ -210,7 +212,15 @@ fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
 <code>axis
 </code>, as the fold factor of the gene from its median across the 
 <code>entries
-</code>.
+</code>. Unless the 
+<code>significant_fold
+</code> is 
+<code>nothing
+</code>, the folds are pruned (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_genes_fold_matrix">
+<code>get_genes_fold_matrix
+</code>
+</a>), and the genes with no significant fold are hidden.
 </p>
 <p>The genes are the rows and the entries are the columns; both are clustered. By default, the genes are the 
 <a href="data_sources.html#MetacellsGraphs.DataSources.TOP_MARKERS_COUNT_FOR_GRAPHS">
