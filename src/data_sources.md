@@ -101,7 +101,6 @@ MetacellsGraphs.DataSources.get_category_vector
 MetacellsGraphs.DataSources.fill_category!
 MetacellsGraphs.DataSources.put_category_values!
 MetacellsGraphs.DataSources.get_category_colors
-MetacellsGraphs.DataSources.EMPTY_CATEGORY_COLOR
 MetacellsGraphs.DataSources.put_coordinates_configuration!
 ```
 

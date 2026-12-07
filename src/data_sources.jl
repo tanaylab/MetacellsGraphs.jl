@@ -63,7 +63,6 @@ module DataSources
 # defined, by `define_bucket_data_sources`.
 export BLOCK_POINT_SIZE_FOR_GRAPHS
 export CORRELATION_HOVER_FORMAT_FOR_GRAPHS
-export EMPTY_CATEGORY_COLOR
 export EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS
 export EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS
 export fill_axes_matrix_data!
@@ -258,13 +257,6 @@ FOLD_HOVER_FORMAT_FOR_GRAPHS::HoverFormat = number_format(; sigdigits = 3)
 The `hover_format` of a correlation: three digits after the decimal point, since small correlations are common.
 """
 CORRELATION_HOVER_FORMAT_FOR_GRAPHS::HoverFormat = number_format(; digits = 3)
-
-"""
-The color to give to entities without any value of a category (an empty string), e.g. with no type or no block. A
-computed palette takes its colors from the `HSV` palette, which holds only fully saturated colors. The `"grey"` color
-isn't one of them.
-"""
-EMPTY_CATEGORY_COLOR::AbstractString = "grey"
 
 # The keywords which every generated data source takes after its `axis`, as declarations to splice into its signature.
 const ENTRIES_KEYWORDS = (
@@ -3265,7 +3257,7 @@ end
     )::OrderedDict{AbstractString, AbstractString}
 
 Get the palette of the values of [`get_focused_type_vector`](@ref). The types of the `group` get their colors (see
-[`get_category_colors`](@ref)). The other groups are grey (the [`EMPTY_CATEGORY_COLOR`](@ref)), unless
+[`get_category_colors`](@ref)). The other groups are grey (`SomeGraphs`' `EMPTY_CATEGORY_COLOR`), unless
 `color_other_groups`, which gives each its own color. The `empty_value` gets the `empty_color`, as in
 [`get_category_colors`](@ref).
 """
