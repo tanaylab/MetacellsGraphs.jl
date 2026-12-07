@@ -323,6 +323,17 @@ nested_test("data_sources") do
             return nothing
         end
 
+        nested_test("!minimal_fold") do
+            @test_throws "minimal_fold: 2.0 is above the significant_fold: 1.5" fill_genes_fold_matrix!(
+                entries_matrix_fields(graph),
+                daf;
+                genes = [1, 2],
+                significant_fold = 1.5,
+                minimal_fold = 2.0,
+            )
+            return nothing
+        end
+
         nested_test("max_fold") do
             fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2], max_fold = 2)
             @test graph.configuration.entries.colors.scale.minimum == 0.25

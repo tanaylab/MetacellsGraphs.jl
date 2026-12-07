@@ -2238,7 +2238,7 @@ The median of each gene is taken across the `entries`.
 
 Unless the `significant_fold` is `nothing`, the folds are pruned by `DataAxesFormats`' `Significant`, gene by gene. All
 the folds of a gene with no fold whose absolute value is at least the `significant_fold` are 0. In any other gene, the
-folds whose absolute value is below the `minimal_fold` are 0.
+folds whose absolute value is below the `minimal_fold` are 0. A `minimal_fold` above the `significant_fold` is an error.
 """
 function get_genes_fold_matrix(
     daf::DafReader;
@@ -2248,6 +2248,9 @@ function get_genes_fold_matrix(
     significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FOR_GRAPHS,
     minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS,
 )::AbstractMatrix{<:AbstractFloat}
+    if significant_fold !== nothing && minimal_fold > significant_fold
+        throw(ArgumentError("minimal_fold: $(minimal_fold) is above the significant_fold: $(significant_fold)"))
+    end
     log_linear_fraction_per_gene_per_entry = get_axes_matrix(
         daf;
         rows_axis = "gene",
