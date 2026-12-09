@@ -138,6 +138,12 @@ nested_test("bar_graphs") do
         return nothing
     end
 
+    nested_test("figure_title") do
+        @test improved_genes_graph(; daf, base_daf, figure_title = "improved").data.figure_title == "improved"
+        @test degraded_genes_graph(; daf, base_daf, figure_title = "degraded").data.figure_title == "degraded"
+        return nothing
+    end
+
     nested_test("hovers") do
         graph = improved_genes_graph(; daf, base_daf)
 

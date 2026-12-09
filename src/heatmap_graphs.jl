@@ -46,20 +46,22 @@ using ..DataSources
         max_fold::Real = $(MAX_FOLD_FOR_GRAPHS),
         significant_fold::Maybe{Real} = $(SIGNIFICANT_FOLD_FOR_GRAPHS),
         minimal_fold::Real = $(MINIMAL_FOLD_FOR_GRAPHS),
+        figure_title::Maybe{AbstractString} = nothing,
     )::HeatmapGraph
 
 The expression of the `genes` in each of the `entries` of the `axis`, as the fold factor of the gene from its median
-across the `entries`. Unless the `significant_fold` is `nothing`, the folds are pruned (see
-[`get_genes_fold_matrix`](@ref MetacellsGraphs.DataSources.get_genes_fold_matrix)), and the genes with no significant
-fold are hidden.
+across the `entries`. The `figure_title` (if any) is the title of the whole graph. Unless the `significant_fold` is
+`nothing`, the folds are pruned (see [`get_genes_fold_matrix`](@ref MetacellsGraphs.DataSources.get_genes_fold_matrix)),
+and the genes with no significant fold are hidden.
 
 The genes are the rows and the entries are the columns; both are clustered. By default, the genes are the
 [`TOP_MARKERS_COUNT_FOR_GRAPHS`](@ref MetacellsGraphs.DataSources.TOP_MARKERS_COUNT_FOR_GRAPHS) strongest markers (see
 [`get_top_marker_gene_indices`](@ref MetacellsGraphs.DataSources.get_top_marker_gene_indices)), which requires the
 `marker_rank` of the genes. Pick other genes with a data source such as
-[`get_skeleton_gene_indices`](@ref MetacellsGraphs.DataSources.get_skeleton_gene_indices), and name them in the
-`rows_axis_title`. Pick the entries with an entry mask (e.g.,
-[`get_is_in_categories_vector`](@ref MetacellsGraphs.DataSources.get_is_in_categories_vector)).
+[`get_skeleton_gene_indices`](@ref MetacellsGraphs.DataSources.get_skeleton_gene_indices), and describe them in the
+`figure_title`. Pick the entries with an entry mask (e.g.,
+[`get_is_in_categories_vector`](@ref MetacellsGraphs.DataSources.get_is_in_categories_vector)). The axis titles say what
+a row and a column are (`gene`, and the `axis`), whatever genes and entries are picked.
 
 There are too many columns to label, so they are named in the hover of each cell instead. The rows are labelled.
 """
@@ -73,11 +75,12 @@ There are too many columns to label, so they are named in the hover of each cell
     max_fold::Real = MAX_FOLD_FOR_GRAPHS,
     significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FOR_GRAPHS,
     minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS,
+    figure_title::Maybe{AbstractString} = nothing,
 )::HeatmapGraph
     if genes === nothing
         genes = get_top_marker_gene_indices(daf; markers_count = TOP_MARKERS_COUNT_FOR_GRAPHS)
     end
-    graph = heatmap_graph()
+    graph = heatmap_graph(; figure_title)
     fill_genes_fold_matrix!(
         entries_matrix_fields(graph),
         daf;

@@ -45,11 +45,12 @@ using ..DataSources
         percent::Bool = true,
         same_scale::Bool = true,
         maximum_fraction::Maybe{Real} = $(MAXIMUM_GENE_FRACTION_FOR_GRAPHS),
+        figure_title::Maybe{AbstractString} = nothing,
     )::PointsGraph
 
 The expression of `x_gene` against `y_gene`, a point per each of the `entries` of the `axis`, on log scale. Both axes
 use the same `log_base`. If it is `nothing`, both axes are linear. If `percent`, both axes show the fractions as
-percents.
+percents. The `figure_title` (if any) is the title of the whole graph.
 
 The `axis` can be any axis which has a `linear_fraction` per gene, typically `metacell` or `block`. A block is coarser,
 so the same pair of genes shows fewer points and less scatter.
@@ -71,8 +72,9 @@ The hover of each point names its entry (titled by the `axis`) and gives both fr
     percent::Bool = true,
     same_scale::Bool = true,
     maximum_fraction::Maybe{Real} = MAXIMUM_GENE_FRACTION_FOR_GRAPHS,
+    figure_title::Maybe{AbstractString} = nothing,
 )::PointsGraph
-    graph = points_graph()
+    graph = points_graph(; figure_title)
     graph.configuration.points_title = axis
     graph.configuration.same_scale = same_scale
     if maximum_fraction !== nothing
@@ -213,10 +215,12 @@ end
         min_significant_gene_UMIs::Integer = $(MIN_SIGNIFICANT_GENE_UMIS),
         max_q_value::Real = 0.05,
         labels_count::Integer = 10,
+        figure_title::Maybe{AbstractString} = nothing,
     )::PointsGraph
 
 The expression of the `genes` in two groups of entries of the `axis`, a point per gene: its fraction in the `x_entries`
-against its fraction in the `y_entries`, on log scale. The `x_title` and the `y_title` name the two groups.
+against its fraction in the `y_entries`, on log scale. The `x_title` and the `y_title` name the two groups. The
+`figure_title` (if any) is the title of the whole graph.
 
 This gets the report of the `daf` by
 [`get_differential_expression_report`](@ref MetacellsGraphs.DataSources.get_differential_expression_report) (see there
@@ -250,6 +254,7 @@ part of what the graph is about.
     min_significant_gene_UMIs::Integer = MIN_SIGNIFICANT_GENE_UMIS,
     max_q_value::Real = 0.05,
     labels_count::Integer = 10,
+    figure_title::Maybe{AbstractString} = nothing,
 )::PointsGraph
     report = get_differential_expression_report(
         daf;
@@ -267,7 +272,7 @@ part of what the graph is about.
         )
     end
 
-    graph = points_graph()
+    graph = points_graph(; figure_title)
     entities = points_entities(graph)
     genes = report[!, "gene"]
     for (title, entries) in ((x_title, x_entries), (y_title, y_entries))
@@ -497,9 +502,11 @@ end
         daf::DafReader;
         axis::AbstractString = "metacell",
         entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+        figure_title::Maybe{AbstractString} = nothing,
     )::PointsGraph
 
-The 2D UMAP embedding, a point per each of the `entries` of the `axis`.
+The 2D UMAP embedding, a point per each of the `entries` of the `axis`. The `figure_title` (if any) is the title of the
+whole graph.
 
 The `axis` can be any axis which has UMAP coordinates, typically `metacell` or `block`. A block is placed at the mean
 position of its metacells, so the same embedding shows fewer points closer to its center.
@@ -514,8 +521,9 @@ function umap_graph(
     daf::DafReader;
     axis::AbstractString = "metacell",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+    figure_title::Maybe{AbstractString} = nothing,
 )::PointsGraph
-    graph = points_graph()
+    graph = points_graph(; figure_title)
     graph.configuration.points_title = axis
     fill_umap!(x_axis_vector_fields(graph), daf; coordinate = "x", axis, entries)
     fill_umap!(y_axis_vector_fields(graph), daf; coordinate = "y", axis, entries)
@@ -531,10 +539,12 @@ end
         base_axis::AbstractString = "block",
         entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
         gene_fraction_regularization::Real = $(GENE_FRACTION_REGULARIZATION_FOR_GRAPHS),
+        figure_title::Maybe{AbstractString} = nothing,
     )::PointsGraph
 
 What the metacells did to one gene, a point per each of the `entries`: how much its correlation with the cells changed,
-against how much of the gene there is to say anything about.
+against how much of the gene there is to say anything about. The `figure_title` (if any) is the title of the whole
+graph.
 
 Both repositories hold the correlations along the `axis`. The `base_daf` holds the expression along its `base_axis`
 instead, because what is a base block there is also a block. The two must list the same names in the same order.
@@ -560,10 +570,11 @@ function gene_base_delta_correlations_graph(;
     base_axis::AbstractString = "block",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
+    figure_title::Maybe{AbstractString} = nothing,
 )::PointsGraph
     assert_same_entries(daf, base_daf; axis, base_axis)
 
-    graph = points_graph()
+    graph = points_graph(; figure_title)
     graph.configuration.points_title = axis
     put_hidden_entries_configuration!(graph.configuration)
 

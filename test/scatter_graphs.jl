@@ -83,6 +83,14 @@ nested_test("scatter_graphs") do
             return nothing
         end
 
+        # The title says which entries are shown, and the axes say what they measure.
+        nested_test("figure_title") do
+            graph = gene_gene_graph(daf; x_gene = "A", y_gene = "B", entries = ["M1", "M3"], figure_title = "M1, M3")
+            @test graph.data.figure_title == "M1, M3"
+            @test graph.configuration.x_axis.title == "A percent"
+            return nothing
+        end
+
         nested_test("regularization") do
             graph = gene_gene_graph(daf; x_gene = "A", y_gene = "B", gene_fraction_regularization = 1e-3)
             @test graph.configuration.x_axis.scale.log_regularization == 1.0f-3
@@ -214,6 +222,12 @@ nested_test("scatter_graphs") do
             return nothing
         end
 
+        nested_test("figure_title") do
+            graph = umap_graph(daf; figure_title = "all metacells")
+            @test graph.data.figure_title == "all metacells"
+            return nothing
+        end
+
         # The default sizes are the numbers of cells, or the fixed size of the axis without them.
         nested_test("defaults") do
             graph = umap_graph(daf)
@@ -334,6 +348,12 @@ nested_test("scatter_graphs") do
             @test graph.data.x.vector == Float32[0.0, 0.5]
             @test graph.data.y.vector == Float32[0.05, 0.05]
             @test graph.data.points.entities.mask == [true, false]
+            return nothing
+        end
+
+        nested_test("figure_title") do
+            graph = gene_base_delta_correlations_graph(; daf, base_daf, gene = "A", figure_title = "gene A")
+            @test graph.data.figure_title == "gene A"
             return nothing
         end
 
@@ -483,6 +503,14 @@ nested_test("scatter_graphs") do
                 hover_lines_texts(graph.data.points.entities.hover_lines)[1],
                 "Up UMIs: 800 (<sub>10</sub>2.90)<br>Down UMIs: 80 (<sub>10</sub>1.90)<br>Up fraction: ",
             )
+            return nothing
+        end
+
+        # The title says which genes are shown, and the axes name the groups.
+        nested_test("figure_title") do
+            graph = differential_expression_graph(groups_daf; x_entries, y_entries, figure_title = "markers")
+            @test graph.data.figure_title == "markers"
+            @test graph.configuration.x_axis.title == "X percent"
             return nothing
         end
 

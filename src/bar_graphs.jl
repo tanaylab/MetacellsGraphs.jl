@@ -26,11 +26,12 @@ using ..DataSources
         base_daf::DafReader,
         genes_count::Integer = 30,
         regulators_count::Integer = 5,
+        figure_title::Maybe{AbstractString} = nothing,
     )::SeriesBarsGraph
 
 The `genes_count` genes whose correlation with their cells the metacells improved in the most of the base
 neighborhoods, as a butterfly of the percentage of neighborhoods each degraded in (to the left) and improved in (to the
-right).
+right). The `figure_title` (if any) is the title of the whole graph.
 
 Everything drawn here is a column of
 [`compute_gene_report`](@extref Metacells Metacells.AnalyzeGenes.compute_gene_report), which is what says when a gene
@@ -51,8 +52,9 @@ function improved_genes_graph(;
     base_daf::DafReader,
     genes_count::Integer = 30,
     regulators_count::Integer = 5,
+    figure_title::Maybe{AbstractString} = nothing,
 )::SeriesBarsGraph
-    return changed_genes_graph(; daf, base_daf, genes_count, regulators_count, by_improved = true)
+    return changed_genes_graph(; daf, base_daf, genes_count, regulators_count, by_improved = true, figure_title)
 end
 
 """
@@ -61,6 +63,7 @@ end
         base_daf::DafReader,
         genes_count::Integer = 30,
         regulators_count::Integer = 5,
+        figure_title::Maybe{AbstractString} = nothing,
     )::SeriesBarsGraph
 
 The `genes_count` genes whose correlation with their cells the metacells degraded in the most of the base
@@ -74,8 +77,9 @@ function degraded_genes_graph(;
     base_daf::DafReader,
     genes_count::Integer = 30,
     regulators_count::Integer = 5,
+    figure_title::Maybe{AbstractString} = nothing,
 )::SeriesBarsGraph
-    return changed_genes_graph(; daf, base_daf, genes_count, regulators_count, by_improved = false)
+    return changed_genes_graph(; daf, base_daf, genes_count, regulators_count, by_improved = false, figure_title)
 end
 
 # The genes whose correlation changed the most, by either of the two directions. The graphs differ only in which
@@ -86,6 +90,7 @@ function changed_genes_graph(;
     genes_count::Integer,
     regulators_count::Integer,
     by_improved::Bool,
+    figure_title::Maybe{AbstractString},
 )::SeriesBarsGraph
     @assert genes_count > 0
     @assert regulators_count >= 0
@@ -93,7 +98,7 @@ function changed_genes_graph(;
     report = compute_gene_report(; daf, base_daf, regulators_count)  # NOJET
     shown_report = get_top_changed_genes_report(report; genes_count, by_improved)
 
-    graph = series_bars_graph()
+    graph = series_bars_graph(; figure_title)
     put_changed_genes_configuration!(graph.configuration)
 
     fill_column_names_data!(bars_entities(graph), shown_report; column = "gene")

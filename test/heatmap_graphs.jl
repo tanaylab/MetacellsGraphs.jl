@@ -83,6 +83,7 @@ nested_test("heatmap_graphs") do
             graph = genes_heatmap_graph(daf; significant_fold = nothing)
             @test graph.data.rows.entities.names == ["A", "B", "C", "D"]
             @test graph.data.rows.entities.mask === nothing
+            @test graph.data.figure_title === nothing
             return nothing
         end
 
@@ -109,9 +110,13 @@ nested_test("heatmap_graphs") do
 
         nested_test("skeletons") do
             genes = get_skeleton_gene_indices(daf)
-            graph = genes_heatmap_graph(daf; significant_fold = nothing, genes, rows_axis_title = "Skeleton genes")
+            graph = genes_heatmap_graph(daf; significant_fold = nothing, genes, figure_title = "skeleton genes")
             @test graph.data.rows.entities.names == ["A", "B"]
             @test graph.data.entries.matrix[2, :] == Float32[2.0, 1.0, 1.0, 0.5]
+
+            # The title says which genes are shown, and the axis says what a row is.
+            @test graph.data.figure_title == "skeleton genes"
+            @test graph.configuration.rows.title == "gene"
             return nothing
         end
 
