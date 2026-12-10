@@ -615,8 +615,14 @@ function assert_same_entries(
     axis::AbstractString,
     base_axis::AbstractString,
 )::Nothing
-    @assert axis_vector(base_daf, "gene") == axis_vector(daf, "gene")
-    @assert axis_vector(base_daf, base_axis) == axis_vector(daf, axis)
+    stored_base_genes = axis_vector(base_daf, "gene")
+    stored_genes = axis_vector(daf, "gene")
+    stored_base_entries = axis_vector(base_daf, base_axis)
+    stored_entries = axis_vector(daf, axis)
+    @barrier begin
+        @assert stored_base_genes == stored_genes
+        @assert stored_base_entries == stored_entries
+    end
     return nothing
 end
 

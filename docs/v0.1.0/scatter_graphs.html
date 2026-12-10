@@ -190,6 +190,7 @@ fill_type!(points_colors_vector_fields(graph), daf)
     percent::Bool = true,
     same_scale::Bool = true,
     maximum_fraction::Maybe{Real} = 0.01,
+    figure_title::Maybe{AbstractString} = nothing,
 )::PointsGraph
 </code>
 </pre>
@@ -207,7 +208,9 @@ fill_type!(points_colors_vector_fields(graph), daf)
 <code>nothing
 </code>, both axes are linear. If 
 <code>percent
-</code>, both axes show the fractions as percents.
+</code>, both axes show the fractions as percents. The 
+<code>figure_title
+</code> (if any) is the title of the whole graph.
 </p>
 <p>The 
 <code>axis
@@ -367,6 +370,7 @@ fill_type!(points_colors_vector_fields(graph), daf)
     min_significant_gene_UMIs::Integer = 40,
     max_q_value::Real = 0.05,
     labels_count::Integer = 10,
+    figure_title::Maybe{AbstractString} = nothing,
 )::PointsGraph
 </code>
 </pre>
@@ -382,7 +386,9 @@ fill_type!(points_colors_vector_fields(graph), daf)
 <code>x_title
 </code> and the 
 <code>y_title
-</code> name the two groups.
+</code> name the two groups. The 
+<code>figure_title
+</code> (if any) is the title of the whole graph.
 </p>
 <p>This gets the report of the 
 <code>daf
@@ -629,6 +635,7 @@ fill_type!(points_colors_vector_fields(graph), daf)
     daf::DafReader;
     axis::AbstractString = &quot;metacell&quot;,
     entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
+    figure_title::Maybe{AbstractString} = nothing,
 )::PointsGraph
 </code>
 </pre>
@@ -636,7 +643,9 @@ fill_type!(points_colors_vector_fields(graph), daf)
 <code>entries
 </code> of the 
 <code>axis
-</code>.
+</code>. The 
+<code>figure_title
+</code> (if any) is the title of the whole graph.
 </p>
 <p>The 
 <code>axis
@@ -719,12 +728,15 @@ fill_type!(points_colors_vector_fields(graph), daf)
     base_axis::AbstractString = &quot;block&quot;,
     entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
     gene_fraction_regularization::Real = 1.0e-5,
+    figure_title::Maybe{AbstractString} = nothing,
 )::PointsGraph
 </code>
 </pre>
 <p>What the metacells did to one gene, a point per each of the 
 <code>entries
-</code>: how much its correlation with the cells changed, against how much of the gene there is to say anything about.
+</code>: how much its correlation with the cells changed, against how much of the gene there is to say anything about. The 
+<code>figure_title
+</code> (if any) is the title of the whole graph.
 </p>
 <p>Both repositories hold the correlations along the 
 <code>axis

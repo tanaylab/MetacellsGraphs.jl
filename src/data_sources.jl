@@ -816,13 +816,15 @@ function get_pooled_UMIs_vector(
     pooled_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
 )::Vector{UInt64}
-    UMIs_per_gene_per_entry = get_matrix(daf, "gene", pooled_axis, "UMIs").array
+    stored_UMIs_per_gene_per_entry = get_matrix(daf, "gene", pooled_axis, "UMIs")
     pooled_indices = if pooled_entries === nothing
         collect(1:axis_length(daf, pooled_axis))
     else
         entries_index_vector(daf, pooled_axis, pooled_entries)
     end
-    UMIs_per_gene = Core.invokelatest(group_UMIs_per_gene, UMIs_per_gene_per_entry, pooled_indices)::Vector{UInt64}
+    UMIs_per_gene = (@barrier begin
+        group_UMIs_per_gene(stored_UMIs_per_gene_per_entry.array, pooled_indices)
+    end)::Vector{UInt64}
     if entries === nothing
         return UMIs_per_gene
     else
@@ -1007,7 +1009,10 @@ function get_most_correlated_gene_indices(
     else
         strength_per_gene = copy(correlation_per_gene)
     end
-    strength_per_gene[axis_indices(daf, "gene", [gene])] .= 0
+    stored_gene_indices = axis_indices(daf, "gene", [gene])
+    @barrier begin
+        strength_per_gene[stored_gene_indices] .= 0
+    end
     candidate_gene_indices = findall(strength_per_gene .> 0)
     candidate_gene_indices = candidate_gene_indices[sortperm(strength_per_gene[candidate_gene_indices]; rev = true)]
     return first(candidate_gene_indices, genes_count)
@@ -1038,10 +1043,13 @@ function get_is_in_categories_vector(
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
     empty_value::AbstractString = "",
 )::Union{AbstractVector{Bool}, BitVector}
-    known_categories = Set(axis_vector(daf, property))
-    for category in categories
-        if !(category in known_categories)
-            error("unknown $(property): $(category)\nof the daf data: $(daf.name)")
+    stored_known_categories = axis_vector(daf, property)
+    @barrier begin
+        known_categories = Set(stored_known_categories)
+        for category in categories
+            if !(category in known_categories)
+                error("unknown $(property): $(category)\nof the daf data: $(daf.name)")
+            end
         end
     end
     return in.(get_category_vector(daf; axis, property, via, empty_value), Ref(Set(categories)))
@@ -1590,7 +1598,11 @@ function get_gene_correlation_change_vector(
     base_axis::AbstractString = "base_block",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
 )::AbstractVector{<:AbstractFloat}
-    @assert axis_vector(daf, axis) == axis_vector(base_daf, base_axis)
+    stored_entries = axis_vector(daf, axis)
+    stored_base_entries = axis_vector(base_daf, base_axis)
+    @assert @barrier begin
+        stored_entries == stored_base_entries
+    end
     return get_gene_correlation_vector(daf; gene, axis, entries) .-
            get_gene_correlation_vector(base_daf; gene, axis = base_axis, entries)
 end
@@ -2277,7 +2289,9 @@ function significant_rows_folds(
         Significant(; high = significant_fold, low = minimal_fold),
         permutedims(fold_per_row_per_column),
     )
-    return Matrix(transpose(significant_fold_per_column_per_row))
+    return @barrier begin
+        Matrix(transpose(significant_fold_per_column_per_row))
+    end
 end
 
 """
@@ -2382,25 +2396,32 @@ The report has a row for each of the `genes` whose UMIs in the two groups add up
     end
     shared_indices = intersect(x_indices, y_indices)
     if !isempty(shared_indices)
-        error(
-            "the X and Y entries share the $(axis): $(join(axis_vector(daf, axis)[shared_indices], ", "))\n" *
-            "of the daf data: $(daf.name)",
-        )
+        stored_names = axis_vector(daf, axis)
+        shared_names = (@barrier begin
+            join(stored_names[shared_indices], ", ")
+        end)::String
+        error("the X and Y entries share the $(axis): $(shared_names)\nof the daf data: $(daf.name)")
     end
 
-    UMIs_per_gene_per_entry = get_matrix(daf, "gene", axis, "UMIs").array
+    stored_UMIs_per_gene_per_entry = get_matrix(daf, "gene", axis, "UMIs")
+    stored_gene_names = axis_vector(daf, "gene")
     total_UMIs_per_entry = get_axis_vector(daf; axis, query_suffix = ": total_UMIs")
-    return get_differential_expression_report_of_UMIs(;
-        gene_names = axis_vector(daf, "gene"),
-        x_UMIs_per_gene = Core.invokelatest(group_UMIs_per_gene, UMIs_per_gene_per_entry, x_indices)::Vector{UInt64},
-        y_UMIs_per_gene = Core.invokelatest(group_UMIs_per_gene, UMIs_per_gene_per_entry, y_indices)::Vector{UInt64},
-        x_total_UMIs = sum(total_UMIs_per_entry[x_indices]),
-        y_total_UMIs = sum(total_UMIs_per_entry[y_indices]),
-        is_lateral_per_gene = get_is_lateral_vector(daf),
-        genes = entries_index_vector(daf, "gene", genes),
-        gene_fraction_regularization,
-        min_significant_gene_UMIs,
-    )
+    is_lateral_per_gene = get_is_lateral_vector(daf)
+    gene_indices = entries_index_vector(daf, "gene", genes)
+    return (@barrier begin
+        UMIs_per_gene_per_entry = stored_UMIs_per_gene_per_entry.array
+        get_differential_expression_report_of_UMIs(;
+            gene_names = stored_gene_names,
+            x_UMIs_per_gene = group_UMIs_per_gene(UMIs_per_gene_per_entry, x_indices),
+            y_UMIs_per_gene = group_UMIs_per_gene(UMIs_per_gene_per_entry, y_indices),
+            x_total_UMIs = sum(total_UMIs_per_entry[x_indices]),
+            y_total_UMIs = sum(total_UMIs_per_entry[y_indices]),
+            is_lateral_per_gene,
+            genes = gene_indices,
+            gene_fraction_regularization,
+            min_significant_gene_UMIs,
+        )
+    end)::DataFrame
 end
 
 """
@@ -2970,10 +2991,19 @@ function get_category_colors(
     empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
 )::OrderedDict{AbstractString, AbstractString}
     if has_vector(daf, axis, "color")
-        color_per_entry = get_vector(daf, axis, "color")
-        color_palette = OrderedDict{AbstractString, AbstractString}(zip(names(color_per_entry)[1], color_per_entry))
+        stored_color_per_entry = get_vector(daf, axis, "color")
+        color_palette = (@barrier begin
+            OrderedDict{AbstractString, AbstractString}(
+                zip(names(stored_color_per_entry)[1], stored_color_per_entry),
+            )
+        end)::OrderedDict{AbstractString, AbstractString}
     else
-        color_palette = OrderedDict{AbstractString, AbstractString}(categorical_palette(axis_vector(daf, axis)))  # NOJET
+        stored_names = axis_vector(daf, axis)
+        color_palette = (@barrier begin
+            OrderedDict{AbstractString, AbstractString}(
+                categorical_palette(stored_names),
+            )
+        end)::OrderedDict{AbstractString, AbstractString}
     end
     if empty_color !== nothing
         color_palette[empty_value] = empty_color
@@ -3184,22 +3214,28 @@ function get_type_group_axes(daf::DafReader; type_axis::AbstractString)::Vector{
         ],
     )
     for group_axis in group_axes
-        warn_ambiguous_type_names(daf; type_axis, group_axis)
+        warn_ambiguous_type_names(daf; type_axis_name = type_axis, group_axis)
     end
     return group_axes
 end
 
-# Warn (once per session) about each type of the `daf` `type_axis` with the name of a group of the `group_axis` other
-# than its own. A type in no group is never shown by its name when focusing, so it can't be confused.
-function warn_ambiguous_type_names(daf::DafReader; type_axis::AbstractString, group_axis::AbstractString)::Nothing
-    group_names = Set(axis_vector(daf, group_axis))
-    for (type_name, type_group) in zip(axis_vector(daf, type_axis), get_vector(daf, type_axis, group_axis))
-        if !isempty(type_group) && type_name != type_group && type_name in group_names
-            @warn (
-                "the $(type_axis): $(type_name) of the $(group_axis): $(type_group)\n" *
-                "has the same name as another $(group_axis)\n" *
-                "of the daf data: $(daf.name)"
-            ) _id = (daf.name, type_axis, group_axis, type_name) maxlog = 1
+# Warn (once per session) about each type of the `daf` `type_axis_name` with the name of a group of the `group_axis`
+# other than its own. A type in no group is never shown by its name when focusing, so it can't be confused. The
+# parameter isn't named `type_axis`, since that name is bound in the module, so `@barrier` wouldn't pass it.
+function warn_ambiguous_type_names(daf::DafReader; type_axis_name::AbstractString, group_axis::AbstractString)::Nothing
+    stored_group_names = axis_vector(daf, group_axis)
+    stored_type_names = axis_vector(daf, type_axis_name)
+    stored_group_per_type = get_vector(daf, type_axis_name, group_axis)
+    @barrier begin
+        group_names = Set(stored_group_names)
+        for (type_name, type_group) in zip(stored_type_names, stored_group_per_type)
+            if !isempty(type_group) && type_name != type_group && type_name in group_names
+                @warn (
+                    "the $(type_axis_name): $(type_name) of the $(group_axis): $(type_group)\n" *
+                    "has the same name as another $(group_axis)\n" *
+                    "of the daf data: $(daf.name)"
+                ) _id = (daf.name, type_axis_name, group_axis, type_name) maxlog = 1
+            end
         end
     end
     return nothing
@@ -3341,22 +3377,29 @@ function focused_group_types(
     group_axis::AbstractString,
     group::AbstractString,
 )::Vector{String}
-    if !(group in axis_vector(daf, group_axis))
-        error("unknown $(group_axis): $(group)\nof the daf data: $(daf.name)")
-    end
-    group_per_type = get_vector(daf, type_axis, group_axis)
-    return String[
-        type_name for (type_name, type_group) in zip(axis_vector(daf, type_axis), group_per_type) if type_group == group
-    ]
+    stored_group_names = axis_vector(daf, group_axis)
+    stored_type_names = axis_vector(daf, type_axis)
+    stored_group_per_type = get_vector(daf, type_axis, group_axis)
+    return (@barrier begin
+        if !(group in stored_group_names)
+            error("unknown $(group_axis): $(group)\nof the daf data: $(daf.name)")
+        end
+        String[
+            type_name for
+            (type_name, type_group) in zip(stored_type_names, stored_group_per_type) if type_group == group
+        ]
+    end)::Vector{String}
 end
 
 # The `Bool` scalar `name` of the `daf`, or the `default` if the `daf` doesn't have it.
 function get_flag_scalar(daf::DafReader, name::AbstractString; default::Bool)::Bool
-    value = get_scalar(daf, name; default)
-    if !(value isa Bool)
-        error("the scalar: $(name) is not a Bool: $(value)\nof the daf data: $(daf.name)")
-    end
-    return value
+    stored_value = get_scalar(daf, name; default)
+    return (@barrier begin
+        if !(stored_value isa Bool)
+            error("the scalar: $(name) is not a Bool: $(stored_value)\nof the daf data: $(daf.name)")
+        end
+        stored_value
+    end)::Bool
 end
 
 """
@@ -3396,13 +3439,15 @@ function get_vector_query(
     query::AbstractString,
     indices::Maybe{AbstractVector{<:Integer}} = nothing,
 )::AbstractVector{<:StorageScalarBase}
-    data = daf[query].array  # NOJET
-    if indices !== nothing
-        data = data[indices]
-    else
-        data = densify(data)
+    stored_data = daf[query]  # NOJET
+    return @barrier begin
+        data = stored_data.array
+        if indices !== nothing
+            data[indices]
+        else
+            densify(data)
+        end
     end
-    return data
 end
 
 """
@@ -3422,25 +3467,26 @@ function get_matrix_query(
     row_indices::Maybe{AbstractVector{<:Integer}} = nothing,
     column_indices::Maybe{AbstractVector{<:Integer}} = nothing,
 )::AbstractMatrix{<:StorageScalarBase}
-    data = daf[query].array
+    stored_data = daf[query]
+    return @barrier begin
+        data = stored_data.array
 
-    is_view = false
-    if column_indices !== nothing
-        @views data = data[:, column_indices]
-        is_view = true
-    end
-    if row_indices !== nothing
-        @views data = data[row_indices, :]
-        is_view = true
-    end
+        is_view = false
+        if column_indices !== nothing
+            @views data = data[:, column_indices]
+            is_view = true
+        end
+        if row_indices !== nothing
+            @views data = data[row_indices, :]
+            is_view = true
+        end
 
-    if is_view
-        data = Matrix(data)
-    else
-        data = densify(data)
+        if is_view
+            Matrix(data)
+        else
+            densify(data)
+        end
     end
-
-    return data
 end
 
 # The names of the `entries` of an `axis`, given by their names, their indices or a mask. A `nothing` means all of them,
@@ -3454,7 +3500,10 @@ function entries_names(
     axis::AbstractString,
     entries::AbstractVector{<:Integer},
 )::AbstractVector{<:AbstractString}
-    return axis_vector(daf, axis)[entries]
+    stored_names = axis_vector(daf, axis)
+    return @barrier begin
+        stored_names[entries]
+    end
 end
 
 function entries_names(

@@ -3,6 +3,7 @@
 module Workloads
 
 using DataAxesFormats
+using DataFrames
 using PrecompileTools
 using SomeGraphs
 using SparseArrays
@@ -13,11 +14,16 @@ using ..ScatterGraphs
 
 import SomeGraphs.Common.graph_to_json
 
+# The names of the entries of each axis of the workload's data. The workload uses them without reading them back, since
+# what a `Daf` read returns has a type only known at run time.
+const NAMES_PER_AXIS =
+    Dict("gene" => ["A", "B", "C", "D", "E"], "metacell" => ["M1", "M2", "M3", "M4"], "block" => ["B1", "B2"])
+
 # Write a small chain of two repositories into the `directory`, holding the properties the data sources read, with the
 # same types as a metacells repository holds them. The `top` repository's base is the `base` repository next to it.
 function write_workload_daf(directory::AbstractString)::Nothing
-    genes = ["A", "B", "C", "D", "E"]
-    metacells = ["M1", "M2", "M3", "M4"]
+    genes = NAMES_PER_AXIS["gene"]
+    metacells = NAMES_PER_AXIS["metacell"]
 
     base = FilesDaf(joinpath(directory, "base"), "w"; name = "base")
     add_axis!(base, "gene", genes)  # NOJET
@@ -56,7 +62,7 @@ function write_workload_daf(directory::AbstractString)::Nothing
     top = FilesDaf(joinpath(directory, "top"), "w"; name = "top")
     add_axis!(top, "gene", genes)
     add_axis!(top, "metacell", metacells)
-    add_axis!(top, "block", ["B1", "B2"])
+    add_axis!(top, "block", NAMES_PER_AXIS["block"])
     set_base_daf_links!(top, base)
     set_vector!(top, "metacell", "block", ["B1", "B1", "B2", "B2"])
     set_vector!(top, "block", "type", ["T1", "T2"])
@@ -81,7 +87,7 @@ function run_workload()::Nothing
         write_workload_daf(directory)
         daf = complete_daf(joinpath(directory, "top"))  # NOJET
         for axis in ("metacell", "block")
-            points = Core.invokelatest(gene_gene_graph, daf; axis, x_gene = "A", y_gene = "B")
+            points = Core.invokelatest(gene_gene_graph, daf; axis, x_gene = "A", y_gene = "B")::PointsGraph
             Core.invokelatest(add_gene_gene_default_colors!, points, daf; axis)
             Core.invokelatest(add_gene_gene_default_sizes!, points, daf; axis)
             Core.invokelatest(fill_n_cells!, points_sizes_vector_fields(points), daf; axis)
@@ -89,9 +95,10 @@ function run_workload()::Nothing
             Core.invokelatest(fill_mean_total_UMIs_per_cell!, points_entities(points), daf; axis)
             Core.invokelatest(fill_gene_expression!, points_entities(points), daf; axis, gene = "C")
             Core.invokelatest(fill_global_flow_order!, points_entities(points), daf; axis)
-            graph_to_json(points)
+            graph_to_json(points)  # NOJET
 
-            entries = Core.invokelatest(get_axis_entries_vector, daf; axis)
+            Core.invokelatest(get_axis_entries_vector, daf; axis)
+            entries = NAMES_PER_AXIS[axis]
             Core.invokelatest(get_is_marker_vector, daf)
             Core.invokelatest(
                 get_differential_expression_report,
@@ -107,7 +114,7 @@ function run_workload()::Nothing
                 axis,
                 x_entries = entries[1:1],
                 y_entries = entries[2:2],
-            )
+            )::DataFrame
             Core.invokelatest(
                 get_differential_expression_report_of_UMIs;
                 gene_names = report[!, "gene"],
@@ -117,7 +124,7 @@ function run_workload()::Nothing
                 y_total_UMIs = UInt64(1000),
                 is_lateral_per_gene = report[!, "is_lateral"],
             )
-            points = Core.invokelatest(points_graph)
+            points = Core.invokelatest(points_graph)::PointsGraph
             for (sinks, pooled_entries) in
                 ((x_axis_vector_fields(points), entries[1:1]), (y_axis_vector_fields(points), entries[2:2]))
                 Core.invokelatest(
@@ -143,7 +150,7 @@ function run_workload()::Nothing
                 x_title = "T1",
                 y_title = "T2",
                 genes = Core.invokelatest(get_is_pertinent_marker_vector, daf),
-            )
+            )::PointsGraph
             Core.invokelatest(
                 fill_pooled_UMIs!,
                 points_sizes_vector_fields(differential_expression),
@@ -155,26 +162,22 @@ function run_workload()::Nothing
             Core.invokelatest(add_differential_expression_default_sizes!, Core.invokelatest(points_graph))
             Core.invokelatest(
                 put_fixed_size_configuration!,
-                points_sizes_vector_fields(Core.invokelatest(points_graph));
+                points_sizes_vector_fields(Core.invokelatest(points_graph)::PointsGraph);
                 size = 8,
             )
 
+            # A notebook combines these masks in Python, and passes the result.
+            Core.invokelatest(get_is_in_neighborhood_vector, daf; axis, block = "B1")
+            Core.invokelatest(get_is_in_categories_vector, daf; axis, property = "type", categories = ["T2"])
             for heatmap in (
-                Core.invokelatest(genes_heatmap_graph, daf; axis),
+                Core.invokelatest(genes_heatmap_graph, daf; axis)::HeatmapGraph,
                 Core.invokelatest(
                     genes_heatmap_graph,
                     daf;
                     axis,
                     genes = Core.invokelatest(get_top_marker_gene_indices, daf; markers_count = 3),
-                    entries = Core.invokelatest(get_is_in_neighborhood_vector, daf; axis, block = "B1") .|
-                              Core.invokelatest(
-                        get_is_in_categories_vector,
-                        daf;
-                        axis,
-                        property = "type",
-                        categories = ["T2"],
-                    ),
-                ),
+                    entries = trues(length(NAMES_PER_AXIS[axis])),
+                )::HeatmapGraph,
             )
                 Core.invokelatest(add_genes_heatmap_default_rows_annotations!, heatmap, daf)
                 Core.invokelatest(add_genes_heatmap_default_columns_annotations!, heatmap, daf; axis)
@@ -188,11 +191,11 @@ function run_workload()::Nothing
                     daf;
                     axis,
                 )
-                graph_to_json(heatmap)
+                graph_to_json(heatmap)  # NOJET
             end
         end
 
-        points = Core.invokelatest(gene_gene_graph, daf; axis = "metacell", x_gene = "A", y_gene = "B")
+        points = Core.invokelatest(gene_gene_graph, daf; axis = "metacell", x_gene = "A", y_gene = "B")::PointsGraph
         Core.invokelatest(fill_block!, points_colors_vector_fields(points), daf; axis = "metacell")
         Core.invokelatest(
             fill_category!,
@@ -209,7 +212,7 @@ function run_workload()::Nothing
         Core.invokelatest(get_type_group_axes, daf; type_axis = "type")
         graph_to_json(points)
 
-        points = Core.invokelatest(gene_gene_graph, daf; axis = "metacell", x_gene = "A", y_gene = "B")
+        points = Core.invokelatest(gene_gene_graph, daf; axis = "metacell", x_gene = "A", y_gene = "B")::PointsGraph
         Core.invokelatest(
             fill_focused_type!,
             points_colors_vector_fields(points),
@@ -221,7 +224,7 @@ function run_workload()::Nothing
         )
         graph_to_json(points)
 
-        points = Core.invokelatest(gene_gene_graph, daf; axis = "block", x_gene = "A", y_gene = "B")
+        points = Core.invokelatest(gene_gene_graph, daf; axis = "block", x_gene = "A", y_gene = "B")::PointsGraph
         Core.invokelatest(fill_n_metacells!, points_sizes_vector_fields(points), daf; axis = "block")
         Core.invokelatest(fill_mean_cells_per_metacell!, points_entities(points), daf; axis = "block")
         Core.invokelatest(fill_mean_total_UMIs_per_metacell!, points_entities(points), daf; axis = "block")

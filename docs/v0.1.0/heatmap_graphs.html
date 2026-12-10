@@ -201,6 +201,7 @@ fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
     max_fold::Real = 3.0,
     significant_fold::Maybe{Real} = 1.0,
     minimal_fold::Real = 0.1,
+    figure_title::Maybe{AbstractString} = nothing,
 )::HeatmapGraph
 </code>
 </pre>
@@ -212,7 +213,9 @@ fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
 <code>axis
 </code>, as the fold factor of the gene from its median across the 
 <code>entries
-</code>. Unless the 
+</code>. The 
+<code>figure_title
+</code> (if any) is the title of the whole graph. Unless the 
 <code>significant_fold
 </code> is 
 <code>nothing
@@ -236,13 +239,17 @@ fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
 <a href="data_sources.html#MetacellsGraphs.DataSources.get_skeleton_gene_indices">
 <code>get_skeleton_gene_indices
 </code>
-</a>, and name them in the 
-<code>rows_axis_title
+</a>, and describe them in the 
+<code>figure_title
 </code>. Pick the entries with an entry mask (e.g., 
 <a href="data_sources.html#MetacellsGraphs.DataSources.get_is_in_categories_vector">
 <code>get_is_in_categories_vector
 </code>
-</a>).
+</a>). The axis titles say what a row and a column are (
+<code>gene
+</code>, and the 
+<code>axis
+</code>), whatever genes and entries are picked.
 </p>
 <p>There are too many columns to label, so they are named in the hover of each cell instead. The rows are labelled.
 </p>

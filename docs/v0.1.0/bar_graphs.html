@@ -179,12 +179,15 @@
     base_daf::DafReader,
     genes_count::Integer = 30,
     regulators_count::Integer = 5,
+    figure_title::Maybe{AbstractString} = nothing,
 )::SeriesBarsGraph
 </code>
 </pre>
 <p>The 
 <code>genes_count
-</code> genes whose correlation with their cells the metacells improved in the most of the base neighborhoods, as a butterfly of the percentage of neighborhoods each degraded in (to the left) and improved in (to the right).
+</code> genes whose correlation with their cells the metacells improved in the most of the base neighborhoods, as a butterfly of the percentage of neighborhoods each degraded in (to the left) and improved in (to the right). The 
+<code>figure_title
+</code> (if any) is the title of the whole graph.
 </p>
 <p>Everything drawn here is a column of 
 <a href="https://tanaylab.github.io/Metacells.jl/v0.1.0/analyze_genes.html#Metacells.AnalyzeGenes.compute_gene_report">
@@ -224,6 +227,7 @@
     base_daf::DafReader,
     genes_count::Integer = 30,
     regulators_count::Integer = 5,
+    figure_title::Maybe{AbstractString} = nothing,
 )::SeriesBarsGraph
 </code>
 </pre>
