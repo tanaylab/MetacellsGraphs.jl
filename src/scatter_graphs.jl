@@ -572,7 +572,7 @@ function gene_base_delta_correlations_graph(;
     gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
     figure_title::Maybe{AbstractString} = nothing,
 )::PointsGraph
-    assert_same_entries(daf, base_daf; axis, base_axis)
+    assert_same_entries(; daf, base_daf, axis, base_axis)
 
     graph = points_graph(; figure_title)
     graph.configuration.points_title = axis
@@ -581,7 +581,7 @@ function gene_base_delta_correlations_graph(;
     entities = points_entities(graph)
     fill_gene_correlation!(entities, base_daf; gene, axis, entries, title = "base correlation")
     fill_gene_correlation!(entities, daf; gene, axis, entries, title = "new correlation")
-    fill_gene_correlation_change!(x_axis_vector_fields(graph), daf, base_daf; gene, axis, entries)
+    fill_gene_correlation_change!(x_axis_vector_fields(graph); daf, base_daf, gene, axis, entries)
     fill_gene_expression!(
         y_axis_vector_fields(graph),
         base_daf;
@@ -609,9 +609,9 @@ function put_hidden_entries_configuration!(configuration::PointsGraphConfigurati
 end
 
 # The `base_daf` must hold the same genes as the `daf`, and its `base_axis` the same entries as the `daf` `axis`.
-function assert_same_entries(
+function assert_same_entries(;
     daf::DafReader,
-    base_daf::DafReader;
+    base_daf::DafReader,
     axis::AbstractString,
     base_axis::AbstractString,
 )::Nothing

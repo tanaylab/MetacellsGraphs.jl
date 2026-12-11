@@ -3359,9 +3359,9 @@
 <div>
 <pre>
 <code class="language-julia hljs">fill_gene_correlation_change!(
-    sinks::VectorDataSinks,
+    sinks::VectorDataSinks;
     daf::DafReader,
-    base_daf::DafReader;
+    base_daf::DafReader,
     gene::AbstractString,
     axis::AbstractString = &quot;base_block&quot;,
     base_axis::AbstractString = &quot;base_block&quot;,
@@ -3401,9 +3401,9 @@
 <section>
 <div>
 <pre>
-<code class="language-julia hljs">get_gene_correlation_change_vector(
+<code class="language-julia hljs">get_gene_correlation_change_vector(;
     daf::DafReader,
-    base_daf::DafReader;
+    base_daf::DafReader,
     gene::AbstractString,
     axis::AbstractString = &quot;base_block&quot;,
     base_axis::AbstractString = &quot;base_block&quot;,

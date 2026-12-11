@@ -1172,7 +1172,7 @@ nested_test("data_sources") do
         nested_test("change") do
             nested_test("axis") do
                 graph = points_graph()
-                fill_gene_correlation_change!(x_axis_vector_fields(graph), daf, base_daf; gene = "A")
+                fill_gene_correlation_change!(x_axis_vector_fields(graph); daf, base_daf, gene = "A")
                 @test graph.data.x.vector ≈ Float32[0.1, -0.1]
                 @test graph.configuration.x_axis.title == "correlation change"
                 return nothing
@@ -1180,7 +1180,7 @@ nested_test("data_sources") do
 
             nested_test("colors") do
                 graph = points_graph()
-                fill_gene_correlation_change!(points_colors_vector_fields(graph), daf, base_daf; gene = "A")
+                fill_gene_correlation_change!(points_colors_vector_fields(graph); daf, base_daf, gene = "A")
                 @test graph.data.points.colors.vector ≈ Float32[0.1, -0.1]
                 @test graph.configuration.points.colors.title == "correlation change"
                 @test graph.configuration.points.colors.legend.show

@@ -1587,9 +1587,9 @@ function fill_gene_correlation!(
 end
 
 """
-    get_gene_correlation_change_vector(
+    get_gene_correlation_change_vector(;
         daf::DafReader,
-        base_daf::DafReader;
+        base_daf::DafReader,
         gene::AbstractString,
         axis::AbstractString = "base_block",
         base_axis::AbstractString = "base_block",
@@ -1602,9 +1602,9 @@ value above zero is an entry whose metacells describe the gene better than the b
 The same entries are the `axis` of the `daf` and the `base_axis` of the `base_daf`. They must therefore list the same
 names in the same order.
 """
-function get_gene_correlation_change_vector(
+function get_gene_correlation_change_vector(;
     daf::DafReader,
-    base_daf::DafReader;
+    base_daf::DafReader,
     gene::AbstractString,
     axis::AbstractString = "base_block",
     base_axis::AbstractString = "base_block",
@@ -1830,9 +1830,9 @@ define_bucket_data_sources(;
 
 """
     fill_gene_correlation_change!(
-        sinks::VectorDataSinks,
+        sinks::VectorDataSinks;
         daf::DafReader,
-        base_daf::DafReader;
+        base_daf::DafReader,
         gene::AbstractString,
         axis::AbstractString = "base_block",
         base_axis::AbstractString = "base_block",
@@ -1846,9 +1846,9 @@ Fill the `sinks` with how much the correlation of the `gene` changed between the
 the `entries`, and name the entities after them.
 """
 function fill_gene_correlation_change!(
-    sinks::VectorDataSinks,
+    sinks::VectorDataSinks;
     daf::DafReader,
-    base_daf::DafReader;
+    base_daf::DafReader,
     gene::AbstractString,
     axis::AbstractString = "base_block",
     base_axis::AbstractString = "base_block",
@@ -1858,7 +1858,7 @@ function fill_gene_correlation_change!(
     hover_format::Maybe{HoverFormat} = CORRELATION_HOVER_FORMAT_FOR_GRAPHS,
 )::Nothing
     entries = sinks_entries(sinks, entries)
-    value_per_entry = get_gene_correlation_change_vector(daf, base_daf; gene, axis, base_axis, entries)
+    value_per_entry = get_gene_correlation_change_vector(; daf, base_daf, gene, axis, base_axis, entries)
     name_per_entry = get_axis_entries_vector(daf; axis, entries)
     @barrier begin
         put_correlation_values!(sinks, value_per_entry, name_per_entry; title, show_legend, hover_format)
