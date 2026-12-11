@@ -894,7 +894,9 @@ function get_pooled_fraction_vector(
     pooled_UMIs_per_gene = get_pooled_UMIs_vector(daf; pooled_axis, pooled_entries, entries)
     total_UMIs_per_entry =
         get_axis_vector(daf; axis = pooled_axis, query_suffix = ": total_UMIs", entries = pooled_entries)
-    return Float32.(pooled_UMIs_per_gene ./ sum(UInt64, total_UMIs_per_entry))
+    return @barrier begin
+        Float32.(pooled_UMIs_per_gene ./ sum(UInt64, total_UMIs_per_entry))
+    end
 end
 
 """
@@ -959,7 +961,10 @@ gives all of them.
 """
 function get_top_marker_gene_indices(daf::DafReader; markers_count::Integer)::Vector{Int}
     @assert markers_count > 0
-    return findall(get_axis_vector(daf; axis = "gene", query_suffix = ": marker_rank") .<= markers_count)
+    marker_rank_per_gene = get_axis_vector(daf; axis = "gene", query_suffix = ": marker_rank")
+    return @barrier begin
+        findall(marker_rank_per_gene .<= markers_count)
+    end
 end
 
 """
@@ -1010,18 +1015,18 @@ function get_most_correlated_gene_indices(
 )::Vector{Int}
     @assert genes_count > 0
     correlation_per_gene = get_gene_markers_correlation_vector(daf; gene)
-    if is_anti_correlated
-        strength_per_gene = .-correlation_per_gene
-    else
-        strength_per_gene = copy(correlation_per_gene)
-    end
     stored_gene_indices = axis_indices(daf, "gene", [gene])
-    @barrier begin
+    return @barrier begin
+        if is_anti_correlated
+            strength_per_gene = .-correlation_per_gene
+        else
+            strength_per_gene = copy(correlation_per_gene)
+        end
         strength_per_gene[stored_gene_indices] .= 0
+        candidate_gene_indices = findall(strength_per_gene .> 0)
+        candidate_gene_indices = candidate_gene_indices[sortperm(strength_per_gene[candidate_gene_indices]; rev = true)]
+        first(candidate_gene_indices, genes_count)
     end
-    candidate_gene_indices = findall(strength_per_gene .> 0)
-    candidate_gene_indices = candidate_gene_indices[sortperm(strength_per_gene[candidate_gene_indices]; rev = true)]
-    return first(candidate_gene_indices, genes_count)
 end
 
 """
@@ -1058,7 +1063,10 @@ function get_is_in_categories_vector(
             end
         end
     end
-    return in.(get_category_vector(daf; axis, property, via, empty_value), Ref(Set(categories)))
+    category_per_entry = get_category_vector(daf; axis, property, via, empty_value)
+    return @barrier begin
+        in.(category_per_entry, Ref(Set(categories)))
+    end
 end
 
 """
@@ -1221,11 +1229,10 @@ function fill_global_flow_order!(
     empty_value::Real = 0,
 )::Nothing
     entries = sinks_entries(sinks, entries)
-    put_vector_data!(
-        sinks,
-        get_global_flow_order_vector(daf; axis, entries, type_property, empty_value);
-        is_hovered = false,
-    )
+    global_flow_order_per_entry = get_global_flow_order_vector(daf; axis, entries, type_property, empty_value)
+    @barrier begin
+        put_vector_data!(sinks, global_flow_order_per_entry; is_hovered = false)
+    end
     fill_axis_names_data!(sinks, daf; axis, entries)
     return nothing
 end
@@ -1470,12 +1477,11 @@ value by the `hover_format`, followed by its exponent in the `log_base` (if any)
     end,
 )::Nothing
     entries = sinks_entries(sinks, entries)
-    put_vector_data!(
-        sinks,
-        get_gene_expression_vector(daf; gene, axis, entries);
-        title,
-        hover_format = log_hover_format(something(hover_format, DEFAULT_HOVER_FORMAT); log_base, percent),
-    )
+    expression_per_entry = get_gene_expression_vector(daf; gene, axis, entries)
+    expression_hover_format = log_hover_format(something(hover_format, DEFAULT_HOVER_FORMAT); log_base, percent)
+    @barrier begin
+        put_vector_data!(sinks, expression_per_entry; title, hover_format = expression_hover_format)
+    end
     put_expression_level_configuration!(sinks; gene_fraction_regularization, percent, title, show_legend, log_base)
     fill_axis_names_data!(sinks, daf; axis, entries)
     return nothing
@@ -1545,11 +1551,14 @@ function get_gene_is_correlated_vector(
     axis::AbstractString = "base_block",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
 )::Union{AbstractVector{Bool}, BitVector}
-    is_correlated_per_entry = get_gene_correlation_vector(daf; gene, axis, entries) .!= 0
-    if !any(is_correlated_per_entry)
-        error("no $(axis) correlates the gene: $(gene)\nof the daf data: $(daf.name)")
+    correlation_per_entry = get_gene_correlation_vector(daf; gene, axis, entries)
+    return @barrier begin
+        is_correlated_per_entry = correlation_per_entry .!= 0
+        if !any(is_correlated_per_entry)
+            error("no $(axis) correlates the gene: $(gene)\nof the daf data: $(daf.name)")
+        end
+        is_correlated_per_entry
     end
-    return is_correlated_per_entry
 end
 
 """
@@ -1615,8 +1624,11 @@ function get_gene_correlation_change_vector(;
     @assert @barrier begin
         stored_entries == stored_base_entries
     end
-    return get_gene_correlation_vector(daf; gene, axis, entries) .-
-           get_gene_correlation_vector(base_daf; gene, axis = base_axis, entries)
+    correlation_per_entry = get_gene_correlation_vector(daf; gene, axis, entries)
+    base_correlation_per_entry = get_gene_correlation_vector(base_daf; gene, axis = base_axis, entries)
+    return @barrier begin
+        correlation_per_entry .- base_correlation_per_entry
+    end
 end
 
 """
@@ -1905,12 +1917,11 @@ and the `entries` are the columns. The hovers show each value by the `hover_form
     end,
 )::Nothing
     genes, entries = sinks_matrix_entries(sinks, genes, entries)
-    put_matrix_data!(
-        sinks,
-        get_genes_expression_matrix(daf; genes, axis, entries);
-        title,
-        hover_format = log_hover_format(something(hover_format, DEFAULT_HOVER_FORMAT); log_base, percent),
-    )
+    expression_per_gene_per_entry = get_genes_expression_matrix(daf; genes, axis, entries)
+    expression_hover_format = log_hover_format(something(hover_format, DEFAULT_HOVER_FORMAT); log_base, percent)
+    @barrier begin
+        put_matrix_data!(sinks, expression_per_gene_per_entry; title, hover_format = expression_hover_format)
+    end
     put_expression_level_configuration!(sinks; gene_fraction_regularization, percent, title, show_legend, log_base)
     fill_axes_names_data!(
         sinks,
@@ -2128,7 +2139,10 @@ function fill_umap!(
     title::Maybe{AbstractString} = "umap_$(coordinate)",
 )::Nothing
     entries = sinks_entries(sinks, entries)
-    put_umap_data!(sinks, get_umap_vector(daf; coordinate, axis, entries); title)
+    umap_per_entry = get_umap_vector(daf; coordinate, axis, entries)
+    @barrier begin
+        put_umap_data!(sinks, umap_per_entry; title)
+    end
     put_coordinates_configuration!(sinks; title)
     fill_axis_names_data!(sinks, daf; axis, entries)
     return nothing
@@ -2278,8 +2292,9 @@ function get_genes_fold_matrix(
         row_entries = genes,
         column_entries = entries,
     )
-    fold_per_gene_per_entry =  # NOJET
+    fold_per_gene_per_entry = @barrier begin
         log_linear_fraction_per_gene_per_entry .- median(log_linear_fraction_per_gene_per_entry; dims = 2)
+    end
     if significant_fold === nothing
         return fold_per_gene_per_entry
     end
@@ -2741,12 +2756,10 @@ function fill_axes_matrix_data!(
     hover_format::Maybe{HoverFormat} = nothing,
 )::Nothing
     row_entries, column_entries = sinks_matrix_entries(sinks, row_entries, column_entries)
-    put_matrix_data!(
-        sinks,
-        get_axes_matrix(daf; rows_axis, columns_axis, query_suffix, row_entries, column_entries);
-        title,
-        hover_format,
-    )
+    value_per_row_per_column = get_axes_matrix(daf; rows_axis, columns_axis, query_suffix, row_entries, column_entries)
+    @barrier begin
+        put_matrix_data!(sinks, value_per_row_per_column; title, hover_format)
+    end
     fill_axes_names_data!(sinks, daf; rows_axis, columns_axis, row_entries, column_entries)
     return nothing
 end
@@ -2780,7 +2793,10 @@ function fill_axis_vector_data!(
     hover_format::Maybe{HoverFormat} = nothing,
 )::Nothing
     entries = sinks_entries(sinks, entries)
-    put_vector_data!(sinks, get_axis_vector(daf; axis, query_suffix, via, empty_value, entries); title, hover_format)
+    value_per_entry = get_axis_vector(daf; axis, query_suffix, via, empty_value, entries)
+    @barrier begin
+        put_vector_data!(sinks, value_per_entry; title, hover_format)
+    end
     fill_axis_names_data!(sinks, daf; axis, entries)
     return nothing
 end
@@ -3297,10 +3313,12 @@ function get_focused_type_vector(
     type_per_entry = get_category_vector(daf; axis, property = type_axis, entries, via, empty_value)
     group_via = via === nothing ? String[type_axis] : String[via..., type_axis]
     group_per_entry = get_category_vector(daf; axis, property = group_axis, entries, via = group_via, empty_value)
-    return String[
-        entry_group == group ? entry_type : entry_group for
-        (entry_type, entry_group) in zip(type_per_entry, group_per_entry)
-    ]
+    return @barrier begin
+        String[
+            entry_group == group ? entry_type : entry_group for
+            (entry_type, entry_group) in zip(type_per_entry, group_per_entry)
+        ]
+    end
 end
 
 """

@@ -591,7 +591,10 @@ function gene_base_delta_correlations_graph(;
         gene_fraction_regularization,
     )
 
-    put_vector_mask_data!(entities, get_gene_is_correlated_vector(base_daf; gene, axis, entries))
+    is_correlated_per_entry = get_gene_is_correlated_vector(base_daf; gene, axis, entries)
+    @barrier begin
+        put_vector_mask_data!(entities, is_correlated_per_entry)
+    end
 
     return graph
 end
