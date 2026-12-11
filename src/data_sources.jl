@@ -271,7 +271,7 @@ const ENTRIES_KEYWORDS = (
 # takes the `title`, the bucket's `palette_keywords` and its `put_keywords`. A table line gives the `property`, its
 # default `axis`, and its `doc`. It may also give its own default `title` (by default, the `property`), and its own
 # defaults for any of the bucket's keywords.
-function define_bucket_data_sources(;
+function define_bucket_data_sources(;  # NOT COMPILED
     get_function::Symbol,
     put_values_function::Symbol,
     get_keywords::Tuple,
@@ -339,7 +339,7 @@ function define_bucket_data_sources(;
 end
 
 # Define and export one generated data source, with its docstring, which ends with the `doc_suffix`.
-function define_property_data_source(;
+function define_property_data_source(;  # NOT COMPILED
     line::NamedTuple,
     function_name::Symbol,
     leading_arguments::Tuple,
@@ -3049,7 +3049,7 @@ end
 
 # Define and export the `get_<property>_colors` of each line of the category `table`, which gets the palette of the
 # line's `colors_axis` (see `get_category_colors`).
-function define_category_colors(table::Tuple)::Nothing
+function define_category_colors(table::Tuple)::Nothing  # NOT COMPILED
     for line in table
         function_name = Symbol("get_$(line.property)_colors")
         docstring = """
