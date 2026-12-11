@@ -329,13 +329,9 @@ function define_bucket_data_sources(;
                 value_per_entry = $get_name(daf; $(get_names...))
                 name_per_entry = get_axis_entries_vector(daf; axis, entries)
                 $palette_statement
-                return $put_values_function(
-                    sinks,
-                    value_per_entry,
-                    name_per_entry,
-                    $(palette_values...);
-                    $(put_names...),
-                )
+                return @barrier begin
+                    $put_values_function(sinks, value_per_entry, name_per_entry, $(palette_values...); $(put_names...))
+                end
             end,
         )
     end
@@ -575,7 +571,9 @@ function fill_size!(
     entries = sinks_entries(sinks, entries)
     value_per_entry = get_size_vector(daf; axis, property, entries, via, empty_value)
     name_per_entry = get_axis_entries_vector(daf; axis, entries)
-    put_size_values!(sinks, value_per_entry, name_per_entry; title, show_legend, log_base, hover_format)
+    @barrier begin
+        put_size_values!(sinks, value_per_entry, name_per_entry; title, show_legend, log_base, hover_format)
+    end
     return nothing
 end
 
@@ -684,7 +682,9 @@ Fill the `sinks` with the mean number of cells per metacell of each of the `entr
     entries = sinks_entries(sinks, entries)
     value_per_entry = get_mean_cells_per_metacell_vector(daf; axis, entries, via)
     name_per_entry = get_axis_entries_vector(daf; axis, entries)
-    put_size_values!(sinks, value_per_entry, name_per_entry; title, show_legend, log_base, hover_format)
+    @barrier begin
+        put_size_values!(sinks, value_per_entry, name_per_entry; title, show_legend, log_base, hover_format)
+    end
     return nothing
 end
 
@@ -738,7 +738,9 @@ Fill the `sinks` with the mean total UMIs per metacell of each of the `entries` 
     entries = sinks_entries(sinks, entries)
     value_per_entry = get_mean_total_UMIs_per_metacell_vector(daf; axis, entries, via)
     name_per_entry = get_axis_entries_vector(daf; axis, entries)
-    put_size_values!(sinks, value_per_entry, name_per_entry; title, show_legend, log_base, hover_format)
+    @barrier begin
+        put_size_values!(sinks, value_per_entry, name_per_entry; title, show_legend, log_base, hover_format)
+    end
     return nothing
 end
 
@@ -792,7 +794,9 @@ Fill the `sinks` with the mean total UMIs per cell of each of the `entries` of t
     entries = sinks_entries(sinks, entries)
     value_per_entry = get_mean_total_UMIs_per_cell_vector(daf; axis, entries, via)
     name_per_entry = get_axis_entries_vector(daf; axis, entries)
-    put_size_values!(sinks, value_per_entry, name_per_entry; title, show_legend, log_base, hover_format)
+    @barrier begin
+        put_size_values!(sinks, value_per_entry, name_per_entry; title, show_legend, log_base, hover_format)
+    end
     return nothing
 end
 
@@ -863,7 +867,9 @@ entities after the `entries`.
     entries = sinks_entries(sinks, entries)
     value_per_entry = get_pooled_UMIs_vector(daf; pooled_axis, pooled_entries, entries)
     name_per_entry = get_axis_entries_vector(daf; axis = "gene", entries)
-    put_size_values!(sinks, value_per_entry, name_per_entry; title, show_legend, log_base, hover_format)
+    @barrier begin
+        put_size_values!(sinks, value_per_entry, name_per_entry; title, show_legend, log_base, hover_format)
+    end
     return nothing
 end
 
@@ -1331,7 +1337,9 @@ Fill the `sinks` with the Boolean `property` of each of the `entries` of the `da
     entries = sinks_entries(sinks, entries)
     value_per_entry = get_boolean_vector(daf; axis, property, entries, via, empty_value)
     name_per_entry = get_axis_entries_vector(daf; axis, entries)
-    put_boolean_values!(sinks, value_per_entry, name_per_entry; title, show_legend)
+    @barrier begin
+        put_boolean_values!(sinks, value_per_entry, name_per_entry; title, show_legend)
+    end
     return nothing
 end
 
@@ -1419,7 +1427,9 @@ Whether each gene is a pertinent marker: a marker gene (see [`get_is_marker_vect
     is_marker_per_entry = get_is_marker_vector(daf; axis, entries, via, empty_value)
     # A broken chain gives the opposite to the lateral flag, so the result gives it the `empty_value`.
     is_lateral_per_entry = get_is_lateral_vector(daf; axis, entries, via, empty_value = !empty_value)
-    return is_marker_per_entry .& .!is_lateral_per_entry
+    return @barrier begin
+        is_marker_per_entry .& .!is_lateral_per_entry
+    end
 end
 
 """
@@ -1570,7 +1580,9 @@ function fill_gene_correlation!(
     entries = sinks_entries(sinks, entries)
     value_per_entry = get_gene_correlation_vector(daf; gene, axis, entries)
     name_per_entry = get_axis_entries_vector(daf; axis, entries)
-    put_correlation_values!(sinks, value_per_entry, name_per_entry; title, show_legend, hover_format)
+    @barrier begin
+        put_correlation_values!(sinks, value_per_entry, name_per_entry; title, show_legend, hover_format)
+    end
     return nothing
 end
 
@@ -1755,7 +1767,9 @@ function fill_correlation!(
     entries = sinks_entries(sinks, entries)
     value_per_entry = get_correlation_vector(daf; axis, property, entries, via, empty_value)
     name_per_entry = get_axis_entries_vector(daf; axis, entries)
-    put_correlation_values!(sinks, value_per_entry, name_per_entry; title, show_legend, hover_format)
+    @barrier begin
+        put_correlation_values!(sinks, value_per_entry, name_per_entry; title, show_legend, hover_format)
+    end
     return nothing
 end
 
@@ -1846,7 +1860,9 @@ function fill_gene_correlation_change!(
     entries = sinks_entries(sinks, entries)
     value_per_entry = get_gene_correlation_change_vector(daf, base_daf; gene, axis, base_axis, entries)
     name_per_entry = get_axis_entries_vector(daf; axis, entries)
-    put_correlation_values!(sinks, value_per_entry, name_per_entry; title, show_legend, hover_format)
+    @barrier begin
+        put_correlation_values!(sinks, value_per_entry, name_per_entry; title, show_legend, hover_format)
+    end
     return nothing
 end
 
@@ -2208,12 +2224,11 @@ function fill_genes_fold_matrix!(
     hover_format::Maybe{HoverFormat} = FOLD_HOVER_FORMAT_FOR_GRAPHS,
 )::Nothing
     genes, entries = sinks_matrix_entries(sinks, genes, entries)
-    put_matrix_data!(
-        sinks,
-        2 .^ get_genes_fold_matrix(daf; genes, axis, entries, significant_fold, minimal_fold);
-        title,
-        hover_format = log_hover_format(something(hover_format, DEFAULT_HOVER_FORMAT); log_base = Log2Base),
-    )
+    fold_per_gene_per_entry = get_genes_fold_matrix(daf; genes, axis, entries, significant_fold, minimal_fold)
+    fold_hover_format = log_hover_format(something(hover_format, DEFAULT_HOVER_FORMAT); log_base = Log2Base)
+    @barrier begin
+        put_matrix_data!(sinks, 2 .^ fold_per_gene_per_entry; title, hover_format = fold_hover_format)
+    end
     put_fold_configuration!(sinks; max_fold, title, show_legend)
     fill_axes_names_data!(
         sinks,
@@ -2542,11 +2557,13 @@ function entries_index_vector(
     entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
 )::Vector{Int}
     indices = entries_indices(daf, axis, entries)
-    if eltype(indices) == Bool
-        return Int[index for (index, is_selected) in enumerate(indices) if is_selected]
-    else
-        return collect(Int, indices)
-    end
+    return (@barrier begin
+        if eltype(indices) == Bool
+            Int[index for (index, is_selected) in enumerate(indices) if is_selected]
+        else
+            collect(Int, indices)
+        end
+    end)::Vector{Int}
 end
 
 """
@@ -2569,7 +2586,10 @@ function fill_axis_names_data!(
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
 )::Nothing
     entries = sinks_entries(sinks, entries)
-    put_vector_names_data!(sinks, get_axis_entries_vector(daf; axis, entries))
+    name_per_entry = get_axis_entries_vector(daf; axis, entries)
+    @barrier begin
+        put_vector_names_data!(sinks, name_per_entry)
+    end
     return nothing
 end
 
@@ -2601,11 +2621,11 @@ function get_axis_vector(
     empty_value::Maybe{StorageScalarBase} = nothing,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
 )::AbstractVector{<:StorageScalarBase}
-    return get_vector_query(
-        daf;
-        query = "@ $(escape_value(axis))$(via_query(via, empty_value)) $(query_suffix)",
-        indices = entries_indices(daf, axis, entries),
-    )
+    query = "@ $(escape_value(axis))$(via_query(via, empty_value)) $(query_suffix)"
+    indices = entries_indices(daf, axis, entries)
+    return @barrier begin
+        get_vector_query(daf; query, indices)
+    end
 end
 
 # The part of a query which walks `via` a chain of axes, giving an entry whose chain breaks the `empty_value`.
@@ -2656,11 +2676,11 @@ function fill_axes_names_data!(
     column_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
 )::Nothing
     row_entries, column_entries = sinks_matrix_entries(sinks, row_entries, column_entries)
-    put_matrix_names_data!(
-        sinks,
-        get_axis_entries_vector(daf; axis = rows_axis, entries = row_entries),
-        get_axis_entries_vector(daf; axis = columns_axis, entries = column_entries),
-    )
+    name_per_row = get_axis_entries_vector(daf; axis = rows_axis, entries = row_entries)
+    name_per_column = get_axis_entries_vector(daf; axis = columns_axis, entries = column_entries)
+    @barrier begin
+        put_matrix_names_data!(sinks, name_per_row, name_per_column)
+    end
     return nothing
 end
 
@@ -2685,12 +2705,12 @@ function get_axes_matrix(
     row_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     column_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
 )::AbstractMatrix{<:StorageScalarBase}
-    return get_matrix_query(
-        daf;
-        query = "@ $(escape_value(rows_axis)) @ $(escape_value(columns_axis)) $(query_suffix)",
-        row_indices = entries_indices(daf, rows_axis, row_entries),
-        column_indices = entries_indices(daf, columns_axis, column_entries),
-    )
+    query = "@ $(escape_value(rows_axis)) @ $(escape_value(columns_axis)) $(query_suffix)"
+    row_indices = entries_indices(daf, rows_axis, row_entries)
+    column_indices = entries_indices(daf, columns_axis, column_entries)
+    return @barrier begin
+        get_matrix_query(daf; query, row_indices, column_indices)
+    end
 end
 
 """
@@ -3109,7 +3129,9 @@ Fill the `sinks` with the category `property` of each of the `entries` of the `d
     value_per_entry = get_category_vector(daf; axis, property, entries, via, empty_value)
     name_per_entry = get_axis_entries_vector(daf; axis, entries)
     color_per_value = get_category_colors(daf; axis = colors_axis, empty_value, empty_color)
-    put_category_values!(sinks, value_per_entry, name_per_entry, color_per_value; title, show_legend)
+    @barrier begin
+        put_category_values!(sinks, value_per_entry, name_per_entry, color_per_value; title, show_legend)
+    end
     return nothing
 end
 
@@ -3365,7 +3387,9 @@ Fill the `sinks` with the type of each of the `entries` of the `daf` `axis`, foc
     name_per_entry = get_axis_entries_vector(daf; axis, entries)
     color_per_value =
         get_focused_type_colors(daf; type_axis, group_axis, group, color_other_groups, empty_value, empty_color)
-    put_category_values!(sinks, value_per_entry, name_per_entry, color_per_value; title, show_legend)
+    @barrier begin
+        put_category_values!(sinks, value_per_entry, name_per_entry, color_per_value; title, show_legend)
+    end
     return nothing
 end
 
