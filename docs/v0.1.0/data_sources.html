@@ -598,6 +598,8 @@
     daf::DafReader;
     axis::AbstractString,
     query_suffix::AbstractString,
+    via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{&lt;:AbstractString}}} = nothing,
+    empty_value::Maybe{StorageScalarBase} = nothing,
     entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
     title::Maybe{AbstractString} = nothing,
     hover_format::Maybe{HoverFormat} = nothing,
@@ -607,7 +609,7 @@
 <p>Fill the 
 <code>sinks
 </code> with the result of the query 
-<code>@ axis query_suffix
+<code>@ axis via query_suffix
 </code> for each of the 
 <code>entries
 </code> of the 
@@ -630,7 +632,15 @@
 <code>title
 </code> and the 
 <code>hover_format
-</code>.
+</code>. The 
+<code>via
+</code> and the 
+<code>empty_value
+</code> are as in 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_axis_vector">
+<code>get_axis_vector
+</code>
+</a>.
 </p>
 </div>
 </section>

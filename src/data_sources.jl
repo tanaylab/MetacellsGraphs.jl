@@ -2770,16 +2770,19 @@ end
         daf::DafReader;
         axis::AbstractString,
         query_suffix::AbstractString,
+        via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
+        empty_value::Maybe{StorageScalarBase} = nothing,
         entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
         title::Maybe{AbstractString} = nothing,
         hover_format::Maybe{HoverFormat} = nothing,
     )::Nothing
 
-Fill the `sinks` with the result of the query `@ axis query_suffix` for each of the `entries` of the `daf` `axis`, and
-name the entities after the `entries`.
+Fill the `sinks` with the result of the query `@ axis via query_suffix` for each of the `entries` of the `daf` `axis`,
+and name the entities after the `entries`.
 
 This fetches the data with [`get_axis_vector`](@ref), then hands it to
 [`put_vector_data!`](@extref SomeGraphs SomeGraphs.Sources.put_vector_data!), with the `title` and the `hover_format`.
+The `via` and the `empty_value` are as in [`get_axis_vector`](@ref).
 """
 function fill_axis_vector_data!(
     sinks::VectorDataSinks,
