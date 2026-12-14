@@ -328,7 +328,7 @@ nested_test("scatter_graphs") do
 
         nested_test("()") do
             graph = gene_base_delta_correlations_graph(; daf, base_daf, gene = "A")
-            @test graph.data.x.vector ≈ Float32[0.1, -0.1]
+            @test isapprox(graph.data.x.vector, Float32[0.1, -0.1])
             @test graph.data.y.vector == Float32[0.15, 0.35]
             @test graph.configuration.x_axis.title == "correlation change"
             @test graph.configuration.y_axis.title == "A percent"
