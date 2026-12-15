@@ -753,6 +753,31 @@ nested_test("data_sources") do
             @test graph.data.points.entities.mask == [true, false, true]
             return nothing
         end
+
+        # A property named `gene.<name>` holds names of genes, so a `via` through it reaches a property of a gene. A
+        # module with no anchor gene breaks the chain, and gets the `empty_value`.
+        nested_test("anchor") do
+            set_vector!(daf, "gene", "is_marker", [true, false, true])
+            add_axis!(daf, "module", ["P", "Q", "R", "S"])
+            set_vector!(daf, "module", "gene.anchor", ["C", "B", "A", ""])
+            @test get_is_marker_vector(daf; axis = "module", via = ["gene.anchor"]) == [true, false, true, false]
+            @test get_is_marker_vector(daf; axis = "module", via = ["gene.anchor"], entries = ["Q", "R"]) ==
+                  [false, true]
+            @test get_is_marker_vector(daf; axis = "module", via = ["gene.anchor"], empty_value = true) ==
+                  [true, false, true, true]
+
+            graph = heatmap_graph()
+            index = add_rows_annotation!(graph)
+            fill_is_marker!(
+                rows_annotations_colors_vector_fields(graph, index),
+                daf;
+                axis = "module",
+                via = ["gene.anchor"],
+            )
+            @test graph.data.rows.annotations[1].values.vector == ["true", "false", "true", "false"]
+            @test graph.data.rows.entities.names == ["P", "Q", "R", "S"]
+            return nothing
+        end
     end
 
     nested_test("counts") do
