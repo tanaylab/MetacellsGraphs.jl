@@ -274,30 +274,32 @@ part of what the graph is about.
 
     graph = points_graph(; figure_title)
     entities = points_entities(graph)
-    genes = report[!, "gene"]
-    for (title, entries) in ((x_title, x_entries), (y_title, y_entries))
-        fill_pooled_UMIs!(
-            entities,
-            daf;
-            pooled_axis = axis,
-            pooled_entries = entries,
-            entries = genes,
-            title = "$(title) UMIs",
-        )
-    end
-    for (sinks, title, entries) in
-        ((x_axis_vector_fields(graph), x_title, x_entries), (y_axis_vector_fields(graph), y_title, y_entries))
-        fill_pooled_fraction!(
-            sinks,
-            daf;
-            pooled_axis = axis,
-            pooled_entries = entries,
-            entries = genes,
-            gene_fraction_regularization,
-            percent,
-            log_base,
-            title = percent ? "$(title) percent" : "$(title) fraction",
-        )
+    report_genes = report[!, "gene"]
+    @barrier begin
+        for (title, entries) in ((x_title, x_entries), (y_title, y_entries))
+            fill_pooled_UMIs!(
+                entities,
+                daf;
+                pooled_axis = axis,
+                pooled_entries = entries,
+                entries = report_genes,
+                title = "$(title) UMIs",
+            )
+        end
+        for (sinks, title, entries) in
+            ((x_axis_vector_fields(graph), x_title, x_entries), (y_axis_vector_fields(graph), y_title, y_entries))
+            fill_pooled_fraction!(
+                sinks,
+                daf;
+                pooled_axis = axis,
+                pooled_entries = entries,
+                entries = report_genes,
+                gene_fraction_regularization,
+                percent,
+                log_base,
+                title = percent ? "$(title) percent" : "$(title) fraction",
+            )
+        end
     end
     put_differential_expression_values!(graph, report; max_q_value, band_fold, labels_count)
     fill_is_lateral!(entities, daf; axis = "gene")

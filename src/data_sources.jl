@@ -2837,7 +2837,10 @@ function fill_column_vector_data!(
     title::Maybe{AbstractString} = nothing,
     hover_format::Maybe{HoverFormat} = nothing,
 )::Nothing
-    put_vector_data!(sinks, get_column_vector(frame; column); title, hover_format)
+    value_per_row = get_column_vector(frame; column)
+    @barrier begin
+        put_vector_data!(sinks, value_per_row; title, hover_format)
+    end
     return nothing
 end
 
@@ -2847,7 +2850,10 @@ end
 Name the entities of the `sinks` after the `column` of a `frame`, one name per row.
 """
 function fill_column_names_data!(sinks::VectorDataSinks, frame::DataFrame; column::AbstractString)::Nothing
-    put_vector_names_data!(sinks, string.(get_column_vector(frame; column)))
+    name_per_row = get_column_vector(frame; column)
+    @barrier begin
+        put_vector_names_data!(sinks, string.(name_per_row))
+    end
     return nothing
 end
 
@@ -2870,7 +2876,10 @@ function fill_column_boolean_annotation!(
     title::Maybe{AbstractString} = column,
     show_legend::Bool = false,
 )::Nothing
-    put_boolean_values!(sinks, get_column_vector(frame; column), nothing; title, show_legend)
+    value_per_row = get_column_vector(frame; column)
+    @barrier begin
+        put_boolean_values!(sinks, value_per_row, nothing; title, show_legend)
+    end
     return nothing
 end
 
@@ -2896,30 +2905,39 @@ function get_module_regulators_hovers(
     regulators_count::Integer,
 )::AbstractVector{<:AbstractString}
     @assert regulators_count >= 0
-    return AbstractString[
-        join(module_regulators_lines(frame, row_index; prefix, side_name, regulators_count), "<br>") for
-        row_index in 1:nrow(frame)
-    ]
+    no_module_fraction_per_row = get_column_vector(frame; column = "$(prefix)_no_mod_f")
+    lines_per_row = (@barrier begin
+        Vector{String}[
+            String["$(side_name) cells in no module: $(percent_text(no_module_fraction))"] for
+            no_module_fraction in no_module_fraction_per_row
+        ]
+    end)::Vector{Vector{String}}
+    for rank in 1:regulators_count
+        add_regulator_lines!(
+            lines_per_row,
+            get_column_vector(frame; column = "$(prefix)_reg$(rank)"),
+            get_column_vector(frame; column = "$(prefix)_reg$(rank)_f");
+            side_name,
+        )
+    end
+    return String[join(lines, "<br>") for lines in lines_per_row]
 end
 
-# The lines of one gene's hover: the fraction of the cells in which it is in no module, and then a line per regulator
-# with the fraction of the cells in which it is in a module with it.
-function module_regulators_lines(
-    frame::DataFrame,
-    row_index::Integer;
-    prefix::AbstractString,
+# Add to the lines of each gene's hover a line for one regulator, with the fraction of the cells in which the gene is in
+# a module with it. A gene with an empty regulator name gets no line.
+function add_regulator_lines!(
+    lines_per_row::Vector{Vector{String}},
+    regulator_name_per_row::AbstractVector{<:AbstractString},
+    regulator_fraction_per_row::AbstractVector{<:AbstractFloat};
     side_name::AbstractString,
-    regulators_count::Integer,
-)::Vector{String}
-    lines = String["$(side_name) cells in no module: $(percent_text(frame[row_index, "$(prefix)_no_mod_f"]))"]
-    for rank in 1:regulators_count
-        regulator_name = frame[row_index, "$(prefix)_reg$(rank)"]
+)::Nothing
+    for (lines, regulator_name, regulator_fraction) in
+        zip(lines_per_row, regulator_name_per_row, regulator_fraction_per_row)
         if !isempty(regulator_name)
-            regulator_fraction = frame[row_index, "$(prefix)_reg$(rank)_f"]
             push!(lines, "$(side_name) cells in module with $(regulator_name): $(percent_text(regulator_fraction))")
         end
     end
-    return lines
+    return nothing
 end
 
 # A fraction in the units the value axis shows, so that a hover and the bars are read the same way. This is not
