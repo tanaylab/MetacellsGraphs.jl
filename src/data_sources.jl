@@ -2293,7 +2293,8 @@ function get_genes_fold_matrix(
         column_entries = entries,
     )
     fold_per_gene_per_entry = @barrier begin
-        log_linear_fraction_per_gene_per_entry .- median(log_linear_fraction_per_gene_per_entry; dims = 2)
+        # A median per row, since `median(...; dims = 2)` goes through `mapslices`, which compiles in each session.
+        log_linear_fraction_per_gene_per_entry .- median.(eachrow(log_linear_fraction_per_gene_per_entry))
     end
     if significant_fold === nothing
         return fold_per_gene_per_entry

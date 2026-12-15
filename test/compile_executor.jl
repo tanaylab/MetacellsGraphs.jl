@@ -14,7 +14,6 @@ using MetacellsGraphs
 
 import MetacellsGraphs.Workloads.WORKLOAD_CASES
 import MetacellsGraphs.Workloads.WorkloadCase
-import MetacellsGraphs.Workloads.open_workload_variant
 import MetacellsGraphs.Workloads.write_workload_variant
 
 # A vector type which only this test defines, so no workload can cover it.
@@ -82,13 +81,8 @@ function main(directory::AbstractString, trace::AbstractString)::Nothing
         if daf === nothing
             # Writing the data isn't what a user does here, so what it compiles is ignored. Opening it is.
             write_workload_variant(directory, workload_case.variant)
-            daf = report_compiles(
-                open_workload_variant,
-                (directory, workload_case.variant),
-                trace,
-                workload_case.name,
-                "open",
-            )
+            path = joinpath(directory, workload_case.variant, "top")
+            daf = report_compiles(complete_daf, (path,), trace, workload_case.name, "open")
             daf_per_variant[workload_case.variant] = daf
         end
         report_compiles(workload_case.call, (daf,), trace, workload_case.name, "call")

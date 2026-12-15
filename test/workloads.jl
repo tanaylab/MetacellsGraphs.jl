@@ -2,23 +2,19 @@
 # first case which needs it, so covering one may move a gap to a later case. The test fails if a case here stops
 # compiling, so it must then be removed.
 const KNOWN_COMPILE_GAPS = Set{String}([
-    # Opening the repository compiles `open_workload_variant` itself.
-    "is_marker_vector",
     # DataAxesFormats' `write_through_cache`, for a cached scalar of a read-only chain.
     "type_group_axes",
     # DataAxesFormats' `has_matrix` with `relayout`, and the construction of a `Vector{String}`.
     "gene_gene.metacell.build",
-    # Base methods on a `Dict{Symbol, Any}` and on string views, from SomeGraphs' rendering.
+    # SomeGraphs' validation of a dict of string views, and PlotlyBase's rendering.
     "gene_gene.metacell.json",
-    # `length` of a `Vector{Float32}`.
+    # `length` of a `Vector{Float32}`, which the `DataFrame` constructor calls dynamically.
     "differential_expression_report_of_UMIs.metacell",
-    # `setindex!` of a row of a `Matrix{Float32}`.
-    "genes_heatmap.metacell.build",
-    # Broadcasts of `log2` on a `Matrix{Float32}`, and `unsafe_write` on an `IOBuffer`.
+    # SomeGraphs' broadcasts of `log2` on a `Matrix{Float32}`, and PlotlyBase's `unsafe_write` on an `IOBuffer`.
     "genes_heatmap.metacell.json",
-    # Comparisons and conversions of string views.
+    # Comparisons and conversions of the string views of a DataAxesFormats query result.
     "gene_gene.metacell.focused_type.focused_type",
-    # LoopVectorization code, some of it cached and then invalidated (`# recompile`).
+    # A SomeGraphs closure on the names of a palette.
     "gene_gene.metacell.focused_type.json",
 ])
 
