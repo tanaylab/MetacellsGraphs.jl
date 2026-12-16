@@ -3375,10 +3375,12 @@ function get_focused_type_colors(
     for type_name in type_names
         color_palette[type_name] = color_per_type[type_name]
     end
-    for (group_name, group_color) in color_per_group
-        if group_name != group
-            color_palette[group_name] = color_other_groups ? group_color : EMPTY_CATEGORY_COLOR
-        end
+    stored_group_names = axis_vector(daf, group_axis)
+    other_group_names = (@barrier begin
+        String[group_name for group_name in stored_group_names if group_name != group]
+    end)::Vector{String}
+    for group_name in other_group_names
+        color_palette[group_name] = color_other_groups ? color_per_group[group_name] : EMPTY_CATEGORY_COLOR
     end
     if empty_color !== nothing
         color_palette[empty_value] = empty_color
