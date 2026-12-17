@@ -2,8 +2,6 @@
 # first case which needs it, so covering one may move a gap to a later case. The test fails if a case here stops
 # compiling, so it must then be removed.
 const KNOWN_COMPILE_GAPS = Set{String}([
-    # DataAxesFormats' `has_matrix` with `relayout`, and the construction of a `Vector{String}`.
-    "gene_gene.metacell.build",
     # SomeGraphs' validation of a dict of string views, and PlotlyBase's rendering.
     "gene_gene.metacell.json",
     # `length` of a `Vector{Float32}`, which the `DataFrame` constructor calls dynamically.
