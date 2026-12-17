@@ -162,7 +162,6 @@ using Metacells
 using OrderedCollections
 using SomeGraphs
 using SparseArrays
-using Statistics
 using TanayLabUtilities
 
 import DataAxesFormats.Registry.compute_eltwise
@@ -2256,7 +2255,10 @@ function fill_genes_fold_matrix!(
     fold_per_gene_per_entry = get_genes_fold_matrix(daf; genes, axis, entries, significant_fold, minimal_fold)
     fold_hover_format = log_hover_format(something(hover_format, DEFAULT_HOVER_FORMAT); log_base = Log2Base)
     @barrier begin
-        put_matrix_data!(sinks, 2 .^ fold_per_gene_per_entry; title, hover_format = fold_hover_format)
+        # A ratio is never 0, so it is dense even when the folds are sparse.
+        ratio_per_gene_per_entry = Matrix{eltype(fold_per_gene_per_entry)}(undef, size(fold_per_gene_per_entry))
+        ratio_per_gene_per_entry .= 2 .^ fold_per_gene_per_entry
+        put_matrix_data!(sinks, ratio_per_gene_per_entry; title, hover_format = fold_hover_format)
     end
     put_fold_configuration!(sinks; max_fold, title, show_legend)
     fill_axes_names_data!(
@@ -2282,11 +2284,14 @@ end
 
 Get the matrix of the `genes` fold (log base-2 minus the median) per each of the `entries` of some `daf` `axis`. The
 `genes` are the rows and the `entries` are the columns. This is based on the `log_linear_fraction` per gene per `axis`.
-The median of each gene is taken across the `entries`.
+The median of each gene is taken across the `entries`, by `DataAxesFormats`' `Centered`.
 
 Unless the `significant_fold` is `nothing`, the folds are pruned by `DataAxesFormats`' `Significant`, gene by gene. All
 the folds of a gene with no fold whose absolute value is at least the `significant_fold` are 0. In any other gene, the
 folds whose absolute value is below the `minimal_fold` are 0. A `minimal_fold` above the `significant_fold` is an error.
+
+For all the entries of the `axis`, this is a cached query. Without the `significant_fold`, a repeated get returns the
+same folds until a write changes the `log_linear_fraction`.
 """
 function get_genes_fold_matrix(
     daf::DafReader;
@@ -2299,44 +2304,47 @@ function get_genes_fold_matrix(
     if significant_fold !== nothing && minimal_fold > significant_fold
         throw(ArgumentError("minimal_fold: $(minimal_fold) is above the significant_fold: $(significant_fold)"))
     end
-    log_linear_fraction_per_gene_per_entry = get_axes_matrix(
-        daf;
-        rows_axis = "gene",
-        columns_axis = axis,
-        query_suffix = ":: log_linear_fraction",
-        row_entries = genes,
-        column_entries = entries,
-    )
-    fold_per_gene_per_entry = @barrier begin
-        # A median per row, since `median(...; dims = 2)` goes through `mapslices`, which compiles in each session.
-        log_linear_fraction_per_gene_per_entry .- median.(eachrow(log_linear_fraction_per_gene_per_entry))
+    # `Centered` and `Significant` work on each column, so the genes are the columns until the final transpose.
+    if query_indices(daf, axis, entries) === nothing
+        query_suffix = ":: log_linear_fraction % Centered"
+        if significant_fold !== nothing
+            query_suffix *= " % Significant high $(Float64(significant_fold)) low $(Float64(minimal_fold))"
+        end
+        fold_per_entry_per_gene =
+            get_axes_matrix(daf; rows_axis = axis, columns_axis = "gene", query_suffix, column_entries = genes)
+    else
+        log_linear_fraction_per_entry_per_gene = get_axes_matrix(
+            daf;
+            rows_axis = axis,
+            columns_axis = "gene",
+            query_suffix = ":: log_linear_fraction",
+            row_entries = entries,
+            column_entries = genes,
+        )
+        fold_per_entry_per_gene = Core.invokelatest(
+            columns_folds,
+            log_linear_fraction_per_entry_per_gene,
+            significant_fold,
+            minimal_fold,
+        )::AbstractMatrix{<:AbstractFloat}
     end
-    if significant_fold === nothing
-        return fold_per_gene_per_entry
+    return @barrier begin
+        transpose(fold_per_entry_per_gene)
     end
-
-    return Core.invokelatest(
-        significant_rows_folds,
-        fold_per_gene_per_entry,
-        significant_fold,
-        minimal_fold,
-    )::Matrix{<:AbstractFloat}
 end
 
-# The `fold_per_row_per_column`, pruned row by row by `DataAxesFormats`' `Significant` (see `get_genes_fold_matrix`). A
-# function barrier for the type of the matrix.
-function significant_rows_folds(
-    fold_per_row_per_column::AbstractMatrix{<:AbstractFloat},
-    significant_fold::Real,
+# The fold of each column of the `log_linear_fraction_per_row_per_column`, as the query of `get_genes_fold_matrix`
+# computes it for the whole axis. A function barrier for the type of the matrix.
+function columns_folds(
+    log_linear_fraction_per_row_per_column::AbstractMatrix{<:AbstractFloat},
+    significant_fold::Maybe{Real},
     minimal_fold::Real,
-)::Matrix{<:AbstractFloat}
-    # `Significant` prunes each column, so the rows are the columns of its input.
-    significant_fold_per_column_per_row = compute_eltwise(  # NOJET
-        Significant(; high = significant_fold, low = minimal_fold),
-        permutedims(fold_per_row_per_column),
-    )
-    return @barrier begin
-        Matrix(transpose(significant_fold_per_column_per_row))
+)::AbstractMatrix{<:AbstractFloat}
+    fold_per_row_per_column = compute_eltwise(Centered(), log_linear_fraction_per_row_per_column)  # NOJET
+    if significant_fold === nothing
+        return fold_per_row_per_column
+    else
+        return compute_eltwise(Significant(; high = significant_fold, low = minimal_fold), fold_per_row_per_column)
     end
 end
 

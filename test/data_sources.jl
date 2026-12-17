@@ -382,6 +382,29 @@ nested_test("data_sources") do
             return nothing
         end
 
+        # A subset of the entries has the median of its own entries.
+        nested_test("entries") do
+            fill_genes_fold_matrix!(
+                entries_matrix_fields(graph),
+                daf;
+                genes = [1, 2],
+                entries = [1, 4],
+                significant_fold = nothing,
+            )
+            @test graph.data.entries.matrix[1, :] == Float32[0.5, 2.0]
+
+            fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2], entries = [1, 4])
+            @test graph.data.entries.matrix[1, :] == Float32[0.5, 2.0]
+            return nothing
+        end
+
+        # The folds of all the entries are a cached query, so a repeated get of dense folds returns the same folds.
+        nested_test("cached") do
+            @test get_genes_fold_matrix(daf; significant_fold = nothing) ===
+                  get_genes_fold_matrix(daf; significant_fold = nothing)
+            return nothing
+        end
+
         nested_test("!minimal_fold") do
             @test_throws "minimal_fold: 2.0 is above the significant_fold: 1.5" fill_genes_fold_matrix!(
                 entries_matrix_fields(graph),
