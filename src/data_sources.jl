@@ -1421,7 +1421,10 @@ function put_boolean_values!(
     title::Maybe{AbstractString} = nothing,
     show_legend::Bool = false,
 )::Nothing
-    put_vector_data!(sinks, String[string(value) for value in value_per_entry]; title)
+    string_per_entry = memoized(put_boolean_values!, (value_per_entry,), ()) do
+        return String[string(value) for value in value_per_entry]
+    end
+    put_vector_data!(sinks, string_per_entry::AbstractVector{String}; title)
     put_boolean_configuration!(sinks; title, show_legend)
     if name_per_entry !== nothing
         put_vector_names_data!(sinks, name_per_entry)
@@ -2289,10 +2292,19 @@ function fill_genes_fold_matrix!(
     fold_per_gene_per_entry = get_genes_fold_matrix(daf; genes, axis, entries, significant_fold, minimal_fold)
     fold_hover_format = log_hover_format(something(hover_format, DEFAULT_HOVER_FORMAT); log_base = Log2Base)
     @barrier begin
-        # A ratio is never 0, so it is dense even when the folds are sparse.
-        ratio_per_gene_per_entry = Matrix{eltype(fold_per_gene_per_entry)}(undef, size(fold_per_gene_per_entry))
-        ratio_per_gene_per_entry .= 2 .^ fold_per_gene_per_entry
-        put_matrix_data!(sinks, ratio_per_gene_per_entry; title, hover_format = fold_hover_format)
+        ratio_per_gene_per_entry = memoized(fill_genes_fold_matrix!, (fold_per_gene_per_entry,), ()) do
+            # A ratio is never 0, so it is dense even when the folds are sparse.
+            dense_ratio_per_gene_per_entry =
+                Matrix{eltype(fold_per_gene_per_entry)}(undef, size(fold_per_gene_per_entry))
+            dense_ratio_per_gene_per_entry .= 2 .^ fold_per_gene_per_entry
+            return dense_ratio_per_gene_per_entry
+        end
+        put_matrix_data!(
+            sinks,
+            ratio_per_gene_per_entry::AbstractMatrix{eltype(fold_per_gene_per_entry)};
+            title,
+            hover_format = fold_hover_format,
+        )
     end
     put_fold_configuration!(sinks; max_fold, title, show_legend)
     fill_axes_names_data!(
@@ -3789,8 +3801,8 @@ const MEMOIZED_RESULTS = OrderedDict{MemoizedKey, Tuple{Vector{Any}, Tuple, Any}
 # The result of the `compute` of the `get_function`. It is the same object for the same `inputs` and `arguments`. The
 # `inputs` are the objects it reads (e.g., the array of a query), compared by identity. The `arguments` are compared by
 # value. The result is dropped once one of its inputs is collected, or when more than `MEMOIZED_COUNT` results are held
-# and it is the least recently used. An array result is read-only, as is each column of a data frame result, since every
-# caller shares it.
+# and it is the least recently used. An array result is read-only, as is each column of a data frame result and each
+# element of a tuple result, since every caller shares it.
 function memoized(compute::Function, get_function::Function, inputs::Tuple, arguments::Tuple)::Any
     key = MemoizedKey(get_function, UInt[objectid(input) for input in inputs], hash(arguments))
     objects = map(memoized_object, inputs)
@@ -3890,6 +3902,10 @@ end
 function read_only_result(result::DataFrame)::DataFrame
     columns = AbstractVector[read_only_result(column) for column in eachcol(result)]
     return DataFrame(columns, names(result); copycols = false)
+end
+
+function read_only_result(result::Tuple)::Tuple
+    return map(read_only_result, result)
 end
 
 end  # module

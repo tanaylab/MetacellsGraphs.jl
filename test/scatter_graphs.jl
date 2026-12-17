@@ -435,6 +435,11 @@ nested_test("scatter_graphs") do
                   "X percent: 4.00% (<sub>10</sub>0.60)<br>Y percent: 0.400% (<sub>10</sub>-0.40)<br>" *
                   "fold: 0.100 (<sub>2</sub>-3.32)<br>q value: 0.00e+00<br>is_lateral: false"
             graph_to_figure(graph)
+
+            # The same report gives the same colors and labels.
+            other_graph = differential_expression_graph(groups_daf; x_entries, y_entries)
+            @test other_graph.data.points.colors.vector === graph.data.points.colors.vector
+            @test other_graph.data.points.label_directions === graph.data.points.label_directions
             return nothing
         end
 

@@ -33,6 +33,8 @@ using TanayLabUtilities
 
 using ..DataSources
 
+import ..DataSources.memoized
+
 """
     gene_gene_graph(
         daf::DafReader;
@@ -385,19 +387,20 @@ function put_differential_expression_columns!(
 )::Nothing
     entities = points_entities(graph)
     put_vector_names_data!(entities, gene_names)
+    ratio_per_gene = memoized(put_differential_expression_values!, (fold_per_gene,), ()) do
+        return exp2.(fold_per_gene)
+    end
     put_vector_data!(
         entities,
-        exp2.(fold_per_gene);
+        ratio_per_gene::AbstractVector{<:AbstractFloat};
         title = "fold",
         hover_format = log_hover_format(FOLD_HOVER_FORMAT_FOR_GRAPHS; log_base = Log2Base),
     )
     put_vector_data!(entities, q_value_per_gene; title = "q value", hover_format = scientific_format(; digits = 2))
 
     if band_fold === nothing
-        is_significant_per_gene = q_value_per_gene .< max_q_value
         significance_rule = "q < $(max_q_value)"
     else
-        is_significant_per_gene = (q_value_per_gene .< max_q_value) .& (abs.(fold_per_gene) .>= band_fold)
         band_ratio = round(exp2(band_fold); sigdigits = 3)
         band_ratio_text = isinteger(band_ratio) ? string(Int(band_ratio)) : string(band_ratio)
         significance_rule = "q < $(max_q_value), fold >= $(band_ratio_text)x"
@@ -406,15 +409,18 @@ function put_differential_expression_columns!(
     insignificant = "not significant"
     lateral = "significant (lateral)"
     pertinent = has_laterals ? "significant (pertinent)" : "significant"
-    significance_per_gene = String[
-        if !is_significant
-            insignificant
-        elseif is_lateral
-            lateral
-        else
-            pertinent
-        end for (is_significant, is_lateral) in zip(is_significant_per_gene, is_lateral_per_gene)
-    ]
+
+    significance_per_gene, label_direction_per_gene = significance_and_label_direction_per_gene(;
+        fold_per_gene,
+        q_value_per_gene,
+        is_lateral_per_gene,
+        max_q_value,
+        band_fold,
+        labels_count,
+        insignificant,
+        lateral,
+        pertinent,
+    )
 
     # SomeGraphs draws the categories in the order of the palette, so the last ones are drawn on top.
     color_per_significance = OrderedDict{String, String}(insignificant => "grey")
@@ -427,16 +433,54 @@ function put_differential_expression_columns!(
     put_vector_data!(colors, significance_per_gene; is_hovered = false)
     put_category_configuration!(colors, color_per_significance; title = significance_rule)
 
-    significant_indices = findall(is_significant_per_gene)
-    fold_order = sortperm(fold_per_gene[significant_indices])
-    n_labels_per_side = min(labels_count, length(significant_indices))
-    label_direction_per_gene = Vector{Maybe{LabelDirection}}(nothing, length(gene_names))
-    for position in vcat(fold_order[1:n_labels_per_side], fold_order[(end - n_labels_per_side + 1):end])
-        label_direction_per_gene[significant_indices[position]] = AwayFromRisingDiagonalDirection
-    end
     graph.data.points.label_directions = label_direction_per_gene
 
     return nothing
+end
+
+# The significance of each gene of a differential expression report (`insignificant`, `lateral` or `pertinent`), and the
+# direction of its label (`nothing` if it isn't labeled). See `put_differential_expression_values!`. The same inputs
+# give the same read-only vectors.
+function significance_and_label_direction_per_gene(;
+    fold_per_gene::AbstractVector{<:Real},
+    q_value_per_gene::AbstractVector{<:Real},
+    is_lateral_per_gene::AbstractVector{Bool},
+    max_q_value::Real,
+    band_fold::Maybe{Real},
+    labels_count::Integer,
+    insignificant::AbstractString,
+    lateral::AbstractString,
+    pertinent::AbstractString,
+)::Tuple{AbstractVector{String}, AbstractVector{Maybe{LabelDirection}}}
+    inputs = (fold_per_gene, q_value_per_gene, is_lateral_per_gene)
+    arguments = (max_q_value, band_fold, labels_count, insignificant, lateral, pertinent)
+    significance_and_label_directions = memoized(significance_and_label_direction_per_gene, inputs, arguments) do
+        if band_fold === nothing
+            is_significant_per_gene = q_value_per_gene .< max_q_value
+        else
+            is_significant_per_gene = (q_value_per_gene .< max_q_value) .& (abs.(fold_per_gene) .>= band_fold)
+        end
+        significance_per_gene = String[
+            if !is_significant
+                insignificant
+            elseif is_lateral
+                lateral
+            else
+                pertinent
+            end for (is_significant, is_lateral) in zip(is_significant_per_gene, is_lateral_per_gene)
+        ]
+
+        significant_indices = findall(is_significant_per_gene)
+        fold_order = sortperm(fold_per_gene[significant_indices])
+        n_labels_per_side = min(labels_count, length(significant_indices))
+        label_direction_per_gene = Vector{Maybe{LabelDirection}}(nothing, length(fold_per_gene))
+        for position in vcat(fold_order[1:n_labels_per_side], fold_order[(end - n_labels_per_side + 1):end])
+            label_direction_per_gene[significant_indices[position]] = AwayFromRisingDiagonalDirection
+        end
+
+        return (significance_per_gene, label_direction_per_gene)
+    end
+    return significance_and_label_directions::Tuple{AbstractVector{String}, AbstractVector{Maybe{LabelDirection}}}
 end
 
 """

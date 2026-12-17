@@ -424,6 +424,10 @@ nested_test("data_sources") do
             fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2], entries = [1, 4])
             @test graph.data.entries.matrix[1, :] == Float32[0.5, 2.0]
 
+            ratio_per_gene_per_entry = graph.data.entries.matrix
+            fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2], entries = [1, 4])
+            @test graph.data.entries.matrix === ratio_per_gene_per_entry
+
             @test get_genes_fold_matrix(daf; genes = [1, 2], entries = [1, 4]) ===
                   get_genes_fold_matrix(daf; genes = [1, 2], entries = [1, 4])
             return nothing
@@ -902,6 +906,16 @@ nested_test("data_sources") do
             )
             @test graph.data.rows.annotations[1].values.vector == ["true", "false", "true", "false"]
             @test graph.data.rows.entities.names == ["P", "Q", "R", "S"]
+
+            other_graph = heatmap_graph()
+            other_index = add_rows_annotation!(other_graph)
+            fill_is_marker!(
+                rows_annotations_colors_vector_fields(other_graph, other_index),
+                daf;
+                axis = "module",
+                via = ["gene.anchor"],
+            )
+            @test other_graph.data.rows.annotations[1].values.vector === graph.data.rows.annotations[1].values.vector
             return nothing
         end
     end
@@ -1517,7 +1531,7 @@ nested_test("data_sources") do
             ["a", "b"],
         )
         @test graph.data.rows.annotations[1].values.vector == ["false", "true"]
-        @test graph.data.rows.annotations[1].values.vector isa Vector{String}
+        @test !issparse(graph.data.rows.annotations[1].values.vector)
         return nothing
     end
 
