@@ -123,6 +123,7 @@ export get_mean_total_UMIs_per_cell_vector
 export get_mean_total_UMIs_per_metacell_vector
 export get_module_regulators_hovers
 export get_most_correlated_gene_indices
+export get_pertinent_marker_gene_indices
 export get_pooled_fraction_vector
 export get_pooled_UMIs_vector
 export get_size_vector
@@ -950,7 +951,7 @@ the `hover_format`, followed by its exponent in the `log_base` (if any), by `Som
 end
 
 """
-    get_top_marker_gene_indices(daf::DafReader; markers_count::Integer)::Vector{Int}
+    get_top_marker_gene_indices(daf::DafReader; markers_count::Integer)::Vector{UInt32}
 
 Get the indices of the `markers_count` best marker genes of a `daf` repository, to pass as the `genes` of another data
 source.
@@ -958,25 +959,39 @@ source.
 A rank of 1 is the gene which best distinguishes between the cell states, and a non-marker gene is ranked above any
 count that can be asked for, so this is simply the genes ranked that high; a repository with fewer markers than that
 gives all of them.
+
+This is a cached query, so a repeated get returns the same vector until a write changes the ranks.
 """
-function get_top_marker_gene_indices(daf::DafReader; markers_count::Integer)::Vector{Int}
+function get_top_marker_gene_indices(daf::DafReader; markers_count::Integer)::Vector{UInt32}
     @assert markers_count > 0
-    marker_rank_per_gene = get_axis_vector(daf; axis = "gene", query_suffix = ": marker_rank")
-    return @barrier begin
-        findall(marker_rank_per_gene .<= markers_count)
-    end
+    return get_vector_query(daf; query = "@ gene [ marker_rank <= $(markers_count) ] : index")
 end
 
 """
-    get_skeleton_gene_indices(daf::DafReader)::Vector{Int}
+    get_skeleton_gene_indices(daf::DafReader)::Vector{UInt32}
 
 Get the indices of the skeleton genes of a `daf` repository, to pass as the `genes` of another data source.
 
 Unlike the markers these are not ranked, and there are few enough of them to show them all. They are the genes the
 blocks were computed from, so they show what the blocks were told apart by.
+
+This is a cached query, so a repeated get returns the same vector until a write changes the skeleton genes.
 """
-function get_skeleton_gene_indices(daf::DafReader)::Vector{Int}
-    return findall(get_is_skeleton_vector(daf))
+function get_skeleton_gene_indices(daf::DafReader)::Vector{UInt32}
+    return get_vector_query(daf; query = "@ gene [ is_skeleton ] : index")
+end
+
+"""
+    get_pertinent_marker_gene_indices(daf::DafReader)::Vector{UInt32}
+
+Get the indices of the pertinent marker genes of a `daf` repository (see [`get_is_pertinent_marker_vector`](@ref)), to
+pass as the `genes` of another data source.
+
+This is a cached query, so a repeated get returns the same vector until a write changes the markers or the lateral
+genes.
+"""
+function get_pertinent_marker_gene_indices(daf::DafReader)::Vector{UInt32}
+    return get_vector_query(daf; query = "@ gene [ is_marker & ! is_lateral ] : index")
 end
 
 """

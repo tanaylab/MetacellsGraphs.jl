@@ -986,6 +986,11 @@ nested_test("data_sources") do
         @test get_top_marker_gene_indices(daf; markers_count = 1) == [1]
         @test get_skeleton_gene_indices(daf) == [1, 3]
 
+        # The gene lists are cached queries, so a repeated get returns the same vector.
+        @test get_top_marker_gene_indices(daf; markers_count = 1) ===
+              get_top_marker_gene_indices(daf; markers_count = 1)
+        @test get_skeleton_gene_indices(daf) === get_skeleton_gene_indices(daf)
+
         set_matrix!(
             daf,
             "gene",
@@ -1009,6 +1014,8 @@ nested_test("data_sources") do
         set_vector!(daf, "gene", "is_lateral", [false, true, false])
         @test get_is_pertinent_marker_vector(daf) == [true, false, false]
         @test get_is_pertinent_marker_vector(daf; entries = ["A", "B"]) == [true, false]
+        @test get_pertinent_marker_gene_indices(daf) == [1]
+        @test get_pertinent_marker_gene_indices(daf) === get_pertinent_marker_gene_indices(daf)
 
         add_axis!(daf, "module", ["P", "Q"])
         set_vector!(daf, "module", "gene", ["A", ""])

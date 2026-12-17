@@ -8,8 +8,9 @@ const KNOWN_COMPILE_GAPS = Set{String}([
     "differential_expression_report_of_UMIs.metacell",
     # SomeGraphs' broadcasts of `log2` on a `Matrix{Float32}`, and PlotlyBase's `unsafe_write` on an `IOBuffer`.
     "genes_heatmap.metacell.json",
-    # A SomeGraphs closure on the names of a palette.
-    "gene_gene.metacell.focused_type.json",
+    # DataAxesFormats' query comparison of an `Int64` with `UInt32` values, and its `UnitRange{UInt32}` of the special
+    # `index` vector.
+    "top_marker_gene_indices",
 ])
 
 # The packages each import order loads before `MetacellsGraphs`. A user may load `MetacellsGraphs` alone, or the
