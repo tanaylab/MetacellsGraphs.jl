@@ -1538,4 +1538,80 @@ nested_test("data_sources") do
             return nothing
         end
     end
+
+    nested_test("memoized") do
+        memoized = MetacellsGraphs.DataSources.memoized
+        memoized_results = MetacellsGraphs.DataSources.MEMOIZED_RESULTS
+        is_read_only_array = MetacellsGraphs.DataSources.TanayLabUtilities.is_read_only_array
+        empty!(memoized_results)
+        n_computes = Ref(0)
+
+        function scaled(values::AbstractVector, factor::Integer)::AbstractVector
+            return memoized(scaled, (values,), (factor,)) do
+                n_computes[] += 1
+                return values .* factor
+            end
+        end
+
+        values = [1, 2]
+        first_scaled = scaled(values, 2)
+        @test first_scaled == [2, 4]
+        @test is_read_only_array(first_scaled)
+
+        nested_test("same") do
+            @test scaled(values, 2) === first_scaled
+            @test n_computes[] == 1
+            return nothing
+        end
+
+        nested_test("arguments") do
+            @test scaled(values, 3) == [3, 6]
+            @test n_computes[] == 2
+            return nothing
+        end
+
+        nested_test("inputs") do
+            @test scaled(copy(values), 2) !== first_scaled
+            @test n_computes[] == 2
+            return nothing
+        end
+
+        nested_test("wrapper") do
+            read_only_values = SparseArrays.ReadOnly(values)
+            @test scaled(read_only_values, 2) === scaled(read_only_values, 2)
+            @test n_computes[] == 2
+            return nothing
+        end
+
+        nested_test("read_only") do
+            @test memoized(() -> first_scaled, scaled, (values,), (0,)) === first_scaled
+            return nothing
+        end
+
+        nested_test("collected") do
+            function scale_temporary()::Nothing
+                scaled([3, 4], 2)
+                return nothing
+            end
+            scale_temporary()
+            @test length(memoized_results) == 2
+            GC.gc()
+            @test scaled(values, 2) === first_scaled
+            @test length(memoized_results) == 1
+            return nothing
+        end
+
+        nested_test("count") do
+            for factor in 1:128
+                scaled(values, factor)
+            end
+            @test n_computes[] == 128
+            @test scaled(values, 2) === first_scaled
+            scaled(values, 129)
+            @test n_computes[] == 129
+            scaled(values, 1)
+            @test n_computes[] == 130
+            return nothing
+        end
+    end
 end

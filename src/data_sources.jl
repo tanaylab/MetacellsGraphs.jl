@@ -3694,4 +3694,87 @@ function sinks_matrix_entries(
     return (row_entries, column_entries)
 end
 
+# The most results `memoized` holds.
+const MEMOIZED_COUNT = 128
+
+# A global lock to hold when accessing the `MEMOIZED_RESULTS`.
+const MEMOIZED_LOCK = ReentrantLock()
+
+# The results of `memoized`, by their key, from the least to the most recently used. Each also holds a weak reference to
+# each of its inputs.
+const MEMOIZED_RESULTS = OrderedDict{Tuple{Function, Tuple, Tuple}, Tuple{Vector{WeakRef}, Any}}()
+
+# The result of the `compute` of the `get_function`. It is the same object for the same `inputs` and `arguments`. The
+# `inputs` are the objects it reads (e.g., the array of a query), compared by identity. The `arguments` are compared by
+# value. The result is dropped once one of its inputs is collected, or when more than `MEMOIZED_COUNT` results are held
+# and it is the least recently used. An array result is read-only, since every caller shares it.
+function memoized(compute::Function, get_function::Function, inputs::Tuple, arguments::Tuple)::Any
+    key = (get_function, map(objectid, inputs), arguments)
+    objects = map(memoized_object, inputs)
+    held_result = lock(MEMOIZED_LOCK) do
+        return memoized_held_result(key, objects)
+    end
+    if held_result !== nothing
+        return held_result
+    end
+
+    computed_result = read_only_result(compute())
+    return lock(MEMOIZED_LOCK) do
+        concurrent_result = memoized_held_result(key, objects)
+        if concurrent_result !== nothing
+            return concurrent_result  # UNTESTED
+        end
+        MEMOIZED_RESULTS[key] = (WeakRef[WeakRef(object) for object in objects], computed_result)
+        if length(MEMOIZED_RESULTS) > MEMOIZED_COUNT
+            delete!(MEMOIZED_RESULTS, first(keys(MEMOIZED_RESULTS)))
+        end
+        return computed_result
+    end
+end
+
+# The result held for the `key`, if any, which becomes the most recently used. This first drops the results whose
+# inputs were collected. The `objects` are those of the inputs, which the held weak references must still refer to.
+function memoized_held_result(key::Tuple, objects::Tuple)::Any
+    collected_keys = Tuple{Function, Tuple, Tuple}[
+        held_key for (held_key, (held_references, _)) in MEMOIZED_RESULTS if
+        any(held_reference.value === nothing for held_reference in held_references)
+    ]
+    for collected_key in collected_keys
+        delete!(MEMOIZED_RESULTS, collected_key)
+    end
+
+    held = get(MEMOIZED_RESULTS, key, nothing)
+    if held === nothing
+        return nothing
+    end
+    held_references, held_result = held
+    if !all(held_reference.value === object for (held_reference, object) in zip(held_references, objects))
+        return nothing  # UNTESTED
+    end
+    delete!(MEMOIZED_RESULTS, key)
+    MEMOIZED_RESULTS[key] = held
+    return held_result
+end
+
+# The mutable object which an input of `memoized` refers to. A weak reference can only hold a mutable object, so an
+# immutable wrapper (e.g., a `ReadOnlyArray`) gives the array it wraps.
+function memoized_object(input::AbstractArray)::AbstractArray
+    if ismutable(input)
+        return input
+    else
+        wrapped = parent(input)
+        @assert wrapped !== input
+        return memoized_object(wrapped)
+    end
+end
+
+# The `result` of a `compute` of `memoized` as every caller shares it: read-only.
+function read_only_result(result::AbstractArray)::AbstractArray
+    if is_read_only_array(result)
+        return result
+    else
+        return ReadOnlyArray(result)
+    end
+end
+
 end  # module
