@@ -2638,7 +2638,7 @@ function get_axis_vector(
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
 )::AbstractVector{<:StorageScalarBase}
     query = "@ $(escape_value(axis))$(via_query(via, empty_value)) $(query_suffix)"
-    indices = entries_indices(daf, axis, entries)
+    indices = query_indices(daf, axis, entries)
     return @barrier begin
         get_vector_query(daf; query, indices)
     end
@@ -2722,8 +2722,8 @@ function get_axes_matrix(
     column_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
 )::AbstractMatrix{<:StorageScalarBase}
     query = "@ $(escape_value(rows_axis)) @ $(escape_value(columns_axis)) $(query_suffix)"
-    row_indices = entries_indices(daf, rows_axis, row_entries)
-    column_indices = entries_indices(daf, columns_axis, column_entries)
+    row_indices = query_indices(daf, rows_axis, row_entries)
+    column_indices = query_indices(daf, columns_axis, column_entries)
     return @barrier begin
         get_matrix_query(daf; query, row_indices, column_indices)
     end
@@ -3602,6 +3602,32 @@ function entries_indices(
     entries::AbstractVector{<:AbstractString},
 )::AbstractVector{<:Integer}
     return axis_indices(daf, axis, entries)
+end
+
+# The indices a get takes for the `entries` of an `axis`. A `nothing` means all of them, in order, so the get returns
+# the query's own array instead of a copy.
+function query_indices(
+    daf::DafReader,
+    axis::AbstractString,
+    entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}},
+)::Maybe{AbstractVector{<:Integer}}
+    indices = entries_indices(daf, axis, entries)
+    if indices === nothing
+        return nothing
+    end
+    n_entries = axis_length(daf, axis)
+    is_whole_axis = @barrier begin
+        if eltype(indices) == Bool
+            length(indices) == n_entries && all(indices)
+        else
+            length(indices) == n_entries && all(indices[position] == position for position in 1:n_entries)
+        end
+    end
+    if is_whole_axis
+        return nothing
+    else
+        return indices
+    end
 end
 
 # The `entries` a vector fill uses: the given ones, or else the names its `sinks` already hold. A `nothing` means all of

@@ -167,6 +167,46 @@ nested_test("data_sources") do
             @test get_matrix_query(daf; query, row_indices = [1], column_indices = [2]) == Float32[0.2;;]
             return nothing
         end
+
+        # All the entries of an axis, in order, get the query's own array, however they are given.
+        nested_test("whole_axis") do
+            nested_test("vector") do
+                query_suffix = ": umap_x % Abs"
+                vector = get_axis_vector(daf; axis = "metacell", query_suffix)
+                @test get_axis_vector(daf; axis = "metacell", query_suffix, entries = ["M1", "M2", "M3", "M4"]) ===
+                      vector
+                @test get_axis_vector(daf; axis = "metacell", query_suffix, entries = [1, 2, 3, 4]) === vector
+                @test get_axis_vector(daf; axis = "metacell", query_suffix, entries = [true, true, true, true]) ===
+                      vector
+                @test get_axis_vector(daf; axis = "metacell", query_suffix, entries = ["M2", "M1", "M3", "M4"]) ==
+                      Float32[1.0, 0.0, 2.0, 3.0]
+                @test get_axis_vector(daf; axis = "metacell", query_suffix, entries = [true, false, true, true]) ==
+                      Float32[0.0, 2.0, 3.0]
+                return nothing
+            end
+
+            nested_test("matrix") do
+                query_suffix = ":: linear_fraction % Abs"
+                matrix = get_axes_matrix(daf; rows_axis = "gene", columns_axis = "metacell", query_suffix)
+                @test get_axes_matrix(
+                    daf;
+                    rows_axis = "gene",
+                    columns_axis = "metacell",
+                    query_suffix,
+                    row_entries = ["A", "B", "C"],
+                    column_entries = [1, 2, 3, 4],
+                ) === matrix
+                @test get_axes_matrix(
+                    daf;
+                    rows_axis = "gene",
+                    columns_axis = "metacell",
+                    query_suffix,
+                    row_entries = ["A", "B", "C"],
+                    column_entries = [4],
+                ) == Float32[0.4; 0.1; 0.1;;]
+                return nothing
+            end
+        end
     end
 
     # A side of a heatmap reaches its entities and its arrangement; a UMAP coordinate is put into neither.
