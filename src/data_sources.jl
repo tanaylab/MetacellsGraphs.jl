@@ -806,33 +806,40 @@ end
         pooled_axis::AbstractString = "metacell",
         pooled_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
         entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
-    )::Vector{UInt64}
+    )::AbstractVector{UInt64}
 
 Get the UMIs of each of the `entries` of the `daf` `gene` axis, pooled over the `pooled_entries` of the `pooled_axis`.
 The pooled UMIs of a gene are the sum of its `UMIs` in these entries. Each of the `entries` and the `pooled_entries` is
 given by names, indices or a mask, and `nothing` is all of the axis. For example, the genes of a
 [`differential_expression_graph`](@ref MetacellsGraphs.ScatterGraphs.differential_expression_graph) have their UMIs
 pooled over both of its groups.
+
+Pooled over all the entries of the `pooled_axis`, this is a cached query. A repeated get of all the genes returns the
+same vector until a write changes the `UMIs`.
 """
 function get_pooled_UMIs_vector(
     daf::DafReader;
     pooled_axis::AbstractString = "metacell",
     pooled_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
-)::Vector{UInt64}
-    stored_UMIs_per_gene_per_entry = get_matrix(daf, "gene", pooled_axis, "UMIs")
-    pooled_indices = if pooled_entries === nothing
-        collect(1:axis_length(daf, pooled_axis))
+)::AbstractVector{UInt64}
+    if pooled_entries === nothing || query_indices(daf, pooled_axis, pooled_entries) === nothing
+        query = "@ $(escape_value(pooled_axis)) @ gene :: UMIs >- Sum type UInt64"
+        indices = query_indices(daf, "gene", entries)
+        return (@barrier begin
+            get_vector_query(daf; query, indices)
+        end)::AbstractVector{UInt64}
     else
-        entries_index_vector(daf, pooled_axis, pooled_entries)
-    end
-    UMIs_per_gene = (@barrier begin
-        group_UMIs_per_gene(stored_UMIs_per_gene_per_entry.array, pooled_indices)
-    end)::Vector{UInt64}
-    if entries === nothing
-        return UMIs_per_gene
-    else
-        return UMIs_per_gene[entries_index_vector(daf, "gene", entries)]
+        stored_UMIs_per_gene_per_entry = get_matrix(daf, "gene", pooled_axis, "UMIs")
+        pooled_indices = entries_index_vector(daf, pooled_axis, pooled_entries)
+        UMIs_per_gene = (@barrier begin
+            group_UMIs_per_gene(stored_UMIs_per_gene_per_entry.array, pooled_indices)
+        end)::Vector{UInt64}
+        if entries === nothing
+            return UMIs_per_gene
+        else
+            return UMIs_per_gene[entries_index_vector(daf, "gene", entries)]
+        end
     end
 end
 

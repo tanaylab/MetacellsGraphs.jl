@@ -1105,6 +1105,10 @@ nested_test("data_sources") do
             @test get_pooled_UMIs_vector(daf) == UInt64[100, 100, 10]
             @test get_pooled_UMIs_vector(daf; pooled_entries = ["M1", "M4"], entries = ["C", "A"]) == UInt64[5, 50]
             @test get_pooled_UMIs_vector(daf; pooled_entries = [true, false, false, true]) == UInt64[50, 50, 5]
+            @test get_pooled_UMIs_vector(daf; entries = ["C", "A"]) == UInt64[10, 100]
+
+            # Pooled over all the metacells, this is a cached query, so a repeated get returns the same vector.
+            @test get_pooled_UMIs_vector(daf) === get_pooled_UMIs_vector(daf)
             return nothing
         end
 
@@ -1116,6 +1120,7 @@ nested_test("data_sources") do
                 0 5 0 5
             ])
             set_matrix!(daf, "gene", "metacell", "UMIs", sparse_UMIs; overwrite = true)
+            @test get_pooled_UMIs_vector(daf) == UInt64[100, 100, 10]
             @test get_pooled_UMIs_vector(daf; pooled_entries = ["M1", "M4"], entries = ["C", "A"]) == UInt64[5, 50]
             report = get_differential_expression_report(daf; x_entries = ["M1", "M2"], y_entries = ["M3", "M4"])
             @test report.x_UMIs == x_UMIs[1:2]
