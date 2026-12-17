@@ -1,4 +1,5 @@
 nested_test("data_sources") do
+    is_read_only_array = MetacellsGraphs.DataSources.TanayLabUtilities.is_read_only_array
     daf = MemoryDaf(; name = "test!")
 
     add_axis!(daf, "gene", ["A", "B", "C"])
@@ -156,7 +157,10 @@ nested_test("data_sources") do
             query = "@ metacell : umap_x % Abs"
             vector = get_vector_query(daf; query)
             @test get_vector_query(daf; query) === vector
-            @test get_vector_query(daf; query, indices = [2, 3]) == Float32[1.0, 2.0]
+            subset = get_vector_query(daf; query, indices = [2, 3])
+            @test subset == Float32[1.0, 2.0]
+            @test is_read_only_array(subset)
+            @test get_vector_query(daf; query, indices = [2, 3]) === subset
             return nothing
         end
 
@@ -164,7 +168,31 @@ nested_test("data_sources") do
             query = "@ gene @ metacell :: linear_fraction % Abs"
             matrix = get_matrix_query(daf; query)
             @test get_matrix_query(daf; query) === matrix
-            @test get_matrix_query(daf; query, row_indices = [1], column_indices = [2]) == Float32[0.2;;]
+            subset = get_matrix_query(daf; query, row_indices = [1], column_indices = [2])
+            @test subset == Float32[0.2;;]
+            @test is_read_only_array(subset)
+            @test get_matrix_query(daf; query, row_indices = [1], column_indices = [2]) === subset
+            @test get_matrix_query(daf; query, row_indices = [1]) == Float32[0.1 0.2 0.3 0.4]
+            return nothing
+        end
+
+        nested_test("sparse") do
+            set_vector!(daf, "metacell", "sparse_x", sparsevec(Float32[0.0, 1.0, 0.0, 2.0]))
+            vector = get_vector_query(daf; query = "@ metacell : sparse_x")
+            @test vector == Float32[0.0, 1.0, 0.0, 2.0]
+            @test !issparse(vector)
+            @test get_vector_query(daf; query = "@ metacell : sparse_x") === vector
+
+            set_matrix!(
+                daf,
+                "gene",
+                "metacell",
+                "sparse_m",
+                sparse(Float32[0.0 1.0 0.0 0.0; 0.0 0.0 0.0 2.0; 0.0 0.0 0.0 0.0]),
+            )
+            matrix = get_matrix_query(daf; query = "@ gene @ metacell :: sparse_m")
+            @test !issparse(matrix)
+            @test get_matrix_query(daf; query = "@ gene @ metacell :: sparse_m") === matrix
             return nothing
         end
 
@@ -1542,7 +1570,6 @@ nested_test("data_sources") do
     nested_test("memoized") do
         memoized = MetacellsGraphs.DataSources.memoized
         memoized_results = MetacellsGraphs.DataSources.MEMOIZED_RESULTS
-        is_read_only_array = MetacellsGraphs.DataSources.TanayLabUtilities.is_read_only_array
         empty!(memoized_results)
         n_computes = Ref(0)
 

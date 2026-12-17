@@ -3528,10 +3528,10 @@ end
     )::AbstractVector{<:StorageScalarBase}
 
 Execute a vector `query` on a `daf` repository and optionally access specific `indices` in it. This always returns a
-dense vector. If indices are specified this returns a copy of the data, not a view.
+dense vector. With `indices`, or for a sparse result, this is a read-only copy of the data, not a view.
 
-The query is cached (see `get_query`). Without `indices`, a repeated get of a dense result returns the same vector,
-until a write changes the data the query reads.
+The query is cached (see `get_query`). A repeated get with the same `indices` returns the same vector, until a write
+changes the data the query reads.
 """
 function get_vector_query(
     daf::DafReader;
@@ -3541,10 +3541,12 @@ function get_vector_query(
     stored_data = get_query(daf, query)  # NOJET
     return @barrier begin
         data = stored_data.array
-        if indices !== nothing
-            data[indices]
+        if indices === nothing && !issparse(data)
+            data
         else
-            densify(data)
+            memoized(get_vector_query, (data,), (memoized_indices(indices),)) do
+                densify(indices === nothing ? data : data[indices])
+            end
         end
     end
 end
@@ -3558,10 +3560,11 @@ end
     )::AbstractMatrix{<:StorageScalarBase}
 
 Execute a matrix `query` on a `daf` repository and optionally access specific `row_indices` and/or `column_indices` in
-it. This always returns a dense matrix. If indices are specified this returns a copy of the data, not a view.
+it. This always returns a dense matrix. With indices, or for a sparse result, this is a read-only copy of the data, not
+a view.
 
-The query is cached (see `get_query`). Without indices, a repeated get of a dense result returns the same matrix, until
-a write changes the data the query reads.
+The query is cached (see `get_query`). A repeated get with the same indices returns the same matrix, until a write
+changes the data the query reads.
 """
 function get_matrix_query(
     daf::DafReader;
@@ -3572,23 +3575,34 @@ function get_matrix_query(
     stored_data = get_query(daf, query)
     return @barrier begin
         data = stored_data.array
-
-        is_view = false
-        if column_indices !== nothing
-            @views data = data[:, column_indices]
-            is_view = true
-        end
-        if row_indices !== nothing
-            @views data = data[row_indices, :]
-            is_view = true
-        end
-
-        if is_view
-            Matrix(data)
-        else
+        if row_indices === nothing && column_indices === nothing && !issparse(data)
             densify(data)
+        else
+            arguments = (memoized_indices(row_indices), memoized_indices(column_indices))
+            memoized(get_matrix_query, (data,), arguments) do
+                selected_data = data
+                is_view = false
+                if column_indices !== nothing
+                    selected_data = @view selected_data[:, column_indices]
+                    is_view = true
+                end
+                if row_indices !== nothing
+                    selected_data = @view selected_data[row_indices, :]
+                    is_view = true
+                end
+                is_view ? Matrix(selected_data) : densify(selected_data)
+            end
         end
     end
+end
+
+# The `indices` as an argument of `memoized`: a copy, so a later change to the caller's vector can't change the key.
+function memoized_indices(::Nothing)::Nothing
+    return nothing
+end
+
+function memoized_indices(indices::AbstractVector{<:Integer})::Vector{<:Integer}
+    return collect(indices)
 end
 
 # The names of the `entries` of an `axis`, given by their names, their indices or a mask. A `nothing` means all of them,
@@ -3700,19 +3714,38 @@ const MEMOIZED_COUNT = 128
 # A global lock to hold when accessing the `MEMOIZED_RESULTS`.
 const MEMOIZED_LOCK = ReentrantLock()
 
+# The key of a result of `memoized`: its get, the identity of each of its inputs, and the hash of its plain arguments.
+# The type is concrete, so each operation on the `MEMOIZED_RESULTS` compiles once, whatever the get and its arguments
+# are.
+struct MemoizedKey
+    get_function::Function
+    input_ids::Vector{UInt}
+    arguments_hash::UInt
+end
+
+function Base.isequal(left::MemoizedKey, right::MemoizedKey)::Bool
+    return left.get_function === right.get_function &&
+           left.input_ids == right.input_ids &&
+           left.arguments_hash == right.arguments_hash
+end
+
+function Base.hash(key::MemoizedKey, seed::UInt)::UInt
+    return hash(key.input_ids, hash(key.arguments_hash, hash(objectid(key.get_function), seed)))
+end
+
 # The results of `memoized`, by their key, from the least to the most recently used. Each also holds a weak reference to
-# each of its inputs.
-const MEMOIZED_RESULTS = OrderedDict{Tuple{Function, Tuple, Tuple}, Tuple{Vector{WeakRef}, Any}}()
+# each of its inputs, and its plain arguments.
+const MEMOIZED_RESULTS = OrderedDict{MemoizedKey, Tuple{Vector{WeakRef}, Tuple, Any}}()
 
 # The result of the `compute` of the `get_function`. It is the same object for the same `inputs` and `arguments`. The
 # `inputs` are the objects it reads (e.g., the array of a query), compared by identity. The `arguments` are compared by
 # value. The result is dropped once one of its inputs is collected, or when more than `MEMOIZED_COUNT` results are held
 # and it is the least recently used. An array result is read-only, since every caller shares it.
 function memoized(compute::Function, get_function::Function, inputs::Tuple, arguments::Tuple)::Any
-    key = (get_function, map(objectid, inputs), arguments)
+    key = MemoizedKey(get_function, UInt[objectid(input) for input in inputs], hash(arguments))
     objects = map(memoized_object, inputs)
     held_result = lock(MEMOIZED_LOCK) do
-        return memoized_held_result(key, objects)
+        return memoized_held_result(key, objects, arguments)
     end
     if held_result !== nothing
         return held_result
@@ -3720,11 +3753,11 @@ function memoized(compute::Function, get_function::Function, inputs::Tuple, argu
 
     computed_result = read_only_result(compute())
     return lock(MEMOIZED_LOCK) do
-        concurrent_result = memoized_held_result(key, objects)
+        concurrent_result = memoized_held_result(key, objects, arguments)
         if concurrent_result !== nothing
             return concurrent_result  # UNTESTED
         end
-        MEMOIZED_RESULTS[key] = (WeakRef[WeakRef(object) for object in objects], computed_result)
+        MEMOIZED_RESULTS[key] = (WeakRef[WeakRef(object) for object in objects], arguments, computed_result)
         if length(MEMOIZED_RESULTS) > MEMOIZED_COUNT
             delete!(MEMOIZED_RESULTS, first(keys(MEMOIZED_RESULTS)))
         end
@@ -3733,10 +3766,12 @@ function memoized(compute::Function, get_function::Function, inputs::Tuple, argu
 end
 
 # The result held for the `key`, if any, which becomes the most recently used. This first drops the results whose
-# inputs were collected. The `objects` are those of the inputs, which the held weak references must still refer to.
-function memoized_held_result(key::Tuple, objects::Tuple)::Any
-    collected_keys = Tuple{Function, Tuple, Tuple}[
-        held_key for (held_key, (held_references, _)) in MEMOIZED_RESULTS if
+# inputs were collected. The `objects` are those of the inputs, which the held weak references must still refer to. The
+# held arguments must be equal to the `arguments`, since only their hash is in the `key`. They are compared as the type
+# of the `arguments`, so the comparison isn't dispatched at run time.
+function memoized_held_result(key::MemoizedKey, objects::Tuple, arguments::Tuple)::Any
+    collected_keys = MemoizedKey[
+        held_key for (held_key, (held_references, _, _)) in MEMOIZED_RESULTS if
         any(held_reference.value === nothing for held_reference in held_references)
     ]
     for collected_key in collected_keys
@@ -3747,8 +3782,9 @@ function memoized_held_result(key::Tuple, objects::Tuple)::Any
     if held === nothing
         return nothing
     end
-    held_references, held_result = held
-    if !all(held_reference.value === object for (held_reference, object) in zip(held_references, objects))
+    held_references, held_arguments, held_result = held
+    if !all(held_reference.value === object for (held_reference, object) in zip(held_references, objects)) ||
+       !(held_arguments isa typeof(arguments) && isequal(held_arguments, arguments))
         return nothing  # UNTESTED
     end
     delete!(MEMOIZED_RESULTS, key)
@@ -3766,6 +3802,11 @@ function memoized_object(input::AbstractArray)::AbstractArray
         @assert wrapped !== input
         return memoized_object(wrapped)
     end
+end
+
+# A sparse array is immutable, so this is its vector of stored values.
+function memoized_object(input::AbstractSparseArray)::AbstractVector
+    return nonzeros(input)
 end
 
 # The `result` of a `compute` of `memoized` as every caller shares it: read-only.
