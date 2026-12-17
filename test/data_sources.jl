@@ -150,6 +150,25 @@ nested_test("data_sources") do
         end
     end
 
+    # A repeated get of a computed query returns the same array, so a rebuilt graph shares it.
+    nested_test("cached") do
+        nested_test("vector") do
+            query = "@ metacell : umap_x % Abs"
+            vector = get_vector_query(daf; query)
+            @test get_vector_query(daf; query) === vector
+            @test get_vector_query(daf; query, indices = [2, 3]) == Float32[1.0, 2.0]
+            return nothing
+        end
+
+        nested_test("matrix") do
+            query = "@ gene @ metacell :: linear_fraction % Abs"
+            matrix = get_matrix_query(daf; query)
+            @test get_matrix_query(daf; query) === matrix
+            @test get_matrix_query(daf; query, row_indices = [1], column_indices = [2]) == Float32[0.2;;]
+            return nothing
+        end
+    end
+
     # A side of a heatmap reaches its entities and its arrangement; a UMAP coordinate is put into neither.
     nested_test("side") do
         graph = heatmap_graph()

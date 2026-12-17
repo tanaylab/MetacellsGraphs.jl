@@ -3499,13 +3499,16 @@ end
 
 Execute a vector `query` on a `daf` repository and optionally access specific `indices` in it. This always returns a
 dense vector. If indices are specified this returns a copy of the data, not a view.
+
+The query is cached (see `get_query`). Without `indices`, a repeated get of a dense result returns the same vector,
+until a write changes the data the query reads.
 """
 function get_vector_query(
     daf::DafReader;
     query::AbstractString,
     indices::Maybe{AbstractVector{<:Integer}} = nothing,
 )::AbstractVector{<:StorageScalarBase}
-    stored_data = daf[query]  # NOJET
+    stored_data = get_query(daf, query)  # NOJET
     return @barrier begin
         data = stored_data.array
         if indices !== nothing
@@ -3526,6 +3529,9 @@ end
 
 Execute a matrix `query` on a `daf` repository and optionally access specific `row_indices` and/or `column_indices` in
 it. This always returns a dense matrix. If indices are specified this returns a copy of the data, not a view.
+
+The query is cached (see `get_query`). Without indices, a repeated get of a dense result returns the same matrix, until
+a write changes the data the query reads.
 """
 function get_matrix_query(
     daf::DafReader;
@@ -3533,7 +3539,7 @@ function get_matrix_query(
     row_indices::Maybe{AbstractVector{<:Integer}} = nothing,
     column_indices::Maybe{AbstractVector{<:Integer}} = nothing,
 )::AbstractMatrix{<:StorageScalarBase}
-    stored_data = daf[query]
+    stored_data = get_query(daf, query)
     return @barrier begin
         data = stored_data.array
 
