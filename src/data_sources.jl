@@ -649,7 +649,18 @@ function get_mean_cells_per_metacell_vector(
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
 )::AbstractVector{<:AbstractFloat}
-    return get_n_cells_vector(daf; axis, entries, via) ./ get_n_metacells_vector(daf; axis, entries, via)
+    return ratio_per_entry(get_n_cells_vector(daf; axis, entries, via), get_n_metacells_vector(daf; axis, entries, via))
+end
+
+# The ratio of each of the `numerator_per_entry` to the matching one of the `denominator_per_entry`. The same two
+# vectors give the same read-only result.
+function ratio_per_entry(
+    numerator_per_entry::AbstractVector{<:Real},
+    denominator_per_entry::AbstractVector{<:Real},
+)::AbstractVector{<:AbstractFloat}
+    return memoized(ratio_per_entry, (numerator_per_entry, denominator_per_entry), ()) do
+        return numerator_per_entry ./ denominator_per_entry
+    end
 end
 
 """
@@ -705,7 +716,10 @@ function get_mean_total_UMIs_per_metacell_vector(
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
 )::AbstractVector{<:AbstractFloat}
-    return get_total_UMIs_vector(daf; axis, entries, via) ./ get_n_metacells_vector(daf; axis, entries, via)
+    return ratio_per_entry(
+        get_total_UMIs_vector(daf; axis, entries, via),
+        get_n_metacells_vector(daf; axis, entries, via),
+    )
 end
 
 """
@@ -761,7 +775,7 @@ function get_mean_total_UMIs_per_cell_vector(
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
 )::AbstractVector{<:AbstractFloat}
-    return get_total_UMIs_vector(daf; axis, entries, via) ./ get_n_cells_vector(daf; axis, entries, via)
+    return ratio_per_entry(get_total_UMIs_vector(daf; axis, entries, via), get_n_cells_vector(daf; axis, entries, via))
 end
 
 """
@@ -831,15 +845,19 @@ function get_pooled_UMIs_vector(
         end)::AbstractVector{UInt64}
     else
         stored_UMIs_per_gene_per_entry = get_matrix(daf, "gene", pooled_axis, "UMIs")
-        pooled_indices = entries_index_vector(daf, pooled_axis, pooled_entries)
-        UMIs_per_gene = (@barrier begin
-            group_UMIs_per_gene(stored_UMIs_per_gene_per_entry.array, pooled_indices)
-        end)::Vector{UInt64}
-        if entries === nothing
-            return UMIs_per_gene
-        else
-            return UMIs_per_gene[entries_index_vector(daf, "gene", entries)]
-        end
+        pooled_indices = memoized_indices(entries_index_vector(daf, pooled_axis, pooled_entries))
+        gene_indices = memoized_indices(query_indices(daf, "gene", entries))
+        return (@barrier begin
+            UMIs_per_gene_per_entry = stored_UMIs_per_gene_per_entry.array
+            memoized(
+                get_pooled_UMIs_vector,
+                (UMIs_per_gene_per_entry,),
+                (pooled_indices, gene_indices),
+            ) do
+                UMIs_per_gene = group_UMIs_per_gene(UMIs_per_gene_per_entry, pooled_indices)
+                gene_indices === nothing ? UMIs_per_gene : UMIs_per_gene[gene_indices]
+            end
+        end)::AbstractVector{UInt64}
     end
 end
 
@@ -886,7 +904,7 @@ end
         pooled_axis::AbstractString = "metacell",
         pooled_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
         entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
-    )::Vector{Float32}
+    )::AbstractVector{Float32}
 
 Get the expression level (linear fraction) of each of the `entries` of the `daf` `gene` axis, pooled over the
 `pooled_entries` of the `pooled_axis`. This is its pooled UMIs (see [`get_pooled_UMIs_vector`](@ref)) divided by the sum
@@ -897,13 +915,19 @@ function get_pooled_fraction_vector(
     pooled_axis::AbstractString = "metacell",
     pooled_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
-)::Vector{Float32}
+)::AbstractVector{Float32}
     pooled_UMIs_per_gene = get_pooled_UMIs_vector(daf; pooled_axis, pooled_entries, entries)
     total_UMIs_per_entry =
         get_axis_vector(daf; axis = pooled_axis, query_suffix = ": total_UMIs", entries = pooled_entries)
-    return @barrier begin
-        Float32.(pooled_UMIs_per_gene ./ sum(UInt64, total_UMIs_per_entry))
-    end
+    return (@barrier begin
+        memoized(
+            get_pooled_fraction_vector,
+            (pooled_UMIs_per_gene, total_UMIs_per_entry),
+            (),
+        ) do
+            Float32.(pooled_UMIs_per_gene ./ sum(UInt64, total_UMIs_per_entry))
+        end
+    end)::AbstractVector{Float32}
 end
 
 """
@@ -945,12 +969,15 @@ the `hover_format`, followed by its exponent in the `log_base` (if any), by `Som
     end,
 )::Nothing
     entries = sinks_entries(sinks, entries)
-    put_vector_data!(
-        sinks,
-        get_pooled_fraction_vector(daf; pooled_axis, pooled_entries, entries);
-        title,
-        hover_format = log_hover_format(something(hover_format, DEFAULT_HOVER_FORMAT); log_base, percent),
-    )
+    value_per_entry = get_pooled_fraction_vector(daf; pooled_axis, pooled_entries, entries)
+    @barrier begin
+        put_vector_data!(
+            sinks,
+            value_per_entry;
+            title,
+            hover_format = log_hover_format(something(hover_format, DEFAULT_HOVER_FORMAT); log_base, percent),
+        )
+    end
     put_expression_level_configuration!(sinks; gene_fraction_regularization, percent, title, show_legend, log_base)
     fill_axis_names_data!(sinks, daf; axis = "gene", entries)
     return nothing
@@ -2328,12 +2355,18 @@ function get_genes_fold_matrix(
             row_entries = entries,
             column_entries = genes,
         )
-        fold_per_entry_per_gene = Core.invokelatest(
-            columns_folds,
-            log_linear_fraction_per_entry_per_gene,
-            significant_fold,
-            minimal_fold,
-        )::AbstractMatrix{<:AbstractFloat}
+        arguments = (significant_fold, minimal_fold)
+        fold_per_entry_per_gene = (memoized(
+            get_genes_fold_matrix,
+            (log_linear_fraction_per_entry_per_gene,),
+            arguments,
+        ) do
+            return Core.invokelatest(
+                columns_folds,
+                log_linear_fraction_per_entry_per_gene,
+                arguments...,
+            )
+        end)::AbstractMatrix{<:AbstractFloat}
     end
     return @barrier begin
         transpose(fold_per_entry_per_gene)
@@ -2469,19 +2502,29 @@ The report has a row for each of the `genes` whose UMIs in the two groups add up
     total_UMIs_per_entry = get_axis_vector(daf; axis, query_suffix = ": total_UMIs")
     is_lateral_per_gene = get_is_lateral_vector(daf)
     gene_indices = entries_index_vector(daf, "gene", genes)
+    arguments = (
+        memoized_indices(x_indices),
+        memoized_indices(y_indices),
+        memoized_indices(gene_indices),
+        gene_fraction_regularization,
+        min_significant_gene_UMIs,
+    )
     return (@barrier begin
         UMIs_per_gene_per_entry = stored_UMIs_per_gene_per_entry.array
-        get_differential_expression_report_of_UMIs(;
-            gene_names = stored_gene_names,
-            x_UMIs_per_gene = group_UMIs_per_gene(UMIs_per_gene_per_entry, x_indices),
-            y_UMIs_per_gene = group_UMIs_per_gene(UMIs_per_gene_per_entry, y_indices),
-            x_total_UMIs = sum(total_UMIs_per_entry[x_indices]),
-            y_total_UMIs = sum(total_UMIs_per_entry[y_indices]),
-            is_lateral_per_gene,
-            genes = gene_indices,
-            gene_fraction_regularization,
-            min_significant_gene_UMIs,
-        )
+        inputs = (UMIs_per_gene_per_entry, stored_gene_names, total_UMIs_per_entry, is_lateral_per_gene)
+        memoized(get_differential_expression_report, inputs, arguments) do
+            get_differential_expression_report_of_UMIs(;
+                gene_names = stored_gene_names,
+                x_UMIs_per_gene = group_UMIs_per_gene(UMIs_per_gene_per_entry, x_indices),
+                y_UMIs_per_gene = group_UMIs_per_gene(UMIs_per_gene_per_entry, y_indices),
+                x_total_UMIs = sum(total_UMIs_per_entry[x_indices]),
+                y_total_UMIs = sum(total_UMIs_per_entry[y_indices]),
+                is_lateral_per_gene,
+                genes = gene_indices,
+                gene_fraction_regularization,
+                min_significant_gene_UMIs,
+            )
+        end
     end)::DataFrame
 end
 
@@ -3365,12 +3408,18 @@ function get_focused_type_vector(
     type_per_entry = get_category_vector(daf; axis, property = type_axis, entries, via, empty_value)
     group_via = via === nothing ? String[type_axis] : String[via..., type_axis]
     group_per_entry = get_category_vector(daf; axis, property = group_axis, entries, via = group_via, empty_value)
-    return @barrier begin
-        String[
-            entry_group == group ? entry_type : entry_group for
-            (entry_type, entry_group) in zip(type_per_entry, group_per_entry)
-        ]
-    end
+    return (memoized(
+        get_focused_type_vector,
+        (type_per_entry, group_per_entry),
+        (group,),
+    ) do
+        return @barrier begin
+            String[
+                entry_group == group ? entry_type : entry_group for
+                (entry_type, entry_group) in zip(type_per_entry, group_per_entry)
+            ]
+        end
+    end)::AbstractVector{<:AbstractString}
 end
 
 """
@@ -3733,14 +3782,15 @@ function Base.hash(key::MemoizedKey, seed::UInt)::UInt
     return hash(key.input_ids, hash(key.arguments_hash, hash(objectid(key.get_function), seed)))
 end
 
-# The results of `memoized`, by their key, from the least to the most recently used. Each also holds a weak reference to
-# each of its inputs, and its plain arguments.
-const MEMOIZED_RESULTS = OrderedDict{MemoizedKey, Tuple{Vector{WeakRef}, Tuple, Any}}()
+# The results of `memoized`, by their key, from the least to the most recently used. Each also holds a reference to each
+# of its inputs (see `memoized_reference`), and its plain arguments.
+const MEMOIZED_RESULTS = OrderedDict{MemoizedKey, Tuple{Vector{Any}, Tuple, Any}}()
 
 # The result of the `compute` of the `get_function`. It is the same object for the same `inputs` and `arguments`. The
 # `inputs` are the objects it reads (e.g., the array of a query), compared by identity. The `arguments` are compared by
 # value. The result is dropped once one of its inputs is collected, or when more than `MEMOIZED_COUNT` results are held
-# and it is the least recently used. An array result is read-only, since every caller shares it.
+# and it is the least recently used. An array result is read-only, as is each column of a data frame result, since every
+# caller shares it.
 function memoized(compute::Function, get_function::Function, inputs::Tuple, arguments::Tuple)::Any
     key = MemoizedKey(get_function, UInt[objectid(input) for input in inputs], hash(arguments))
     objects = map(memoized_object, inputs)
@@ -3757,7 +3807,7 @@ function memoized(compute::Function, get_function::Function, inputs::Tuple, argu
         if concurrent_result !== nothing
             return concurrent_result  # UNTESTED
         end
-        MEMOIZED_RESULTS[key] = (WeakRef[WeakRef(object) for object in objects], arguments, computed_result)
+        MEMOIZED_RESULTS[key] = (Any[memoized_reference(object) for object in objects], arguments, computed_result)
         if length(MEMOIZED_RESULTS) > MEMOIZED_COUNT
             delete!(MEMOIZED_RESULTS, first(keys(MEMOIZED_RESULTS)))
         end
@@ -3766,13 +3816,13 @@ function memoized(compute::Function, get_function::Function, inputs::Tuple, argu
 end
 
 # The result held for the `key`, if any, which becomes the most recently used. This first drops the results whose
-# inputs were collected. The `objects` are those of the inputs, which the held weak references must still refer to. The
+# inputs were collected. The `objects` are those of the inputs, which the held references must still refer to. The
 # held arguments must be equal to the `arguments`, since only their hash is in the `key`. They are compared as the type
 # of the `arguments`, so the comparison isn't dispatched at run time.
 function memoized_held_result(key::MemoizedKey, objects::Tuple, arguments::Tuple)::Any
     collected_keys = MemoizedKey[
         held_key for (held_key, (held_references, _, _)) in MEMOIZED_RESULTS if
-        any(held_reference.value === nothing for held_reference in held_references)
+        any(referred_object(held_reference) === nothing for held_reference in held_references)
     ]
     for collected_key in collected_keys
         delete!(MEMOIZED_RESULTS, collected_key)
@@ -3783,7 +3833,7 @@ function memoized_held_result(key::MemoizedKey, objects::Tuple, arguments::Tuple
         return nothing
     end
     held_references, held_arguments, held_result = held
-    if !all(held_reference.value === object for (held_reference, object) in zip(held_references, objects)) ||
+    if !all(referred_object(held_reference) === object for (held_reference, object) in zip(held_references, objects)) ||
        !(held_arguments isa typeof(arguments) && isequal(held_arguments, arguments))
         return nothing  # UNTESTED
     end
@@ -3792,15 +3842,34 @@ function memoized_held_result(key::MemoizedKey, objects::Tuple, arguments::Tuple
     return held_result
 end
 
-# The mutable object which an input of `memoized` refers to. A weak reference can only hold a mutable object, so an
-# immutable wrapper (e.g., a `ReadOnlyArray`) gives the array it wraps.
+# The object which an input of `memoized` refers to. A weak reference can only hold a mutable object, so an immutable
+# wrapper (e.g., a `ReadOnlyArray`) gives the array it wraps. An immutable array which wraps nothing (e.g., a Python
+# array) gives itself.
 function memoized_object(input::AbstractArray)::AbstractArray
-    if ismutable(input)
+    wrapped = parent(input)
+    if ismutable(input) || wrapped === input
         return input
     else
-        wrapped = parent(input)
-        @assert wrapped !== input
         return memoized_object(wrapped)
+    end
+end
+
+# The reference a result of `memoized` holds to an `object` of its inputs. A mutable object is held weakly, so the
+# result is dropped once the object is collected. An immutable one is held as is, until the result is dropped.
+function memoized_reference(object::Any)::Any
+    if ismutable(object)
+        return WeakRef(object)
+    else
+        return object
+    end
+end
+
+# The object a `held_reference` of `memoized` refers to, or `nothing` if it was collected.
+function referred_object(held_reference::Any)::Any
+    if held_reference isa WeakRef
+        return held_reference.value
+    else
+        return held_reference
     end
 end
 
@@ -3816,6 +3885,11 @@ function read_only_result(result::AbstractArray)::AbstractArray
     else
         return ReadOnlyArray(result)
     end
+end
+
+function read_only_result(result::DataFrame)::DataFrame
+    columns = AbstractVector[read_only_result(column) for column in eachcol(result)]
+    return DataFrame(columns, names(result); copycols = false)
 end
 
 end  # module

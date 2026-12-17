@@ -423,6 +423,9 @@ nested_test("data_sources") do
 
             fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2], entries = [1, 4])
             @test graph.data.entries.matrix[1, :] == Float32[0.5, 2.0]
+
+            @test get_genes_fold_matrix(daf; genes = [1, 2], entries = [1, 4]) ===
+                  get_genes_fold_matrix(daf; genes = [1, 2], entries = [1, 4])
             return nothing
         end
 
@@ -644,6 +647,19 @@ nested_test("data_sources") do
                     group_axis = "system",
                     group = "S1",
                 ) == ["X", "X", "S2", "S2"]
+                @test get_focused_type_vector(
+                    daf;
+                    axis = "metacell",
+                    type_axis = "type",
+                    group_axis = "system",
+                    group = "S1",
+                ) === get_focused_type_vector(
+                    daf;
+                    axis = "metacell",
+                    type_axis = "type",
+                    group_axis = "system",
+                    group = "S1",
+                )
                 colors = get_focused_type_colors(daf; type_axis = "type", group_axis = "system", group = "S1")
                 @test collect(keys(colors)) == ["X", "S2", ""]
                 @test colors == Dict("X" => "red", "S2" => EMPTY_CATEGORY_COLOR, "" => EMPTY_CATEGORY_COLOR)
@@ -1002,6 +1018,8 @@ nested_test("data_sources") do
                       "mean UMIs per metacell: 150.0 (<sub>10</sub>2.18)"
                 @test graph.configuration.x_axis.title == "mean cells per metacell"
                 @test graph.configuration.y_axis.title == "mean UMIs per metacell"
+                @test get_mean_cells_per_metacell_vector(daf; entries = ["B2"]) ===
+                      get_mean_cells_per_metacell_vector(daf; entries = ["B2"])
                 return nothing
             end
 
@@ -1110,6 +1128,8 @@ nested_test("data_sources") do
             @test report.fold == fold[1:2]
             @test report.q_value == q_value[1:2]
             @test report.is_lateral == [false, true]
+            @test is_read_only_array(report.fold)
+            @test get_differential_expression_report(daf; x_entries = ["M1", "M2"], y_entries = ["M3", "M4"]) === report
             return nothing
         end
 
@@ -1135,8 +1155,10 @@ nested_test("data_sources") do
             @test get_pooled_UMIs_vector(daf; pooled_entries = [true, false, false, true]) == UInt64[50, 50, 5]
             @test get_pooled_UMIs_vector(daf; entries = ["C", "A"]) == UInt64[10, 100]
 
-            # Pooled over all the metacells, this is a cached query, so a repeated get returns the same vector.
+            # A repeated get returns the same vector, pooled over all the metacells or some of them.
             @test get_pooled_UMIs_vector(daf) === get_pooled_UMIs_vector(daf)
+            @test get_pooled_UMIs_vector(daf; pooled_entries = ["M1", "M4"], entries = ["C", "A"]) ===
+                  get_pooled_UMIs_vector(daf; pooled_entries = ["M1", "M4"], entries = ["C", "A"])
             return nothing
         end
 
@@ -1160,6 +1182,8 @@ nested_test("data_sources") do
         nested_test("pooled_fraction") do
             @test get_pooled_fraction_vector(daf; pooled_entries = ["M1", "M2"]) == x_fraction
             @test get_pooled_fraction_vector(daf; pooled_entries = [3, 4], entries = ["B"]) == y_fraction[2:2]
+            @test get_pooled_fraction_vector(daf; pooled_entries = [3, 4], entries = ["B"]) ===
+                  get_pooled_fraction_vector(daf; pooled_entries = [3, 4], entries = ["B"])
             return nothing
         end
 
@@ -1606,6 +1630,13 @@ nested_test("data_sources") do
         nested_test("wrapper") do
             read_only_values = SparseArrays.ReadOnly(values)
             @test scaled(read_only_values, 2) === scaled(read_only_values, 2)
+            @test n_computes[] == 2
+            return nothing
+        end
+
+        # An immutable array which wraps nothing (as a Python array) is held as is.
+        nested_test("immutable") do
+            @test scaled(1:2, 2) === scaled(1:2, 2)
             @test n_computes[] == 2
             return nothing
         end
