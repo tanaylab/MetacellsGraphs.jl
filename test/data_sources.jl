@@ -1034,6 +1034,8 @@ nested_test("data_sources") do
                 @test graph.configuration.y_axis.title == "mean UMIs per metacell"
                 @test get_mean_cells_per_metacell_vector(daf; entries = ["B2"]) ===
                       get_mean_cells_per_metacell_vector(daf; entries = ["B2"])
+                @test get_mean_total_UMIs_per_metacell_vector(daf; entries = ["B2"]) ===
+                      get_mean_total_UMIs_per_metacell_vector(daf; entries = ["B2"])
                 return nothing
             end
 
@@ -1042,6 +1044,8 @@ nested_test("data_sources") do
                 fill_mean_total_UMIs_per_cell!(points_colors_vector_fields(graph), daf)
                 @test graph.data.points.colors.vector == Float32[10.0, 10.0, 10.0, 10.0]
                 @test graph.configuration.points.colors.title == "mean UMIs per cell"
+                @test get_mean_total_UMIs_per_cell_vector(daf; entries = ["M1"]) ===
+                      get_mean_total_UMIs_per_cell_vector(daf; entries = ["M1"])
                 return nothing
             end
         end
