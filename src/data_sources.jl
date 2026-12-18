@@ -56,6 +56,15 @@ colors-only configuration ignores an axis). Its walking method takes everything 
 In general the data and the configuration functions take different sets of parameters (e.g., axis for data and gene
 regularization for configuration of log scale). The `title` is a notable exception that gets passed to both sides, as it
 is used for computing hover values (data) and as an axis/legend title (configuration).
+
+A repeated get returns the same array, until a write to the `daf` changes the data it read. So a graph object built
+again after a change of looks only shares the old one's arrays (see "The same arrays for the same data" in
+[`SomeGraphs.Sources`](@extref SomeGraphs SomeGraphs.Sources)). The gets which compute their results (e.g., the mean
+ratios, or the differential expression report) keep the 128 most recently used results between them. An older result
+is computed again, as a new array. The values a put here computes (e.g., the strings of a Boolean) are kept the same
+way.
+
+The arrays a get returns are read-only, since every caller shares them. To change one, change a copy.
 """
 module DataSources
 
