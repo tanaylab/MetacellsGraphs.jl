@@ -3676,7 +3676,7 @@ function memoized_indices(indices::AbstractVector{<:Integer})::Vector{<:Integer}
 end
 
 # The names of the `entries` of an `axis`, given by their names, their indices or a mask. A `nothing` means all of them,
-# which is left to the caller to resolve.
+# which is left to the caller to resolve. The same indices or mask give the same read-only vector.
 function entries_names(::DafReader, ::AbstractString, ::Nothing)::Nothing
     return nothing
 end
@@ -3688,7 +3688,9 @@ function entries_names(
 )::AbstractVector{<:AbstractString}
     stored_names = axis_vector(daf, axis)
     return @barrier begin
-        stored_names[entries]
+        memoized(entries_names, (stored_names,), (memoized_indices(entries),)) do
+            return stored_names[entries]
+        end
     end
 end
 

@@ -93,6 +93,13 @@ nested_test("heatmap_graphs") do
             graph = genes_heatmap_graph(daf)
             @test graph.data.rows.entities.names == ["A", "B", "C", "D"]
             @test graph.data.rows.entities.mask == [true, true, false, false]
+
+            # Building the graph again gives the same arrays.
+            other_graph = genes_heatmap_graph(daf)
+            @test other_graph.data.rows.entities.names === graph.data.rows.entities.names
+            @test other_graph.data.rows.entities.mask === graph.data.rows.entities.mask
+            @test other_graph.data.entries.matrix === graph.data.entries.matrix
+
             @test_throws "no gene has a fold of at least the significant_fold: 1.5" genes_heatmap_graph(
                 daf;
                 significant_fold = 1.5,

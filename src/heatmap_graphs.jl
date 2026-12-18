@@ -35,6 +35,8 @@ using TanayLabUtilities
 
 using ..DataSources
 
+import ..DataSources.memoized
+
 """
     genes_heatmap_graph(
         daf::DafReader;
@@ -92,7 +94,8 @@ There are too many columns to label, so they are named in the hover of each cell
         minimal_fold,
     )
     if significant_fold !== nothing
-        is_significant_per_gene = Core.invokelatest(is_significant_per_row, graph.data.entries.matrix)::BitVector
+        is_significant_per_gene =
+            Core.invokelatest(is_significant_per_row, graph.data.entries.matrix)::AbstractVector{Bool}
         if !any(is_significant_per_gene)
             throw(ArgumentError("no gene has a fold of at least the significant_fold: $(significant_fold)"))
         end
@@ -109,9 +112,13 @@ function matrix_size(matrix::AbstractMatrix)::Tuple{Int, Int}
 end
 
 # Whether each row of a matrix of pruned fold ratios (2 to the power of the folds) has a significant fold. The pruning
-# sets every fold of a gene with no significant fold to 0, so all its ratios are exactly 1.
-function is_significant_per_row(ratio_per_row_per_column::AbstractMatrix)::BitVector
-    return vec(any(!=(1), ratio_per_row_per_column; dims = 2))
+# sets every fold of a gene with no significant fold to 0, so all its ratios are exactly 1. The same matrix gives the
+# same read-only mask.
+function is_significant_per_row(ratio_per_row_per_column::AbstractMatrix)::AbstractVector{Bool}
+    is_significant_per_matrix_row = memoized(is_significant_per_row, (ratio_per_row_per_column,), ()) do
+        return vec(any(!=(1), ratio_per_row_per_column; dims = 2))
+    end
+    return is_significant_per_matrix_row::AbstractVector{Bool}
 end
 
 """
