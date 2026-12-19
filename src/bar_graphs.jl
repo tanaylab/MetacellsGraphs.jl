@@ -95,7 +95,7 @@ function changed_genes_graph(;
     @assert genes_count > 0
     @assert regulators_count >= 0
 
-    report = compute_gene_report(; daf, base_daf, regulators_count)  # NOJET
+    report = compute_gene_report(; daf, base_daf, regulators_count)
     shown_report = get_top_changed_genes_report(report; genes_count, by_improved)
 
     graph = series_bars_graph(; figure_title)
