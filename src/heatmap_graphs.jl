@@ -69,15 +69,15 @@ There are too many columns to label, so they are named in the hover of each cell
 """
 @documented Base.@nospecializeinfer function genes_heatmap_graph(
     @nospecialize(daf::DafReader);
-    axis::AbstractString = "metacell",
-    genes::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
-    entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
-    rows_axis_title::Maybe{AbstractString} = "gene",
-    columns_axis_title::Maybe{AbstractString} = axis,
-    max_fold::Real = MAX_FOLD_FOR_GRAPHS,
-    significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FOR_GRAPHS,
-    minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS,
-    figure_title::Maybe{AbstractString} = nothing,
+    @nospecialize(axis::AbstractString = "metacell"),
+    @nospecialize(genes::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing),
+    @nospecialize(entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing),
+    @nospecialize(rows_axis_title::Maybe{AbstractString} = "gene"),
+    @nospecialize(columns_axis_title::Maybe{AbstractString} = axis),
+    @nospecialize(max_fold::Real = MAX_FOLD_FOR_GRAPHS),
+    @nospecialize(significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FOR_GRAPHS),
+    @nospecialize(minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS),
+    @nospecialize(figure_title::Maybe{AbstractString} = nothing),
 )::HeatmapGraph
     if genes === nothing
         genes = get_top_marker_gene_indices(daf; markers_count = TOP_MARKERS_COUNT_FOR_GRAPHS)
@@ -185,7 +185,7 @@ type axes of the `axis` (see [`get_type_axes`](@ref MetacellsGraphs.DataSources.
 Base.@nospecializeinfer function add_genes_heatmap_default_columns_annotations!(
     graph::HeatmapGraph,
     @nospecialize(daf::DafReader);
-    axis::AbstractString = "metacell",
+    @nospecialize(axis::AbstractString = "metacell"),
 )::Nothing
     if "type" in get_type_axes(daf; axis)
         fill_type!(columns_annotations_colors_vector_fields(graph, add_columns_annotation!(graph)), daf; axis)

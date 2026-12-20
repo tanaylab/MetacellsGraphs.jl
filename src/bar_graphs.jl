@@ -50,9 +50,9 @@ the analysis was told to ignore, which the metacells nevertheless describe bette
 Base.@nospecializeinfer function improved_genes_graph(;
     @nospecialize(daf::DafReader),
     @nospecialize(base_daf::DafReader),
-    genes_count::Integer = 30,
-    regulators_count::Integer = 5,
-    figure_title::Maybe{AbstractString} = nothing,
+    @nospecialize(genes_count::Integer = 30),
+    @nospecialize(regulators_count::Integer = 5),
+    @nospecialize(figure_title::Maybe{AbstractString} = nothing),
 )::SeriesBarsGraph
     return changed_genes_graph(; daf, base_daf, genes_count, regulators_count, by_improved = true, figure_title)
 end
@@ -75,9 +75,9 @@ the same two series and differ only in which of them decides what is worth showi
 Base.@nospecializeinfer function degraded_genes_graph(;
     @nospecialize(daf::DafReader),
     @nospecialize(base_daf::DafReader),
-    genes_count::Integer = 30,
-    regulators_count::Integer = 5,
-    figure_title::Maybe{AbstractString} = nothing,
+    @nospecialize(genes_count::Integer = 30),
+    @nospecialize(regulators_count::Integer = 5),
+    @nospecialize(figure_title::Maybe{AbstractString} = nothing),
 )::SeriesBarsGraph
     return changed_genes_graph(; daf, base_daf, genes_count, regulators_count, by_improved = false, figure_title)
 end
@@ -90,7 +90,7 @@ Base.@nospecializeinfer function changed_genes_graph(;
     genes_count::Integer,
     regulators_count::Integer,
     by_improved::Bool,
-    figure_title::Maybe{AbstractString},
+    @nospecialize(figure_title::Maybe{AbstractString}),
 )::SeriesBarsGraph
     @assert genes_count > 0
     @assert regulators_count >= 0
@@ -167,7 +167,11 @@ end
 # They are in ascending order, because the bars of a horizontal graph run from the bottom up, and the gene the graph is
 # named for belongs at its top. A stable sort of a report which arrives in marker rank order means genes which moved in
 # equally many base blocks are ranked by how good a marker they are, rather than by whatever the sort happens to do.
-function get_top_changed_genes_report(report::DataFrame; genes_count::Integer, by_improved::Bool)::DataFrame
+Base.@nospecializeinfer function get_top_changed_genes_report(
+    report::DataFrame;
+    @nospecialize(genes_count::Integer),
+    by_improved::Bool,
+)::DataFrame
     sorted_report = sort(report, by_improved ? "imp_f" : "deg_f"; alg = MergeSort)
     return last(sorted_report, genes_count)
 end

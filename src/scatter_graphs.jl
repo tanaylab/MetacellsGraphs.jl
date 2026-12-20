@@ -66,15 +66,15 @@ The hover of each point names its entry (titled by the `axis`) and gives both fr
 @documented Base.@nospecializeinfer function gene_gene_graph(
     @nospecialize(daf::DafReader);
     axis::AbstractString = "metacell",
-    x_gene::AbstractString,
-    y_gene::AbstractString,
-    entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
-    gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
-    log_base::Maybe{LogBase} = Log10Base,
+    @nospecialize(x_gene::AbstractString),
+    @nospecialize(y_gene::AbstractString),
+    @nospecialize(entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing),
+    @nospecialize(gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS),
+    @nospecialize(log_base::Maybe{LogBase} = Log10Base),
     percent::Bool = true,
     same_scale::Bool = true,
     maximum_fraction::Maybe{Real} = MAXIMUM_GENE_FRACTION_FOR_GRAPHS,
-    figure_title::Maybe{AbstractString} = nothing,
+    @nospecialize(figure_title::Maybe{AbstractString} = nothing),
 )::PointsGraph
     graph = points_graph(; figure_title)
     graph.configuration.points_title = axis
@@ -123,7 +123,7 @@ was made for. If `type` isn't one of the type axes of the `axis` (see
 Base.@nospecializeinfer function add_gene_gene_default_colors!(
     graph::PointsGraph,
     @nospecialize(daf::DafReader);
-    axis::AbstractString = "metacell",
+    @nospecialize(axis::AbstractString = "metacell"),
 )::Nothing
     if "type" in get_type_axes(daf; axis)
         fill_type!(points_colors_vector_fields(graph), daf; axis)
@@ -147,7 +147,7 @@ and [`BLOCK_POINT_SIZE_FOR_GRAPHS`](@ref MetacellsGraphs.DataSources.BLOCK_POINT
 Base.@nospecializeinfer function add_gene_gene_default_sizes!(
     graph::PointsGraph,
     @nospecialize(daf::DafReader);
-    axis::AbstractString = "metacell",
+    @nospecialize(axis::AbstractString = "metacell"),
 )::Nothing
     add_entries_default_sizes!(graph, daf; axis)
     return nothing
@@ -167,7 +167,7 @@ fixed size of the entries of the `axis`.
 Base.@nospecializeinfer function add_umap_default_sizes!(
     graph::PointsGraph,
     @nospecialize(daf::DafReader);
-    axis::AbstractString = "metacell",
+    @nospecialize(axis::AbstractString = "metacell"),
 )::Nothing
     add_entries_default_sizes!(graph, daf; axis)
     return nothing
@@ -178,13 +178,15 @@ end
 Base.@nospecializeinfer function add_entries_default_sizes!(
     graph::PointsGraph,
     @nospecialize(daf::DafReader);
-    axis::AbstractString,
+    @nospecialize(axis::AbstractString),
 )::Nothing
     sizes = points_sizes_vector_fields(graph)
     if has_vector(daf, axis, "n_cells")
         fill_n_cells!(sizes, daf; axis)
     else
-        put_fixed_size_configuration!(sizes; size = axis_point_size(axis))
+        # `axis_point_size` compares the `axis` to the names of the axes, so it specializes on it.
+        point_size = Core.invokelatest(axis_point_size, axis)::Int  # NOFLOSS
+        put_fixed_size_configuration!(sizes; size = point_size)
     end
     return nothing
 end
@@ -257,22 +259,24 @@ part of what the graph is about.
 """
 @documented Base.@nospecializeinfer function differential_expression_graph(
     @nospecialize(daf::DafReader);
-    axis::AbstractString = "metacell",
-    x_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
-    y_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
-    x_title::AbstractString = "X",
-    y_title::AbstractString = "Y",
-    genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = get_is_marker_vector(daf),
-    gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
+    @nospecialize(axis::AbstractString = "metacell"),
+    @nospecialize(x_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}),
+    @nospecialize(y_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}),
+    @nospecialize(x_title::AbstractString = "X"),
+    @nospecialize(y_title::AbstractString = "Y"),
+    @nospecialize(
+        genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = get_is_marker_vector(daf)
+    ),
+    @nospecialize(gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS),
     log_base::LogBase = Log10Base,
     percent::Bool = true,
     same_scale::Bool = true,
-    maximum_fraction::Maybe{Real} = MAXIMUM_GENE_FRACTION_FOR_GRAPHS,
-    band_fold::Maybe{Real} = MAX_FOLD_FOR_GRAPHS,
-    min_significant_gene_UMIs::Integer = MIN_SIGNIFICANT_GENE_UMIS,
-    max_q_value::Real = 0.05,
-    labels_count::Integer = 10,
-    figure_title::Maybe{AbstractString} = nothing,
+    @nospecialize(maximum_fraction::Maybe{Real} = MAXIMUM_GENE_FRACTION_FOR_GRAPHS),
+    @nospecialize(band_fold::Maybe{Real} = MAX_FOLD_FOR_GRAPHS),
+    @nospecialize(min_significant_gene_UMIs::Integer = MIN_SIGNIFICANT_GENE_UMIS),
+    @nospecialize(max_q_value::Real = 0.05),
+    @nospecialize(labels_count::Integer = 10),
+    @nospecialize(figure_title::Maybe{AbstractString} = nothing),
 )::PointsGraph
     report = get_differential_expression_report(
         daf;
@@ -457,16 +461,16 @@ end
 # The significance of each gene of a differential expression report (`insignificant`, `lateral` or `pertinent`), and the
 # direction of its label (`nothing` if it isn't labeled). See `put_differential_expression_values!`. The same inputs
 # give the same read-only vectors.
-function significance_and_label_direction_per_gene(;
-    fold_per_gene::AbstractVector{<:Real},
-    q_value_per_gene::AbstractVector{<:Real},
-    is_lateral_per_gene::AbstractVector{Bool},
-    max_q_value::Real,
-    band_fold::Maybe{Real},
-    labels_count::Integer,
-    insignificant::AbstractString,
-    lateral::AbstractString,
-    pertinent::AbstractString,
+Base.@nospecializeinfer function significance_and_label_direction_per_gene(;
+    @nospecialize(fold_per_gene::AbstractVector{<:Real}),
+    @nospecialize(q_value_per_gene::AbstractVector{<:Real}),
+    @nospecialize(is_lateral_per_gene::AbstractVector{Bool}),
+    @nospecialize(max_q_value::Real),
+    @nospecialize(band_fold::Maybe{Real}),
+    @nospecialize(labels_count::Integer),
+    @nospecialize(insignificant::AbstractString),
+    @nospecialize(lateral::AbstractString),
+    @nospecialize(pertinent::AbstractString),
 )::Tuple{AbstractVector{String}, AbstractVector{Maybe{LabelDirection}}}
     inputs = (fold_per_gene, q_value_per_gene, is_lateral_per_gene)
     arguments = (max_q_value, band_fold, labels_count, insignificant, lateral, pertinent)
@@ -522,11 +526,11 @@ Diagonal bands show how far the fraction of a gene in Y is from its fraction in 
 Dashed lines are where Y is `2^band_fold` times X, and where it is `2^-band_fold` times X (the fold is in log base 2,
 and the fractions are regularized, as in the report). If the `band_fold` is `nothing`, there are no bands.
 """
-function put_differential_expression_configuration!(
+Base.@nospecializeinfer function put_differential_expression_configuration!(
     configuration::PointsGraphConfiguration;
     x_title::AbstractString = "X",
     y_title::AbstractString = "Y",
-    gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
+    @nospecialize(gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS),
     log_base::LogBase = Log10Base,
     percent::Bool = true,
     same_scale::Bool = true,
@@ -582,8 +586,8 @@ their own.
 Base.@nospecializeinfer function umap_graph(
     @nospecialize(daf::DafReader);
     axis::AbstractString = "metacell",
-    entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
-    figure_title::Maybe{AbstractString} = nothing,
+    @nospecialize(entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing),
+    @nospecialize(figure_title::Maybe{AbstractString} = nothing),
 )::PointsGraph
     graph = points_graph(; figure_title)
     graph.configuration.points_title = axis
@@ -627,12 +631,12 @@ and the fraction of the gene.
 Base.@nospecializeinfer function gene_base_delta_correlations_graph(;
     @nospecialize(daf::DafReader),
     @nospecialize(base_daf::DafReader),
-    gene::AbstractString,
+    @nospecialize(gene::AbstractString),
     axis::AbstractString = "base_block",
-    base_axis::AbstractString = "block",
-    entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
-    gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
-    figure_title::Maybe{AbstractString} = nothing,
+    @nospecialize(base_axis::AbstractString = "block"),
+    @nospecialize(entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing),
+    @nospecialize(gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS),
+    @nospecialize(figure_title::Maybe{AbstractString} = nothing),
 )::PointsGraph
     assert_same_entries(; daf, base_daf, axis, base_axis)
 
@@ -677,8 +681,8 @@ end
 Base.@nospecializeinfer function assert_same_entries(;
     @nospecialize(daf::DafReader),
     @nospecialize(base_daf::DafReader),
-    axis::AbstractString,
-    base_axis::AbstractString,
+    @nospecialize(axis::AbstractString),
+    @nospecialize(base_axis::AbstractString),
 )::Nothing
     stored_base_genes = axis_vector(base_daf, "gene")
     stored_genes = axis_vector(daf, "gene")

@@ -154,7 +154,10 @@ function variant_suffix(variant::AbstractString)::String  # NOT COMPILED
 end
 
 # A gene-gene graph of the entries of the `axis` of the `daf` repository.
-Base.@nospecializeinfer function gene_gene(@nospecialize(daf::DafReader), axis::AbstractString)::PointsGraph
+Base.@nospecializeinfer function gene_gene(
+    @nospecialize(daf::DafReader),
+    @nospecialize(axis::AbstractString),
+)::PointsGraph
     return Core.invokelatest(gene_gene_graph, daf; axis, x_gene = "A", y_gene = "B")::PointsGraph
 end
 
@@ -182,9 +185,10 @@ end
 # The differential expression report of the UMIs of the named report of the entries of the `axis`.
 Base.@nospecializeinfer function differential_expression_report_of_UMIs(
     @nospecialize(daf::DafReader),
-    axis::AbstractString,
+    @nospecialize(axis::AbstractString),
 )::DataFrame
-    report = named_differential_expression_report(daf, axis)
+    # `named_differential_expression_report` looks up the entries of the `axis`, so it specializes on it.
+    report = Core.invokelatest(named_differential_expression_report, daf, axis)::DataFrame  # NOFLOSS
     return Core.invokelatest(
         get_differential_expression_report_of_UMIs;
         gene_names = report[!, "gene"],
