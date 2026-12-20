@@ -6,7 +6,7 @@ const KNOWN_COMPILE_GAPS = Set{String}([
     "gene_gene.metacell.json",
     # `length` of a `Vector{Float32}`, which the `DataFrame` constructor calls dynamically.
     "differential_expression_report_of_UMIs.metacell",
-    # SomeGraphs' broadcasts of `log2` on a `Matrix{Float32}`, and PlotlyBase's `unsafe_write` on an `IOBuffer`.
+    # PlotlyBase's `unsafe_write` on an `IOBuffer`.
     "genes_heatmap.metacell.json",
 ])
 

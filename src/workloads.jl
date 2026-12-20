@@ -116,22 +116,34 @@ end
 # A fill of a graph: its name, and the call to make on the graph and the repository.
 const GraphFill = Pair{String, Function}
 
-# The cases of the graph named `graph_name`, on the `variant` of the repository. The case `<graph_name>.build` calls
-# `build` on the repository. Each of the `fills` is a case which builds the graph and fills it. The case
-# `<graph_name>.json` builds the graph, makes all the fills, and converts it to JSON (which is what showing a graph
-# does).
+# The cases of the graph named `graph_name`, on the `variant` of the repository. If `has_build_case`, the case
+# `<graph_name>.build` calls `build` on the repository. The other cases are the `fill_cases` of the `fills`, and the
+# `json_case`.
 function graph_cases(  # NOT COMPILED
     graph_name::AbstractString,
     variant::AbstractString,
     build::Function,
-    fills::AbstractVector{GraphFill},
+    fills::AbstractVector{GraphFill};
+    has_build_case::Bool = true,
 )::Vector{WorkloadCase}
-    cases = [WorkloadCase("$(graph_name).build", variant, build)]
-    for (fill_name, fill) in fills
-        push!(cases, WorkloadCase("$(graph_name).$(fill_name)", variant, daf -> fill(build(daf), daf)))
-    end
-    push!(cases, WorkloadCase("$(graph_name).json", variant, daf -> filled_graph_json(daf, build, fills)))
-    return cases
+    build_cases = has_build_case ? [WorkloadCase("$(graph_name).build", variant, build)] : WorkloadCase[]
+    return [
+        build_cases
+        fill_cases(graph_name, variant, build, fills)
+        json_case(graph_name, variant, build, fills)
+    ]
+end
+
+# The case `<graph_name>.json` of the graph named `graph_name`, on the `variant` of the repository. It calls `build` on
+# the repository, makes all the `fills`, and converts the graph to JSON (which is what showing a graph does).
+function json_case(  # NOT COMPILED
+    graph_name::AbstractString,
+    variant::AbstractString,
+    build::Function,
+    fills::AbstractVector{GraphFill},
+)::WorkloadCase
+    case_name = "$(graph_name).json"
+    return WorkloadCase(case_name, variant, daf -> filled_graph_json(daf, build, fills))
 end
 
 # Build a graph from the `daf` repository, make all the `fills`, and convert it to JSON.
@@ -146,6 +158,19 @@ Base.@nospecializeinfer function filled_graph_json(
     end
     Core.invokelatest(graph_to_json, graph)
     return nothing
+end
+
+# The cases of the `fills` of the graph named `graph_name`, on the `variant` of the repository. Each of the `fills` is
+# a case which calls `build` on the repository, and fills the graph.
+function fill_cases(  # NOT COMPILED
+    graph_name::AbstractString,
+    variant::AbstractString,
+    build::Function,
+    fills::AbstractVector{GraphFill},
+)::Vector{WorkloadCase}
+    return WorkloadCase[
+        WorkloadCase("$(graph_name).$(fill_name)", variant, daf -> fill(build(daf), daf)) for (fill_name, fill) in fills
+    ]
 end
 
 # The suffix of the names of the cases of the `variant` of the repository. The cases of the dense UMIs have none.
@@ -285,30 +310,54 @@ function UMIs_cases(axis::AbstractString, variant::AbstractString)::Vector{Workl
         graph_cases(
             "differential_expression.$(axis)$(suffix)",
             variant,
-            daf -> Core.invokelatest(
-                differential_expression_graph,
-                daf;
-                axis,
-                x_entries,
-                y_entries,
-                x_title = "T1",
-                y_title = "T2",
-                genes = Core.invokelatest(get_is_pertinent_marker_vector, daf),
-            )::PointsGraph,
-            GraphFill["pooled_UMIs" => (points, daf) -> Core.invokelatest(
-                fill_pooled_UMIs!,
-                Core.invokelatest(points_sizes_vector_fields, points),
-                daf;
-                pooled_axis = axis,
-                pooled_entries = x_entries .| y_entries,
-            ),],
+            differential_expression_build(axis),
+            [pooled_UMIs_fill(axis)],
         ),
     )
 end
 
-# The cases of the entries of the `axis` (a metacell or a block). The cases which read the UMIs run on the dense UMIs,
-# and then on the sparse ones.
+# The build of a differential expression graph of the pertinent marker genes, between the first two entries of the
+# `axis`.
+function differential_expression_build(axis::AbstractString)::Function  # NOT COMPILED
+    x_entries = entry_mask(axis, 1)
+    y_entries = entry_mask(axis, 2)
+    return daf -> Core.invokelatest(
+        differential_expression_graph,
+        daf;
+        axis,
+        x_entries,
+        y_entries,
+        x_title = "T1",
+        y_title = "T2",
+        genes = Core.invokelatest(get_is_pertinent_marker_vector, daf),
+    )::PointsGraph
+end
+
+# The fill of the sizes of the points of a graph of the genes by their UMIs, pooled over the first two entries of the
+# `axis`.
+function pooled_UMIs_fill(axis::AbstractString)::GraphFill  # NOT COMPILED
+    pooled_entries = entry_mask(axis, 1) .| entry_mask(axis, 2)
+    return "pooled_UMIs" =>
+        (points, daf) -> Core.invokelatest(
+            fill_pooled_UMIs!,
+            Core.invokelatest(points_sizes_vector_fields, points),
+            daf;
+            pooled_axis = axis,
+            pooled_entries,
+        )
+end
+
+# The cases of the entries of the `axis`. The cases which read the UMIs run on the dense UMIs, and then on the sparse
+# ones.
 function axis_cases(axis::AbstractString)::Vector{WorkloadCase}  # NOT COMPILED
+    top_markers_build =
+        daf -> Core.invokelatest(
+            genes_heatmap_graph,
+            daf;
+            axis,
+            genes = Core.invokelatest(get_top_marker_gene_indices, daf; markers_count = 3),
+            entries = trues(length(NAMES_PER_AXIS[axis])),
+        )::HeatmapGraph
     return vcat(
         graph_cases(
             "gene_gene.$(axis)",
@@ -405,18 +454,11 @@ function axis_cases(axis::AbstractString)::Vector{WorkloadCase}  # NOT COMPILED
             daf -> Core.invokelatest(genes_heatmap_graph, daf; axis)::HeatmapGraph,
             genes_heatmap_fills(axis),
         ),
-        graph_cases(
-            "genes_heatmap.$(axis).top_markers",
-            "dense_UMIs",
-            daf -> Core.invokelatest(
-                genes_heatmap_graph,
-                daf;
-                axis,
-                genes = Core.invokelatest(get_top_marker_gene_indices, daf; markers_count = 3),
-                entries = trues(length(NAMES_PER_AXIS[axis])),
-            )::HeatmapGraph,
-            genes_heatmap_fills(axis),
-        ),
+        # Its fills are given the same types as those of the genes heatmap above, so they are no cases of their own.
+        [
+            WorkloadCase("genes_heatmap.$(axis).top_markers.build", "dense_UMIs", top_markers_build),
+            json_case("genes_heatmap.$(axis).top_markers", "dense_UMIs", top_markers_build, genes_heatmap_fills(axis)),
+        ],
         UMIs_cases(axis, "dense_UMIs"),
         UMIs_cases(axis, "sparse_UMIs"),
     )
@@ -465,7 +507,20 @@ const WORKLOAD_CASES = vcat(
         ),
     ],
     axis_cases("metacell"),
-    axis_cases("block"),
+    # The other cases of the blocks call the same code as those of the metacells. Pooling the UMIs of blocks doesn't.
+    fill_cases(
+        "differential_expression.block",
+        "dense_UMIs",
+        differential_expression_build("block"),
+        [pooled_UMIs_fill("block")],
+    ),
+    fill_cases(
+        "differential_expression.block.sparse_UMIs",
+        "sparse_UMIs",
+        differential_expression_build("block"),
+        [pooled_UMIs_fill("block")],
+    ),
+    # The gene-gene graphs below are built as those of `axis_cases`, so their builds are no cases of their own.
     graph_cases(
         "gene_gene.metacell.categories",
         "dense_UMIs",
@@ -498,7 +553,8 @@ const WORKLOAD_CASES = vcat(
                 axis = "metacell",
                 coordinate = "x",
             ),
-        ],
+        ];
+        has_build_case = false,
     ),
     graph_cases(
         "gene_gene.metacell.focused_type",
@@ -512,7 +568,8 @@ const WORKLOAD_CASES = vcat(
             type_axis = "type",
             group_axis = "system",
             group = "S1",
-        ),],
+        ),];
+        has_build_case = false,
     ),
     graph_cases(
         "gene_gene.block.metacells",
@@ -537,7 +594,8 @@ const WORKLOAD_CASES = vcat(
                 daf;
                 axis = "block",
             ),
-        ],
+        ];
+        has_build_case = false,
     ),
 )
 

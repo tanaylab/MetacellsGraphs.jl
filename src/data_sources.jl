@@ -3849,9 +3849,17 @@ function Base.hash(key::MemoizedKey, seed::UInt)::UInt
     return hash(key.input_ids, hash(key.arguments_hash, hash(objectid(key.get_function), seed)))
 end
 
-# The results of `memoized`, by their key, from the least to the most recently used. Each also holds a reference to each
-# of its inputs (see `memoized_reference`), and its plain arguments.
-const MEMOIZED_RESULTS = OrderedDict{MemoizedKey, Tuple{Vector{Any}, Tuple, Any}}()
+# A result of `memoized`, with a reference to each of its inputs (see `memoized_reference`), and its plain arguments.
+# The type is concrete, so each operation on the `MEMOIZED_RESULTS` compiles once, whatever the arguments and the result
+# are.
+struct MemoizedResult
+    references::Vector{Any}
+    arguments::Tuple
+    result::Any
+end
+
+# The results of `memoized`, by their key, from the least to the most recently used.
+const MEMOIZED_RESULTS = OrderedDict{MemoizedKey, MemoizedResult}()
 
 # The result of the `compute` of the `get_function`. It is the same object for the same `inputs` and `arguments`. The
 # `inputs` are the objects it reads (e.g., the array of a query), compared by identity. The `arguments` are compared by
@@ -3879,7 +3887,8 @@ Base.@nospecializeinfer function memoized(
         if concurrent_result !== nothing
             return concurrent_result  # UNTESTED
         end
-        MEMOIZED_RESULTS[key] = (Any[memoized_reference(object) for object in objects], arguments, computed_result)
+        MEMOIZED_RESULTS[key] =
+            MemoizedResult(Any[memoized_reference(object) for object in objects], arguments, computed_result)
         if length(MEMOIZED_RESULTS) > MEMOIZED_COUNT
             delete!(MEMOIZED_RESULTS, first(keys(MEMOIZED_RESULTS)))
         end
@@ -3893,8 +3902,8 @@ end
 # of the `arguments`, so the comparison isn't dispatched at run time.
 function memoized_held_result(key::MemoizedKey, objects::Tuple, arguments::Tuple)::Any
     collected_keys = MemoizedKey[
-        held_key for (held_key, (held_references, _, _)) in MEMOIZED_RESULTS if
-        any(referred_object(held_reference) === nothing for held_reference in held_references)
+        held_key for (held_key, held) in MEMOIZED_RESULTS if
+        any(referred_object(held_reference) === nothing for held_reference in held.references)
     ]
     for collected_key in collected_keys
         delete!(MEMOIZED_RESULTS, collected_key)
@@ -3904,14 +3913,14 @@ function memoized_held_result(key::MemoizedKey, objects::Tuple, arguments::Tuple
     if held === nothing
         return nothing
     end
-    held_references, held_arguments, held_result = held
-    if !all(referred_object(held_reference) === object for (held_reference, object) in zip(held_references, objects)) ||
+    held_arguments = held.arguments
+    if !all(referred_object(held_reference) === object for (held_reference, object) in zip(held.references, objects)) ||
        !(held_arguments isa typeof(arguments) && isequal(held_arguments, arguments))
         return nothing  # UNTESTED
     end
     delete!(MEMOIZED_RESULTS, key)
     MEMOIZED_RESULTS[key] = held
-    return held_result
+    return held.result
 end
 
 # The object which an input of `memoized` refers to. A weak reference can only hold a mutable object, so an immutable
