@@ -63,8 +63,8 @@ If `same_scale`, one unit has the same length on both axes. Both axes go from a 
 
 The hover of each point names its entry (titled by the `axis`) and gives both fractions.
 """
-@documented function gene_gene_graph(
-    daf::DafReader;
+@documented Base.@nospecializeinfer function gene_gene_graph(
+    @nospecialize(daf::DafReader);
     axis::AbstractString = "metacell",
     x_gene::AbstractString,
     y_gene::AbstractString,
@@ -120,7 +120,11 @@ of each entry (see [`fill_type!`](@ref MetacellsGraphs.DataSources.fill_type!)).
 was made for. If `type` isn't one of the type axes of the `axis` (see
 [`get_type_axes`](@ref MetacellsGraphs.DataSources.get_type_axes)), the points are left uncolored.
 """
-function add_gene_gene_default_colors!(graph::PointsGraph, daf::DafReader; axis::AbstractString = "metacell")::Nothing
+Base.@nospecializeinfer function add_gene_gene_default_colors!(
+    graph::PointsGraph,
+    @nospecialize(daf::DafReader);
+    axis::AbstractString = "metacell",
+)::Nothing
     if "type" in get_type_axes(daf; axis)
         fill_type!(points_colors_vector_fields(graph), daf; axis)
     end
@@ -140,7 +144,11 @@ one the graph was made for. If the `daf` doesn't have the numbers of cells, the 
 of the `axis` (see [`METACELL_POINT_SIZE_FOR_GRAPHS`](@ref MetacellsGraphs.DataSources.METACELL_POINT_SIZE_FOR_GRAPHS)
 and [`BLOCK_POINT_SIZE_FOR_GRAPHS`](@ref MetacellsGraphs.DataSources.BLOCK_POINT_SIZE_FOR_GRAPHS)).
 """
-function add_gene_gene_default_sizes!(graph::PointsGraph, daf::DafReader; axis::AbstractString = "metacell")::Nothing
+Base.@nospecializeinfer function add_gene_gene_default_sizes!(
+    graph::PointsGraph,
+    @nospecialize(daf::DafReader);
+    axis::AbstractString = "metacell",
+)::Nothing
     add_entries_default_sizes!(graph, daf; axis)
     return nothing
 end
@@ -156,14 +164,22 @@ Add the default sizes of the points (the entries of the `axis`) of a [`umap_grap
 [`add_gene_gene_default_sizes!`](@ref) does: the number of cells of each entry, or, if the `daf` doesn't have them, the
 fixed size of the entries of the `axis`.
 """
-function add_umap_default_sizes!(graph::PointsGraph, daf::DafReader; axis::AbstractString = "metacell")::Nothing
+Base.@nospecializeinfer function add_umap_default_sizes!(
+    graph::PointsGraph,
+    @nospecialize(daf::DafReader);
+    axis::AbstractString = "metacell",
+)::Nothing
     add_entries_default_sizes!(graph, daf; axis)
     return nothing
 end
 
 # Size the points of a graph with a point per entry of the `axis` by the number of cells of each entry, or, if the `daf`
 # doesn't have them, by the fixed size of the entries of the `axis`.
-function add_entries_default_sizes!(graph::PointsGraph, daf::DafReader; axis::AbstractString)::Nothing
+Base.@nospecializeinfer function add_entries_default_sizes!(
+    graph::PointsGraph,
+    @nospecialize(daf::DafReader);
+    axis::AbstractString,
+)::Nothing
     sizes = points_sizes_vector_fields(graph)
     if has_vector(daf, axis, "n_cells")
         fill_n_cells!(sizes, daf; axis)
@@ -239,8 +255,8 @@ be shown, this is an error rather than an empty graph.
 Unlike the other graphs here, this one colors its points: whether each gene differs significantly between the groups is
 part of what the graph is about.
 """
-@documented function differential_expression_graph(
-    daf::DafReader;
+@documented Base.@nospecializeinfer function differential_expression_graph(
+    @nospecialize(daf::DafReader);
     axis::AbstractString = "metacell",
     x_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
     y_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
@@ -563,8 +579,8 @@ which points are near which other points means anything.
 The hover of each point names its entry (titled by the `axis`). It doesn't give the coordinates, which mean nothing on
 their own.
 """
-function umap_graph(
-    daf::DafReader;
+Base.@nospecializeinfer function umap_graph(
+    @nospecialize(daf::DafReader);
     axis::AbstractString = "metacell",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     figure_title::Maybe{AbstractString} = nothing,
@@ -608,9 +624,9 @@ affect the ranges of the axes.
 The hover of each point names its entry (titled by the `axis`) and gives both correlations, the change between them,
 and the fraction of the gene.
 """
-function gene_base_delta_correlations_graph(;
-    daf::DafReader,
-    base_daf::DafReader,
+Base.@nospecializeinfer function gene_base_delta_correlations_graph(;
+    @nospecialize(daf::DafReader),
+    @nospecialize(base_daf::DafReader),
     gene::AbstractString,
     axis::AbstractString = "base_block",
     base_axis::AbstractString = "block",
@@ -658,9 +674,9 @@ function put_hidden_entries_configuration!(configuration::PointsGraphConfigurati
 end
 
 # The `base_daf` must hold the same genes as the `daf`, and its `base_axis` the same entries as the `daf` `axis`.
-function assert_same_entries(;
-    daf::DafReader,
-    base_daf::DafReader,
+Base.@nospecializeinfer function assert_same_entries(;
+    @nospecialize(daf::DafReader),
+    @nospecialize(base_daf::DafReader),
     axis::AbstractString,
     base_axis::AbstractString,
 )::Nothing

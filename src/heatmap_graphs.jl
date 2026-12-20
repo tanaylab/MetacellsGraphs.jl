@@ -67,8 +67,8 @@ a row and a column are (`gene`, and the `axis`), whatever genes and entries are 
 
 There are too many columns to label, so they are named in the hover of each cell instead. The rows are labelled.
 """
-@documented function genes_heatmap_graph(
-    daf::DafReader;
+@documented Base.@nospecializeinfer function genes_heatmap_graph(
+    @nospecialize(daf::DafReader);
     axis::AbstractString = "metacell",
     genes::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -160,7 +160,10 @@ Add the default annotations of the rows (the genes) of a [`genes_heatmap_graph`]
 is lateral (see [`fill_is_lateral!`](@ref MetacellsGraphs.DataSources.fill_is_lateral!)). An annotation whose data the
 `daf` doesn't have is left out.
 """
-function add_genes_heatmap_default_rows_annotations!(graph::HeatmapGraph, daf::DafReader)::Nothing
+Base.@nospecializeinfer function add_genes_heatmap_default_rows_annotations!(
+    graph::HeatmapGraph,
+    @nospecialize(daf::DafReader),
+)::Nothing
     if has_vector(daf, "gene", "is_lateral")
         fill_is_lateral!(rows_annotations_colors_vector_fields(graph, add_rows_annotation!(graph)), daf)
     end
@@ -179,9 +182,9 @@ the type of each entry (see [`fill_type!`](@ref MetacellsGraphs.DataSources.fill
 graph was made for. An annotation whose data the `daf` doesn't have is left out: the type, if `type` isn't one of the
 type axes of the `axis` (see [`get_type_axes`](@ref MetacellsGraphs.DataSources.get_type_axes)).
 """
-function add_genes_heatmap_default_columns_annotations!(
+Base.@nospecializeinfer function add_genes_heatmap_default_columns_annotations!(
     graph::HeatmapGraph,
-    daf::DafReader;
+    @nospecialize(daf::DafReader);
     axis::AbstractString = "metacell",
 )::Nothing
     if "type" in get_type_axes(daf; axis)

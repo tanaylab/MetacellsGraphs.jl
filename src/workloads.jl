@@ -135,7 +135,11 @@ function graph_cases(  # NOT COMPILED
 end
 
 # Build a graph from the `daf` repository, make all the `fills`, and convert it to JSON.
-function filled_graph_json(daf::DafReader, build::Function, fills::AbstractVector{GraphFill})::Nothing
+Base.@nospecializeinfer function filled_graph_json(
+    @nospecialize(daf::DafReader),
+    build::Function,
+    fills::AbstractVector{GraphFill},
+)::Nothing
     graph = build(daf)
     for (_, fill) in fills
         fill(graph, daf)
@@ -150,7 +154,7 @@ function variant_suffix(variant::AbstractString)::String  # NOT COMPILED
 end
 
 # A gene-gene graph of the entries of the `axis` of the `daf` repository.
-function gene_gene(daf::DafReader, axis::AbstractString)::PointsGraph
+Base.@nospecializeinfer function gene_gene(@nospecialize(daf::DafReader), axis::AbstractString)::PointsGraph
     return Core.invokelatest(gene_gene_graph, daf; axis, x_gene = "A", y_gene = "B")::PointsGraph
 end
 
@@ -161,7 +165,10 @@ end
 
 # The differential expression report between the first two entries of the `axis` of the `daf` repository, given by
 # their names.
-function named_differential_expression_report(daf::DafReader, axis::AbstractString)::DataFrame
+Base.@nospecializeinfer function named_differential_expression_report(
+    @nospecialize(daf::DafReader),
+    axis::AbstractString,
+)::DataFrame
     entries = NAMES_PER_AXIS[axis]
     return Core.invokelatest(
         get_differential_expression_report,
@@ -173,7 +180,10 @@ function named_differential_expression_report(daf::DafReader, axis::AbstractStri
 end
 
 # The differential expression report of the UMIs of the named report of the entries of the `axis`.
-function differential_expression_report_of_UMIs(daf::DafReader, axis::AbstractString)::DataFrame
+Base.@nospecializeinfer function differential_expression_report_of_UMIs(
+    @nospecialize(daf::DafReader),
+    axis::AbstractString,
+)::DataFrame
     report = named_differential_expression_report(daf, axis)
     return Core.invokelatest(
         get_differential_expression_report_of_UMIs;

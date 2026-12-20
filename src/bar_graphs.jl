@@ -47,9 +47,9 @@ Lateral and regulator genes are shown like any other. The graph doesn't annotate
 [`add_changed_genes_default_annotations!`](@ref)). A lateral gene high in this graph is worth looking at: it is a gene
 the analysis was told to ignore, which the metacells nevertheless describe better than the base does.
 """
-function improved_genes_graph(;
-    daf::DafReader,
-    base_daf::DafReader,
+Base.@nospecializeinfer function improved_genes_graph(;
+    @nospecialize(daf::DafReader),
+    @nospecialize(base_daf::DafReader),
     genes_count::Integer = 30,
     regulators_count::Integer = 5,
     figure_title::Maybe{AbstractString} = nothing,
@@ -72,9 +72,9 @@ neighborhoods.
 This is [`improved_genes_graph`](@ref) picking its genes by the other side, and reads the same way; the two graphs show
 the same two series and differ only in which of them decides what is worth showing.
 """
-function degraded_genes_graph(;
-    daf::DafReader,
-    base_daf::DafReader,
+Base.@nospecializeinfer function degraded_genes_graph(;
+    @nospecialize(daf::DafReader),
+    @nospecialize(base_daf::DafReader),
     genes_count::Integer = 30,
     regulators_count::Integer = 5,
     figure_title::Maybe{AbstractString} = nothing,
@@ -84,9 +84,9 @@ end
 
 # The genes whose correlation changed the most, by either of the two directions. The graphs differ only in which
 # direction picks them, and both show both, so they are one function.
-function changed_genes_graph(;
-    daf::DafReader,
-    base_daf::DafReader,
+Base.@nospecializeinfer function changed_genes_graph(;
+    @nospecialize(daf::DafReader),
+    @nospecialize(base_daf::DafReader),
     genes_count::Integer,
     regulators_count::Integer,
     by_improved::Bool,
@@ -149,10 +149,10 @@ Add the default annotations of the bars (the genes) of an [`improved_genes_graph
 metacells against the base, so the annotations are of the `base_daf`. An annotation whose data the `base_daf` doesn't
 have is left out.
 """
-function add_changed_genes_default_annotations!(
+Base.@nospecializeinfer function add_changed_genes_default_annotations!(
     graph::SeriesBarsGraph;
-    daf::DafReader,  # NOLINT
-    base_daf::DafReader,
+    @nospecialize(daf::DafReader),  # NOLINT
+    @nospecialize(base_daf::DafReader),
 )::Nothing
     for (property, fill_property!) in
         (("is_lateral", fill_is_lateral!), ("is_regulator", fill_is_regulator!), ("is_marker", fill_is_marker!))

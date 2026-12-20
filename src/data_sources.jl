@@ -369,9 +369,10 @@ function define_property_data_source(;  # NOT COMPILED
 
                 $(strip(line.doc)) $(doc_suffix)
                 """
+    nospecialized_arguments = Expr[:(@nospecialize($argument)) for argument in leading_arguments]
     @eval begin
-        @doc $docstring @documented function $function_name(
-            $(leading_arguments...);
+        @doc $docstring @documented Base.@nospecializeinfer function $function_name(
+            $(nospecialized_arguments...);
             $(keyword_arguments...),
         )::$result_type
             return $body
@@ -422,8 +423,8 @@ log scale is for. The regularization gives a zero count, which is rare, a place 
 The color scale follows the range of the data. It runs from yellow through orange to red, so even the smallest count is
 visible. A scale which starts at white would lose it against the background.
 """
-function put_size_configuration!(
-    sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector};
+Base.@nospecializeinfer function put_size_configuration!(
+    @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector});
     title::Maybe{AbstractString} = nothing,
     show_legend::Bool = true,
     log_base::Maybe{LogBase} = Log10Base,
@@ -493,7 +494,10 @@ end
 Show every entity in the `sinks` with the same `size` (in pixels), instead of sizing each by its data. Only sizes can be
 fixed; any other sink is an error.
 """
-function put_fixed_size_configuration!(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector}; size::Real)::Nothing
+Base.@nospecializeinfer function put_fixed_size_configuration!(
+    @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector});
+    size::Real,
+)::Nothing
     visit_configuration_sinks(sinks) do sink
         return put_fixed_size_configuration!(sink; size)
     end
@@ -535,8 +539,8 @@ block of the metacell of each cell).
 An entry whose `via` chain breaks gets the `empty_value`, which is a count like any other, so the log scale has
 something to work with.
 """
-function get_size_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_size_vector(
+    @nospecialize(daf::DafReader);
     axis::AbstractString,
     property::AbstractString,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -564,9 +568,9 @@ end
 Fill the `sinks` with the size (count) `property` of each of the `entries` of the `daf` `axis` (see
 [`get_size_vector`](@ref)), shown by [`put_size_configuration!`](@ref), and name the entities after the `entries`.
 """
-function fill_size!(
-    sinks::VectorDataSinks,
-    daf::DafReader;
+Base.@nospecializeinfer function fill_size!(
+    @nospecialize(sinks::VectorDataSinks),
+    @nospecialize(daf::DafReader);
     axis::AbstractString,
     property::AbstractString,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -601,8 +605,8 @@ Put the size (count) `value_per_entry` into the `sinks`, shown by [`put_size_con
 entities after the `name_per_entry`. Every size data source ends with this. The hovers show each value by the
 `hover_format`, followed by its exponent in the `log_base` (if any), by `SomeGraphs`' `log_hover_format`.
 """
-function put_size_values!(
-    sinks::VectorDataSinks,
+Base.@nospecializeinfer function put_size_values!(
+    @nospecialize(sinks::VectorDataSinks),
     value_per_entry::AbstractVector{<:Real},
     name_per_entry::AbstractVector{<:AbstractString};
     title::Maybe{AbstractString} = nothing,
@@ -652,8 +656,8 @@ define_bucket_data_sources(;
 Get the mean number of cells per metacell of each of the `entries` of the `daf` `axis`, which is its number of cells
 divided by its number of metacells.
 """
-function get_mean_cells_per_metacell_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_mean_cells_per_metacell_vector(
+    @nospecialize(daf::DafReader);
     axis::AbstractString = "block",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
@@ -688,9 +692,9 @@ end
 Fill the `sinks` with the mean number of cells per metacell of each of the `entries` of the `daf` `axis`, shown by
 [`put_size_configuration!`](@ref), and name the entities after the `entries`.
 """
-@documented function fill_mean_cells_per_metacell!(
-    sinks::VectorDataSinks,
-    daf::DafReader;
+@documented Base.@nospecializeinfer function fill_mean_cells_per_metacell!(
+    @nospecialize(sinks::VectorDataSinks),
+    @nospecialize(daf::DafReader);
     axis::AbstractString = "block",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
@@ -719,8 +723,8 @@ end
 Get the mean total UMIs per metacell of each of the `entries` of the `daf` `axis`, which is its total UMIs divided by
 its number of metacells.
 """
-function get_mean_total_UMIs_per_metacell_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_mean_total_UMIs_per_metacell_vector(
+    @nospecialize(daf::DafReader);
     axis::AbstractString = "block",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
@@ -747,9 +751,9 @@ end
 Fill the `sinks` with the mean total UMIs per metacell of each of the `entries` of the `daf` `axis`, shown by
 [`put_size_configuration!`](@ref), and name the entities after the `entries`.
 """
-@documented function fill_mean_total_UMIs_per_metacell!(
-    sinks::VectorDataSinks,
-    daf::DafReader;
+@documented Base.@nospecializeinfer function fill_mean_total_UMIs_per_metacell!(
+    @nospecialize(sinks::VectorDataSinks),
+    @nospecialize(daf::DafReader);
     axis::AbstractString = "block",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
@@ -778,8 +782,8 @@ end
 Get the mean total UMIs per cell of each of the `entries` of the `daf` `axis`, which is its total UMIs divided by its
 number of cells. Both metacells and blocks have both.
 """
-function get_mean_total_UMIs_per_cell_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_mean_total_UMIs_per_cell_vector(
+    @nospecialize(daf::DafReader);
     axis::AbstractString = "metacell",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
@@ -803,9 +807,9 @@ end
 Fill the `sinks` with the mean total UMIs per cell of each of the `entries` of the `daf` `axis`, shown by
 [`put_size_configuration!`](@ref), and name the entities after the `entries`.
 """
-@documented function fill_mean_total_UMIs_per_cell!(
-    sinks::VectorDataSinks,
-    daf::DafReader;
+@documented Base.@nospecializeinfer function fill_mean_total_UMIs_per_cell!(
+    @nospecialize(sinks::VectorDataSinks),
+    @nospecialize(daf::DafReader);
     axis::AbstractString = "metacell",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
@@ -840,8 +844,8 @@ pooled over both of its groups.
 Pooled over all the entries of the `pooled_axis`, this is a cached query. A repeated get of all the genes returns the
 same vector until a write changes the `UMIs`.
 """
-function get_pooled_UMIs_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_pooled_UMIs_vector(
+    @nospecialize(daf::DafReader);
     pooled_axis::AbstractString = "metacell",
     pooled_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -887,9 +891,9 @@ Fill the `sinks` with the UMIs of each of the `entries` of the `daf` `gene` axis
 the `pooled_axis` (see [`get_pooled_UMIs_vector`](@ref)), shown by [`put_size_configuration!`](@ref), and name the
 entities after the `entries`.
 """
-@documented function fill_pooled_UMIs!(
-    sinks::VectorDataSinks,
-    daf::DafReader;
+@documented Base.@nospecializeinfer function fill_pooled_UMIs!(
+    @nospecialize(sinks::VectorDataSinks),
+    @nospecialize(daf::DafReader);
     pooled_axis::AbstractString = "metacell",
     pooled_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -919,8 +923,8 @@ Get the expression level (linear fraction) of each of the `entries` of the `daf`
 `pooled_entries` of the `pooled_axis`. This is its pooled UMIs (see [`get_pooled_UMIs_vector`](@ref)) divided by the sum
 of the `total_UMIs` of these entries.
 """
-function get_pooled_fraction_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_pooled_fraction_vector(
+    @nospecialize(daf::DafReader);
     pooled_axis::AbstractString = "metacell",
     pooled_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -960,9 +964,9 @@ over the `pooled_entries` of the `pooled_axis` (see [`get_pooled_fraction_vector
 [`put_expression_level_configuration!`](@ref), and name the entities after the `entries`. The hovers show each value by
 the `hover_format`, followed by its exponent in the `log_base` (if any), by `SomeGraphs`' `log_hover_format`.
 """
-@documented function fill_pooled_fraction!(
-    sinks::VectorDataSinks,
-    daf::DafReader;
+@documented Base.@nospecializeinfer function fill_pooled_fraction!(
+    @nospecialize(sinks::VectorDataSinks),
+    @nospecialize(daf::DafReader);
     pooled_axis::AbstractString = "metacell",
     pooled_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -1004,7 +1008,10 @@ gives all of them.
 
 This is a cached query, so a repeated get returns the same vector until a write changes the ranks.
 """
-function get_top_marker_gene_indices(daf::DafReader; markers_count::Integer)::Vector{UInt32}
+Base.@nospecializeinfer function get_top_marker_gene_indices(
+    @nospecialize(daf::DafReader);
+    markers_count::Integer,
+)::Vector{UInt32}
     @assert markers_count > 0
     return get_vector_query(daf; query = "@ gene [ marker_rank <= $(markers_count) ] : index")
 end
@@ -1019,7 +1026,7 @@ blocks were computed from, so they show what the blocks were told apart by.
 
 This is a cached query, so a repeated get returns the same vector until a write changes the skeleton genes.
 """
-function get_skeleton_gene_indices(daf::DafReader)::Vector{UInt32}
+Base.@nospecializeinfer function get_skeleton_gene_indices(@nospecialize(daf::DafReader))::Vector{UInt32}
     return get_vector_query(daf; query = "@ gene [ is_skeleton ] : index")
 end
 
@@ -1032,7 +1039,7 @@ pass as the `genes` of another data source.
 This is a cached query, so a repeated get returns the same vector until a write changes the markers or the lateral
 genes.
 """
-function get_pertinent_marker_gene_indices(daf::DafReader)::Vector{UInt32}
+Base.@nospecializeinfer function get_pertinent_marker_gene_indices(@nospecialize(daf::DafReader))::Vector{UInt32}
     return get_vector_query(daf; query = "@ gene [ is_marker & ! is_lateral ] : index")
 end
 
@@ -1043,7 +1050,10 @@ Get the correlation between the log expression of the `gene` and of each gene ac
 repository. This is only computed between marker genes, so it is zero for a non-marker gene (and for every gene if the
 `gene` isn't a marker).
 """
-function get_gene_markers_correlation_vector(daf::DafReader; gene::AbstractString)::AbstractVector{<:AbstractFloat}
+Base.@nospecializeinfer function get_gene_markers_correlation_vector(
+    @nospecialize(daf::DafReader);
+    gene::AbstractString,
+)::AbstractVector{<:AbstractFloat}
     return get_axis_vector(
         daf;
         axis = "gene",
@@ -1064,8 +1074,8 @@ Get the indices of the `genes_count` genes most correlated with the `gene` (see
 most negative correlation instead. Only genes whose correlation has the requested sign are included, so there may be
 fewer of them (none if the `gene` isn't a marker). The `gene` itself is never included.
 """
-function get_most_correlated_gene_indices(
-    daf::DafReader;
+Base.@nospecializeinfer function get_most_correlated_gene_indices(
+    @nospecialize(daf::DafReader);
     gene::AbstractString,
     genes_count::Integer,
     is_anti_correlated::Bool = false,
@@ -1103,8 +1113,8 @@ the `categories` (e.g., which metacells are of some types). Each of the `categor
 This covers the whole axis, so it can be passed as the `entries` of another data source, or combined with other such
 masks (e.g., by `.&`).
 """
-function get_is_in_categories_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_is_in_categories_vector(
+    @nospecialize(daf::DafReader);
     axis::AbstractString,
     property::AbstractString,
     categories::AbstractVector{<:AbstractString},
@@ -1141,8 +1151,8 @@ each block is in it. On any other axis, this is whether the block of each entry 
 This covers the whole axis, so it can be passed as the `entries` of another data source, or combined with other such
 masks (e.g., by `.&`).
 """
-function get_is_in_neighborhood_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_is_in_neighborhood_vector(
+    @nospecialize(daf::DafReader);
     axis::AbstractString = "metacell",
     block::AbstractString,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
@@ -1183,8 +1193,8 @@ may be only partly in the environment.
 This covers the whole axis, so it can be passed as the `entries` of another data source, or combined with other such
 masks (e.g., by `.&`).
 """
-function get_is_in_environment_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_is_in_environment_vector(
+    @nospecialize(daf::DafReader);
     axis::AbstractString = "metacell",
     block::AbstractString,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
@@ -1247,8 +1257,8 @@ The order is a property of the type, so all the entries of a type get the same n
 therefore groups the entries by their type, and lays the groups out in the flow order, so that every graph shows the
 types in the same order.
 """
-function get_global_flow_order_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_global_flow_order_vector(
+    @nospecialize(daf::DafReader);
     axis::AbstractString = "metacell",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     type_property::AbstractString = "type",
@@ -1277,9 +1287,9 @@ end
 Fill the `sinks` with the global flow order of the type of each of the `entries` of the `daf` `axis`, and name the
 entities after the `entries`. The flow order only arranges the entries, so it adds no hover line.
 """
-function fill_global_flow_order!(
-    sinks::VectorDataSinks,
-    daf::DafReader;
+Base.@nospecializeinfer function fill_global_flow_order!(
+    @nospecialize(sinks::VectorDataSinks),
+    @nospecialize(daf::DafReader);
     axis::AbstractString = "metacell",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     type_property::AbstractString = "type",
@@ -1314,8 +1324,8 @@ Get the Boolean `property` of each of the `entries` of the `daf` `axis`. This ca
 property (e.g., whether the anchor gene of each module is a marker). An entry whose `via` chain breaks gets the
 `empty_value`.
 """
-function get_boolean_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_boolean_vector(
+    @nospecialize(daf::DafReader);
     axis::AbstractString,
     property::AbstractString,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -1337,8 +1347,8 @@ are put in by [`put_vector_data!`](@extref SomeGraphs SomeGraphs.Sources.put_vec
 
 Black against light grey has only two values and is named by its title, so `show_legend` is off.
 """
-function put_boolean_configuration!(
-    sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector};
+Base.@nospecializeinfer function put_boolean_configuration!(
+    @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector});
     title::Maybe{AbstractString} = nothing,
     show_legend::Bool = false,
 )::Nothing
@@ -1387,9 +1397,9 @@ Fill the `sinks` with the Boolean `property` of each of the `entries` of the `da
 [`get_boolean_vector`](@ref)), shown by [`put_boolean_configuration!`](@ref), and name the entities after the
 `entries`.
 """
-@documented function fill_boolean!(
-    sinks::VectorDataSinks,
-    daf::DafReader;
+@documented Base.@nospecializeinfer function fill_boolean!(
+    @nospecialize(sinks::VectorDataSinks),
+    @nospecialize(daf::DafReader);
     axis::AbstractString,
     property::AbstractString,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -1423,8 +1433,8 @@ The values are put as the *strings* `"true"` and `"false"`. Coloring by a Boolea
 categorical palette is keyed by strings. The strings are a dense vector even if `value_per_entry` is sparse, since
 `SparseArrays` doesn't support strings.
 """
-function put_boolean_values!(
-    sinks::VectorDataSinks,
+Base.@nospecializeinfer function put_boolean_values!(
+    @nospecialize(sinks::VectorDataSinks),
     value_per_entry::Union{AbstractVector{Bool}, BitVector},
     name_per_entry::Maybe{AbstractVector{<:AbstractString}};
     title::Maybe{AbstractString} = nothing,
@@ -1484,8 +1494,8 @@ define_bucket_data_sources(;
 Whether each gene is a pertinent marker: a marker gene (see [`get_is_marker_vector`](@ref)) which isn't lateral (see
 [`get_is_lateral_vector`](@ref)). The keywords are as theirs. An entry whose `via` chain breaks gets the `empty_value`.
 """
-@documented function get_is_pertinent_marker_vector(
-    daf::DafReader;
+@documented Base.@nospecializeinfer function get_is_pertinent_marker_vector(
+    @nospecialize(daf::DafReader);
     axis::AbstractString = "gene",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
@@ -1519,9 +1529,9 @@ Fill the `sinks` with the `gene` expression level (linear fraction) per each of 
 shown by [`put_expression_level_configuration!`](@ref), and name the entities after the `entries`. The hovers show each
 value by the `hover_format`, followed by its exponent in the `log_base` (if any), by `SomeGraphs`' `log_hover_format`.
 """
-@documented function fill_gene_expression!(
-    sinks::VectorDataSinks,
-    daf::DafReader;
+@documented Base.@nospecializeinfer function fill_gene_expression!(
+    @nospecialize(sinks::VectorDataSinks),
+    @nospecialize(daf::DafReader);
     gene::AbstractString,
     axis::AbstractString = "metacell",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -1557,8 +1567,8 @@ end
 
 Get the vector of the `gene` expression level (linear fraction) per each of the `entries` of some `daf` `axis`.
 """
-function get_gene_expression_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_gene_expression_vector(
+    @nospecialize(daf::DafReader);
     gene::AbstractString,
     axis::AbstractString = "metacell",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -1578,8 +1588,8 @@ Get the correlation of the `gene` between the cells of the neighborhood of each 
 and their punctuated metacells. A zero is the gene saying nothing about that entry, rather than a correlation which
 happens to be zero.
 """
-function get_gene_correlation_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_gene_correlation_vector(
+    @nospecialize(daf::DafReader);
     gene::AbstractString,
     axis::AbstractString = "base_block",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -1605,8 +1615,8 @@ Get whether the `gene` correlates (see [`get_gene_correlation_vector`](@ref)) in
 `axis`. A zero correlation is the gene saying nothing about the entry, so such an entry is not correlated. A gene which
 correlates in no entry has nothing to show, which is an error.
 """
-function get_gene_is_correlated_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_gene_is_correlated_vector(
+    @nospecialize(daf::DafReader);
     gene::AbstractString,
     axis::AbstractString = "base_block",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -1636,9 +1646,9 @@ end
 Fill the `sinks` with the correlation of the `gene` per each of the `entries` of some `daf` `axis`, shown by
 [`put_correlation_configuration!`](@ref), and name the entities after the `entries`.
 """
-function fill_gene_correlation!(
-    sinks::VectorDataSinks,
-    daf::DafReader;
+Base.@nospecializeinfer function fill_gene_correlation!(
+    @nospecialize(sinks::VectorDataSinks),
+    @nospecialize(daf::DafReader);
     gene::AbstractString,
     axis::AbstractString = "base_block",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -1671,9 +1681,9 @@ value above zero is an entry whose metacells describe the gene better than the b
 The same entries are the `axis` of the `daf` and the `base_axis` of the `base_daf`. They must therefore list the same
 names in the same order.
 """
-function get_gene_correlation_change_vector(;
-    daf::DafReader,
-    base_daf::DafReader,
+Base.@nospecializeinfer function get_gene_correlation_change_vector(;
+    @nospecialize(daf::DafReader),
+    @nospecialize(base_daf::DafReader),
     gene::AbstractString,
     axis::AbstractString = "base_block",
     base_axis::AbstractString = "base_block",
@@ -1708,8 +1718,8 @@ values go. The range always includes zero, even when all the values are positive
 means no correlation. Unlike a fold, the range need not be symmetric, since most correlations are positive. If all
 the values are zero, the range is -1 to 1.
 """
-function put_correlation_configuration!(
-    sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector},
+Base.@nospecializeinfer function put_correlation_configuration!(
+    @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector}),
     values::AbstractArray{<:Real};
     title::Maybe{AbstractString} = "correlation",
     show_legend::Bool = true,
@@ -1795,8 +1805,8 @@ Get the correlation `property` of each of the `entries` of the `daf` `axis`. By 
 access an indirect correlation. An entry whose `via` chain breaks gets the `empty_value`, which by default means no
 correlation.
 """
-function get_correlation_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_correlation_vector(
+    @nospecialize(daf::DafReader);
     axis::AbstractString,
     property::AbstractString,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -1824,9 +1834,9 @@ Fill the `sinks` with the correlation `property` of each of the `entries` of the
 [`get_correlation_vector`](@ref)), shown by [`put_correlation_configuration!`](@ref), and name the entities after the
 `entries`.
 """
-function fill_correlation!(
-    sinks::VectorDataSinks,
-    daf::DafReader;
+Base.@nospecializeinfer function fill_correlation!(
+    @nospecialize(sinks::VectorDataSinks),
+    @nospecialize(daf::DafReader);
     axis::AbstractString,
     property::AbstractString,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -1859,8 +1869,8 @@ Put the correlation `value_per_entry` into the `sinks`, shown by [`put_correlati
 entities after the `name_per_entry`. Every correlation data source ends with this. The hovers show each value by the
 `hover_format`.
 """
-function put_correlation_values!(
-    sinks::VectorDataSinks,
+Base.@nospecializeinfer function put_correlation_values!(
+    @nospecialize(sinks::VectorDataSinks),
     value_per_entry::AbstractVector{<:Real},
     name_per_entry::AbstractVector{<:AbstractString};
     title::Maybe{AbstractString} = nothing,
@@ -1917,10 +1927,10 @@ define_bucket_data_sources(;
 Fill the `sinks` with how much the correlation of the `gene` changed between the `base_daf` and the `daf`, per each of
 the `entries`, and name the entities after them.
 """
-function fill_gene_correlation_change!(
-    sinks::VectorDataSinks;
-    daf::DafReader,
-    base_daf::DafReader,
+Base.@nospecializeinfer function fill_gene_correlation_change!(
+    @nospecialize(sinks::VectorDataSinks);
+    @nospecialize(daf::DafReader),
+    @nospecialize(base_daf::DafReader),
     gene::AbstractString,
     axis::AbstractString = "base_block",
     base_axis::AbstractString = "base_block",
@@ -1959,9 +1969,9 @@ shown by [`put_expression_level_configuration!`](@ref), and name the rows and th
 and the `entries` are the columns. The hovers show each value by the `hover_format`, followed by its exponent in the
 `log_base` (if any), by `SomeGraphs`' `log_hover_format`.
 """
-@documented function fill_genes_expression_matrix!(
-    sinks::MatrixDataSinks,
-    daf::DafReader;
+@documented Base.@nospecializeinfer function fill_genes_expression_matrix!(
+    @nospecialize(sinks::MatrixDataSinks),
+    @nospecialize(daf::DafReader);
     genes::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     axis::AbstractString = "metacell",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -2005,8 +2015,8 @@ end
 Get the matrix of the `genes` expression level (linear fraction) per each of the `entries` of some `daf` `axis`. The
 `genes` are the rows and the `entries` are the columns.
 """
-function get_genes_expression_matrix(
-    daf::DafReader;
+Base.@nospecializeinfer function get_genes_expression_matrix(
+    @nospecialize(daf::DafReader);
     genes::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     axis::AbstractString = "metacell",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -2046,8 +2056,8 @@ common, and is white, so any expression above it shows a color.
 
 The `show_legend` applies where the expression levels are the colors. An axis is read off its own ticks and ignores it.
 """
-function put_expression_level_configuration!(
-    sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector};
+Base.@nospecializeinfer function put_expression_level_configuration!(
+    @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector});
     gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
     percent::Bool = true,
     title::Maybe{AbstractString} = percent ? "percent" : "fraction",
@@ -2139,8 +2149,8 @@ end
 
 Put a UMAP `coordinate_per_entry` into the `sinks`, as the values of a role.
 """
-function put_umap_data!(
-    sinks::Union{AnyContainer, ConfigurationLeaf, Tuple, AbstractVector},
+Base.@nospecializeinfer function put_umap_data!(
+    @nospecialize(sinks::Union{AnyContainer, ConfigurationLeaf, Tuple, AbstractVector}),
     coordinate_per_entry::AbstractVector{<:AbstractFloat};
     title::Maybe{AbstractString} = nothing,
 )::Nothing
@@ -2190,9 +2200,9 @@ end
 Fill the `sinks` with the UMAP `coordinate` per each of the `entries` of some `daf` `axis`, shown without ticks or a
 grid, and name the entities after the `entries`.
 """
-function fill_umap!(
-    sinks::VectorDataSinks,
-    daf::DafReader;
+Base.@nospecializeinfer function fill_umap!(
+    @nospecialize(sinks::VectorDataSinks),
+    @nospecialize(daf::DafReader);
     coordinate::AbstractString,
     axis::AbstractString = "metacell",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -2218,8 +2228,8 @@ end
 
 Get the vector of the UMAP `coordinate` per each of the `entries` of some `daf` `axis`.
 """
-function get_umap_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_umap_vector(
+    @nospecialize(daf::DafReader);
     coordinate::AbstractString,
     axis::AbstractString = "metacell",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -2233,8 +2243,8 @@ end
 Show the coordinates of an embedding (e.g. a UMAP) without an axis line, ticks or a grid, named by the `title`. Only
 which points are near which other points means anything, so the values themselves are not worth labelling.
 """
-function put_coordinates_configuration!(
-    sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector};
+Base.@nospecializeinfer function put_coordinates_configuration!(
+    @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector});
     title::Maybe{AbstractString} = nothing,
 )::Nothing
     visit_configuration_sinks(sinks) do sink
@@ -2284,9 +2294,9 @@ there's no regularization to apply here. The folds are pruned by the `significan
 color scale labels them as log2 scales are. The hovers show each ratio by the `hover_format`, followed by its fold (its
 log2 exponent), by `SomeGraphs`' `log_hover_format`.
 """
-function fill_genes_fold_matrix!(
-    sinks::MatrixDataSinks,
-    daf::DafReader;
+Base.@nospecializeinfer function fill_genes_fold_matrix!(
+    @nospecialize(sinks::MatrixDataSinks),
+    @nospecialize(daf::DafReader);
     genes::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     axis::AbstractString = "metacell",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -2348,8 +2358,8 @@ folds whose absolute value is below the `minimal_fold` are 0. A `minimal_fold` a
 For all the entries of the `axis`, this is a cached query. Without the `significant_fold`, a repeated get returns the
 same folds until a write changes the `log_linear_fraction`.
 """
-function get_genes_fold_matrix(
-    daf::DafReader;
+Base.@nospecializeinfer function get_genes_fold_matrix(
+    @nospecialize(daf::DafReader);
     genes::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
     axis::AbstractString = "metacell",
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -2423,8 +2433,8 @@ the ratios (2 to the power of the folds), on a log base 2 scale, so it labels th
 by [`put_vector_data!`](@extref SomeGraphs SomeGraphs.Sources.put_vector_data!) or
 [`put_matrix_data!`](@extref SomeGraphs SomeGraphs.Sources.put_matrix_data!).
 """
-function put_fold_configuration!(
-    sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector};
+Base.@nospecializeinfer function put_fold_configuration!(
+    @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector});
     max_fold::Real = MAX_FOLD_FOR_GRAPHS,
     title::Maybe{AbstractString} = "fold from median",
     show_legend::Bool = true,
@@ -2493,8 +2503,8 @@ The report has a row for each of the `genes` whose UMIs in the two groups add up
 `min_significant_gene_UMIs`. Its columns are `gene` (the name), `x_UMIs`, `y_UMIs`, `x_fraction`, `y_fraction`,
 `fold`, `q_value` and `is_lateral`.
 """
-@documented function get_differential_expression_report(
-    daf::DafReader;
+@documented Base.@nospecializeinfer function get_differential_expression_report(
+    @nospecialize(daf::DafReader);
     axis::AbstractString = "metacell",
     x_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
     y_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
@@ -2661,8 +2671,8 @@ function group_UMIs_per_gene(UMIs_per_gene_per_entry::ReadOnlyArray, indices::Ab
 end
 
 # The indices of the `entries` of an `axis`, given by their names, their indices or a mask, as a vector of indices.
-function entries_index_vector(
-    daf::DafReader,
+Base.@nospecializeinfer function entries_index_vector(
+    @nospecialize(daf::DafReader),
     axis::AbstractString,
     entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
 )::Vector{Int}
@@ -2689,9 +2699,9 @@ Name the entities of the `sinks` after each of the `entries` of the `daf` `axis`
 This fetches the names with [`get_axis_entries_vector`](@ref), then hands them to
 [`put_vector_names_data!`](@extref SomeGraphs SomeGraphs.Sources.put_vector_names_data!).
 """
-function fill_axis_names_data!(
-    sinks::VectorDataSinks,
-    daf::DafReader;
+Base.@nospecializeinfer function fill_axis_names_data!(
+    @nospecialize(sinks::VectorDataSinks),
+    @nospecialize(daf::DafReader);
     axis::AbstractString,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
 )::Nothing
@@ -2723,8 +2733,8 @@ The `query_suffix` is whatever a vector query says at the end of that walk, e.g.
 `":: linear_fraction @ gene = FOXA1"` for a slice of a matrix. It is written by the caller, so it is used as it is;
 everything else is escaped.
 """
-function get_axis_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_axis_vector(
+    @nospecialize(daf::DafReader);
     axis::AbstractString,
     query_suffix::AbstractString,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
@@ -2777,9 +2787,9 @@ Name the rows of the `sinks` after the `row_entries` of the `daf` `rows_axis`, a
 This fetches the names with [`get_axis_entries_vector`](@ref), then hands them to
 [`put_matrix_names_data!`](@extref SomeGraphs SomeGraphs.Sources.put_matrix_names_data!).
 """
-function fill_axes_names_data!(
-    sinks::MatrixDataSinks,
-    daf::DafReader;
+Base.@nospecializeinfer function fill_axes_names_data!(
+    @nospecialize(sinks::MatrixDataSinks),
+    @nospecialize(daf::DafReader);
     rows_axis::AbstractString,
     columns_axis::AbstractString,
     row_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -2807,8 +2817,8 @@ end
 Get the result of the query `@ rows_axis @ columns_axis query_suffix` for each of the `row_entries` and
 `column_entries` of the two `daf` axes. The matrix twin of [`get_axis_vector`](@ref).
 """
-function get_axes_matrix(
-    daf::DafReader;
+Base.@nospecializeinfer function get_axes_matrix(
+    @nospecialize(daf::DafReader);
     rows_axis::AbstractString,
     columns_axis::AbstractString,
     query_suffix::AbstractString,
@@ -2839,9 +2849,9 @@ end
 Fill the `sinks` with the result of the query `@ rows_axis @ columns_axis query_suffix`, and name the rows and the
 columns. The matrix twin of [`fill_axis_vector_data!`](@ref), including the `hover_format`.
 """
-function fill_axes_matrix_data!(
-    sinks::MatrixDataSinks,
-    daf::DafReader;
+Base.@nospecializeinfer function fill_axes_matrix_data!(
+    @nospecialize(sinks::MatrixDataSinks),
+    @nospecialize(daf::DafReader);
     rows_axis::AbstractString,
     columns_axis::AbstractString,
     query_suffix::AbstractString,
@@ -2879,9 +2889,9 @@ This fetches the data with [`get_axis_vector`](@ref), then hands it to
 [`put_vector_data!`](@extref SomeGraphs SomeGraphs.Sources.put_vector_data!), with the `title` and the `hover_format`.
 The `via` and the `empty_value` are as in [`get_axis_vector`](@ref).
 """
-function fill_axis_vector_data!(
-    sinks::VectorDataSinks,
-    daf::DafReader;
+Base.@nospecializeinfer function fill_axis_vector_data!(
+    @nospecialize(sinks::VectorDataSinks),
+    @nospecialize(daf::DafReader);
     axis::AbstractString,
     query_suffix::AbstractString,
     via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
@@ -2924,8 +2934,8 @@ Fill the `sinks` with the `column` of a `frame`, one value per row, with the `ti
 The entities are not named here, unlike [`fill_axis_vector_data!`](@ref); a frame has no one column which identifies
 its rows, so say which one does with [`fill_column_names_data!`](@ref).
 """
-function fill_column_vector_data!(
-    sinks::VectorDataSinks,
+Base.@nospecializeinfer function fill_column_vector_data!(
+    @nospecialize(sinks::VectorDataSinks),
     frame::DataFrame;
     column::AbstractString,
     title::Maybe{AbstractString} = nothing,
@@ -2943,7 +2953,11 @@ end
 
 Name the entities of the `sinks` after the `column` of a `frame`, one name per row.
 """
-function fill_column_names_data!(sinks::VectorDataSinks, frame::DataFrame; column::AbstractString)::Nothing
+Base.@nospecializeinfer function fill_column_names_data!(
+    @nospecialize(sinks::VectorDataSinks),
+    frame::DataFrame;
+    column::AbstractString,
+)::Nothing
     name_per_row = get_column_vector(frame; column)
     @barrier begin
         put_vector_names_data!(sinks, string.(name_per_row))
@@ -2963,8 +2977,8 @@ end
 Fill the `sinks` with the Boolean `column` of a `frame`, shown as `true` in black and `false` in light grey. The
 `DataFrame` twin of [`fill_boolean!`](@ref).
 """
-function fill_column_boolean_annotation!(
-    sinks::VectorDataSinks,
+Base.@nospecializeinfer function fill_column_boolean_annotation!(
+    @nospecialize(sinks::VectorDataSinks),
     frame::DataFrame;
     column::AbstractString,
     title::Maybe{AbstractString} = column,
@@ -3052,8 +3066,8 @@ end
 Add a hover per row of a gene report `frame` to the `sinks`, saying which regulators the gene is in a module with in
 the base blocks of one side. The lines carry their own labels, so nothing is prefixed to them.
 """
-function fill_module_regulators_hovers!(
-    sinks::VectorDataSinks,
+Base.@nospecializeinfer function fill_module_regulators_hovers!(
+    @nospecialize(sinks::VectorDataSinks),
     frame::DataFrame;
     prefix::AbstractString,
     side_name::AbstractString,
@@ -3082,8 +3096,8 @@ computes them.
 A color says nothing without a legend to read it by, so `show_legend` is on. Turn it off for a category with too many
 values to list, or for an annotation of a graph whose colors already name the same values.
 """
-function put_category_configuration!(
-    sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector},
+Base.@nospecializeinfer function put_category_configuration!(
+    @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector}),
     color_per_value::CategoricalColors;
     title::Maybe{AbstractString} = nothing,
     show_legend::Bool = true,
@@ -3136,8 +3150,8 @@ every graph, whichever entries the graph shows.
 A `nothing` `empty_color` leaves the `empty_value` out of the palette, which says you expect every entry to have a
 value. An entry which doesn't is then rejected, because its value isn't a key of the palette.
 """
-function get_category_colors(
-    daf::DafReader;
+Base.@nospecializeinfer function get_category_colors(
+    @nospecialize(daf::DafReader);
     axis::AbstractString,
     empty_value::AbstractString = "",
     empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
@@ -3179,8 +3193,8 @@ function define_category_colors(table::Tuple)::Nothing  # NOT COMPILED
                     at [`get_category_colors`](@ref).
                     """
         @eval begin
-            @doc $docstring function $function_name(
-                daf::DafReader;
+            @doc $docstring Base.@nospecializeinfer function $function_name(
+                @nospecialize(daf::DafReader);
                 empty_value::AbstractString = "",
                 empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
             )::OrderedDict{AbstractString, AbstractString}
@@ -3214,8 +3228,8 @@ Get the category `property` (e.g. the type) of each of the `entries` of the `daf
 property of the axis entries. However, by specifying `via`, it is possible to access indirect values (e.g., the type of
 the block of the metacell of each cell). An entry whose `via` chain breaks gets the `empty_value`, which names no value.
 """
-function get_category_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_category_vector(
+    @nospecialize(daf::DafReader);
     axis::AbstractString,
     property::AbstractString,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -3244,9 +3258,9 @@ Fill the `sinks` with the category `property` of each of the `entries` of the `d
 [`get_category_vector`](@ref)), shown by [`put_category_configuration!`](@ref), and name the entities after the
 `entries`. The palette covers the `colors_axis` (see [`get_category_colors`](@ref)).
 """
-@documented function fill_category!(
-    sinks::VectorDataSinks,
-    daf::DafReader;
+@documented Base.@nospecializeinfer function fill_category!(
+    @nospecialize(sinks::VectorDataSinks),
+    @nospecialize(daf::DafReader);
     axis::AbstractString,
     property::AbstractString,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -3280,8 +3294,8 @@ end
 Put the category `value_per_entry` into the `sinks`, shown by [`put_category_configuration!`](@ref) using the
 `color_per_value` palette, and name the entities after the `name_per_entry`. Every category data source ends with this.
 """
-function put_category_values!(
-    sinks::VectorDataSinks,
+Base.@nospecializeinfer function put_category_values!(
+    @nospecialize(sinks::VectorDataSinks),
     value_per_entry::AbstractVector{<:AbstractString},
     name_per_entry::AbstractVector{<:AbstractString},
     color_per_value::CategoricalColors;
@@ -3336,8 +3350,8 @@ Get the names of the type axes of the entries of the `daf` `axis`, sorted by nam
 Showing the type `X` of each entry is [`fill_category!`](@ref) with `property = X`. Its palette uses the `color` vector
 of the type axis, if it has one (see [`get_category_colors`](@ref)).
 """
-function get_type_axes(daf::DafReader; axis::AbstractString)::Vector{String}
-    return sort!(  # NOJET
+Base.@nospecializeinfer function get_type_axes(@nospecialize(daf::DafReader); axis::AbstractString)::Vector{String}
+    return sort!(
         String[
             type_axis for
             type_axis in axes_set(daf) if get_flag_scalar(daf, "$(type_axis)_is_type"; default = type_axis == "type") &&
@@ -3359,7 +3373,10 @@ Its palette uses the `color` vector of the group axis, if it has one (see [`get_
 A type with the name of another group (not its own) gets a warning. Focusing on its group (see
 [`get_focused_type_vector`](@ref)) can't tell the two apart, so they share a value and a color.
 """
-function get_type_group_axes(daf::DafReader; type_axis::AbstractString)::Vector{String}
+Base.@nospecializeinfer function get_type_group_axes(
+    @nospecialize(daf::DafReader);
+    type_axis::AbstractString,
+)::Vector{String}
     group_axes = sort!(
         String[
             group_axis for
@@ -3376,7 +3393,11 @@ end
 # Warn (once per session) about each type of the `daf` `type_axis_name` with the name of a group of the `group_axis`
 # other than its own. A type in no group is never shown by its name when focusing, so it can't be confused. The
 # parameter isn't named `type_axis`, since that name is bound in the module, so `@barrier` wouldn't pass it.
-function warn_ambiguous_type_names(daf::DafReader; type_axis_name::AbstractString, group_axis::AbstractString)::Nothing
+Base.@nospecializeinfer function warn_ambiguous_type_names(
+    @nospecialize(daf::DafReader);
+    type_axis_name::AbstractString,
+    group_axis::AbstractString,
+)::Nothing
     stored_group_names = axis_vector(daf, group_axis)
     stored_type_names = axis_vector(daf, type_axis_name)
     stored_group_per_type = get_vector(daf, type_axis_name, group_axis)
@@ -3415,8 +3436,8 @@ in [`get_category_vector`](@ref).
 A `group` which the `group_axis` doesn't have is an error. A type of the `group` with the name of another group shares
 its value with that group (see [`get_type_group_axes`](@ref), which warns about it).
 """
-function get_focused_type_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_focused_type_vector(
+    @nospecialize(daf::DafReader);
     axis::AbstractString,
     type_axis::AbstractString,
     group_axis::AbstractString,
@@ -3459,8 +3480,8 @@ Get the palette of the values of [`get_focused_type_vector`](@ref). The types of
 `color_other_groups`, which gives each its own color. The `empty_value` gets the `empty_color`, as in
 [`get_category_colors`](@ref).
 """
-function get_focused_type_colors(
-    daf::DafReader;
+Base.@nospecializeinfer function get_focused_type_colors(
+    @nospecialize(daf::DafReader);
     type_axis::AbstractString,
     group_axis::AbstractString,
     group::AbstractString,
@@ -3509,9 +3530,9 @@ Fill the `sinks` with the type of each of the `entries` of the `daf` `axis`, foc
 [`get_focused_type_vector`](@ref)), shown by [`put_category_configuration!`](@ref) using the palette of
 [`get_focused_type_colors`](@ref), and name the entities after the `entries`.
 """
-@documented function fill_focused_type!(
-    sinks::VectorDataSinks,
-    daf::DafReader;
+@documented Base.@nospecializeinfer function fill_focused_type!(
+    @nospecialize(sinks::VectorDataSinks),
+    @nospecialize(daf::DafReader);
     axis::AbstractString,
     type_axis::AbstractString,
     group_axis::AbstractString,
@@ -3537,8 +3558,8 @@ end
 
 # The names of the types of the `daf` `type_axis` which are in the `group` of the `group_axis`. A `group` which the
 # `group_axis` doesn't have is an error.
-function focused_group_types(
-    daf::DafReader;
+Base.@nospecializeinfer function focused_group_types(
+    @nospecialize(daf::DafReader);
     type_axis::AbstractString,
     group_axis::AbstractString,
     group::AbstractString,
@@ -3558,7 +3579,11 @@ function focused_group_types(
 end
 
 # The `Bool` scalar `name` of the `daf`, or the `default` if the `daf` doesn't have it.
-function get_flag_scalar(daf::DafReader, name::AbstractString; default::Bool)::Bool
+Base.@nospecializeinfer function get_flag_scalar(
+    @nospecialize(daf::DafReader),
+    name::AbstractString;
+    default::Bool,
+)::Bool
     stored_value = get_scalar(daf, name; default)
     return (@barrier begin
         if !(stored_value isa Bool)
@@ -3578,8 +3603,8 @@ end
 Get the name for each of the `entries` of the `daf` `axis`. If no `entries` are specified, returns the names of all the
 entries.
 """
-function get_axis_entries_vector(
-    daf::DafReader;
+Base.@nospecializeinfer function get_axis_entries_vector(
+    @nospecialize(daf::DafReader);
     axis::AbstractString,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
 )::AbstractVector{<:AbstractString}
@@ -3603,12 +3628,12 @@ dense vector. With `indices`, or for a sparse result, this is a read-only copy o
 The query is cached (see `get_query`). A repeated get with the same `indices` returns the same vector, until a write
 changes the data the query reads.
 """
-function get_vector_query(
-    daf::DafReader;
+Base.@nospecializeinfer function get_vector_query(
+    @nospecialize(daf::DafReader);
     query::AbstractString,
     indices::Maybe{AbstractVector{<:Integer}} = nothing,
 )::AbstractVector{<:StorageScalarBase}
-    stored_data = get_query(daf, query)  # NOJET
+    stored_data = get_query(daf, query)
     return @barrier begin
         data = stored_data.array
         if indices === nothing && !issparse(data)
@@ -3636,8 +3661,8 @@ a view.
 The query is cached (see `get_query`). A repeated get with the same indices returns the same matrix, until a write
 changes the data the query reads.
 """
-function get_matrix_query(
-    daf::DafReader;
+Base.@nospecializeinfer function get_matrix_query(
+    @nospecialize(daf::DafReader);
     query::AbstractString,
     row_indices::Maybe{AbstractVector{<:Integer}} = nothing,
     column_indices::Maybe{AbstractVector{<:Integer}} = nothing,
@@ -3677,12 +3702,16 @@ end
 
 # The names of the `entries` of an `axis`, given by their names, their indices or a mask. A `nothing` means all of them,
 # which is left to the caller to resolve. The same indices or mask give the same read-only vector.
-function entries_names(::DafReader, ::AbstractString, ::Nothing)::Nothing
+Base.@nospecializeinfer function entries_names(
+    @nospecialize(_daf::DafReader),  # NOLINT
+    ::AbstractString,
+    ::Nothing,
+)::Nothing
     return nothing
 end
 
-function entries_names(
-    daf::DafReader,
+Base.@nospecializeinfer function entries_names(
+    @nospecialize(daf::DafReader),
     axis::AbstractString,
     entries::AbstractVector{<:Integer},
 )::AbstractVector{<:AbstractString}
@@ -3694,8 +3723,8 @@ function entries_names(
     end
 end
 
-function entries_names(
-    ::DafReader,
+Base.@nospecializeinfer function entries_names(
+    @nospecialize(_daf::DafReader),  # NOLINT
     ::AbstractString,
     entries::AbstractVector{<:AbstractString},
 )::AbstractVector{<:AbstractString}
@@ -3704,16 +3733,24 @@ end
 
 # The indices of the `entries` of an `axis`, given by their names, their indices or a mask. A mask is returned as is,
 # since Julia indexes with it directly. A `nothing` means all of them, which is left to the caller to resolve.
-function entries_indices(::DafReader, ::AbstractString, ::Nothing)::Nothing
+Base.@nospecializeinfer function entries_indices(
+    @nospecialize(_daf::DafReader),  # NOLINT
+    ::AbstractString,
+    ::Nothing,
+)::Nothing
     return nothing
 end
 
-function entries_indices(::DafReader, ::AbstractString, entries::AbstractVector{<:Integer})::AbstractVector{<:Integer}
+Base.@nospecializeinfer function entries_indices(
+    @nospecialize(_daf::DafReader),  # NOLINT
+    ::AbstractString,
+    entries::AbstractVector{<:Integer},
+)::AbstractVector{<:Integer}
     return entries
 end
 
-function entries_indices(
-    daf::DafReader,
+Base.@nospecializeinfer function entries_indices(
+    @nospecialize(daf::DafReader),
     axis::AbstractString,
     entries::AbstractVector{<:AbstractString},
 )::AbstractVector{<:Integer}
@@ -3722,8 +3759,8 @@ end
 
 # The indices a get takes for the `entries` of an `axis`. A `nothing` means all of them, in order, so the get returns
 # the query's own array instead of a copy.
-function query_indices(
-    daf::DafReader,
+Base.@nospecializeinfer function query_indices(
+    @nospecialize(daf::DafReader),
     axis::AbstractString,
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}},
 )::Maybe{AbstractVector{<:Integer}}
@@ -3748,8 +3785,8 @@ end
 
 # The `entries` a vector fill uses: the given ones, or else the names its `sinks` already hold. A `nothing` means all of
 # them, which is left to the caller to resolve.
-function sinks_entries(
-    sinks::VectorDataSinks,
+Base.@nospecializeinfer function sinks_entries(
+    @nospecialize(sinks::VectorDataSinks),
     entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}},
 )::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}}
     if entries === nothing
@@ -3760,8 +3797,8 @@ function sinks_entries(
 end
 
 # The `row_entries` and `column_entries` a matrix fill uses, each chosen the way `sinks_entries` chooses them.
-function sinks_matrix_entries(
-    sinks::MatrixDataSinks,
+Base.@nospecializeinfer function sinks_matrix_entries(
+    @nospecialize(sinks::MatrixDataSinks),
     row_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}},
     column_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}},
 )::Tuple{
