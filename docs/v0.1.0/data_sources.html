@@ -465,6 +465,16 @@
 <code>title
 </code> is a notable exception that gets passed to both sides, as it is used for computing hover values (data) and as an axis/legend title (configuration).
 </p>
+<p>A repeated get returns the same array, until a write to the 
+<code>daf
+</code> changes the data it read. So a graph object built again after a change of looks only shares the old one&#39;s arrays (see &quot;The same arrays for the same data&quot; in 
+<a href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources">
+<code>SomeGraphs.Sources
+</code>
+</a>). The gets which compute their results (e.g., the mean ratios, or the differential expression report) keep the 128 most recently used results between them. An older result is computed again, as a new array. The values a put here computes (e.g., the strings of a Boolean) are kept the same way.
+</p>
+<p>The arrays a get returns are read-only, since every caller shares them. To change one, change a copy.
+</p>
 </div>
 </section>
 </details>
@@ -2712,6 +2722,10 @@
 <code>axis
 </code>. The median of each gene is taken across the 
 <code>entries
+</code>, by 
+<code>DataAxesFormats
+</code>&#39; 
+<code>Centered
 </code>.
 </p>
 <p>Unless the 
@@ -2731,6 +2745,14 @@
 </code> above the 
 <code>significant_fold
 </code> is an error.
+</p>
+<p>For all the entries of the 
+<code>axis
+</code>, this is a cached query. Without the 
+<code>significant_fold
+</code>, a repeated get returns the same folds until a write changes the 
+<code>log_linear_fraction
+</code>.
 </p>
 </div>
 </section>
@@ -2827,7 +2849,7 @@
     pooled_axis::AbstractString = &quot;metacell&quot;,
     pooled_entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
     entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
-)::Vector{Float32}
+)::AbstractVector{Float32}
 </code>
 </pre>
 <p>Get the expression level (linear fraction) of each of the 
@@ -3584,7 +3606,7 @@
 <section>
 <div>
 <pre>
-<code class="language-julia hljs">get_top_marker_gene_indices(daf::DafReader; markers_count::Integer)::Vector{Int}
+<code class="language-julia hljs">get_top_marker_gene_indices(daf::DafReader; markers_count::Integer)::Vector{UInt32}
 </code>
 </pre>
 <p>Get the indices of the 
@@ -3596,6 +3618,8 @@
 </code> of another data source.
 </p>
 <p>A rank of 1 is the gene which best distinguishes between the cell states, and a non-marker gene is ranked above any count that can be asked for, so this is simply the genes ranked that high; a repository with fewer markers than that gives all of them.
+</p>
+<p>This is a cached query, so a repeated get returns the same vector until a write changes the ranks.
 </p>
 </div>
 </section>
@@ -3636,7 +3660,7 @@
 <section>
 <div>
 <pre>
-<code class="language-julia hljs">get_skeleton_gene_indices(daf::DafReader)::Vector{Int}
+<code class="language-julia hljs">get_skeleton_gene_indices(daf::DafReader)::Vector{UInt32}
 </code>
 </pre>
 <p>Get the indices of the skeleton genes of a 
@@ -3646,6 +3670,40 @@
 </code> of another data source.
 </p>
 <p>Unlike the markers these are not ranked, and there are few enough of them to show them all. They are the genes the blocks were computed from, so they show what the blocks were told apart by.
+</p>
+<p>This is a cached query, so a repeated get returns the same vector until a write changes the skeleton genes.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.get_pertinent_marker_gene_indices">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.get_pertinent_marker_gene_indices">
+<code>MetacellsGraphs.DataSources.get_pertinent_marker_gene_indices
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">get_pertinent_marker_gene_indices(daf::DafReader)::Vector{UInt32}
+</code>
+</pre>
+<p>Get the indices of the pertinent marker genes of a 
+<code>daf
+</code> repository (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_is_pertinent_marker_vector">
+<code>get_is_pertinent_marker_vector
+</code>
+</a>), to pass as the 
+<code>genes
+</code> of another data source.
+</p>
+<p>This is a cached query, so a repeated get returns the same vector until a write changes the markers or the lateral genes.
 </p>
 </div>
 </section>
@@ -4483,7 +4541,7 @@
     pooled_axis::AbstractString = &quot;metacell&quot;,
     pooled_entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
     entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
-)::Vector{UInt64}
+)::AbstractVector{UInt64}
 </code>
 </pre>
 <p>Get the UMIs of each of the 
@@ -4509,6 +4567,12 @@
 <code>differential_expression_graph
 </code>
 </a> have their UMIs pooled over both of its groups.
+</p>
+<p>Pooled over all the entries of the 
+<code>pooled_axis
+</code>, this is a cached query. A repeated get of all the genes returns the same vector until a write changes the 
+<code>UMIs
+</code>.
 </p>
 </div>
 </section>
@@ -5944,7 +6008,15 @@
 <code>daf
 </code> repository and optionally access specific 
 <code>indices
-</code> in it. This always returns a dense vector. If indices are specified this returns a copy of the data, not a view.
+</code> in it. This always returns a dense vector. With 
+<code>indices
+</code>, or for a sparse result, this is a read-only copy of the data, not a view.
+</p>
+<p>The query is cached (see 
+<code>get_query
+</code>). A repeated get with the same 
+<code>indices
+</code> returns the same vector, until a write changes the data the query reads.
 </p>
 </div>
 </section>
@@ -5979,7 +6051,11 @@
 <code>row_indices
 </code> and/or 
 <code>column_indices
-</code> in it. This always returns a dense matrix. If indices are specified this returns a copy of the data, not a view.
+</code> in it. This always returns a dense matrix. With indices, or for a sparse result, this is a read-only copy of the data, not a view.
+</p>
+<p>The query is cached (see 
+<code>get_query
+</code>). A repeated get with the same indices returns the same matrix, until a write changes the data the query reads.
 </p>
 </div>
 </section>
@@ -6633,6 +6709,12 @@
 <li>
 <a href="data_sources.html#MetacellsGraphs.DataSources.get_n_metacells_vector">
 <code>MetacellsGraphs.DataSources.get_n_metacells_vector
+</code>
+</a>
+</li>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_pertinent_marker_gene_indices">
+<code>MetacellsGraphs.DataSources.get_pertinent_marker_gene_indices
 </code>
 </a>
 </li>

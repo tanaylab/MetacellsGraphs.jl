@@ -2803,7 +2803,7 @@ Base.@nospecializeinfer function fill_axes_names_data!(
     name_per_row = get_axis_entries_vector(daf; axis = rows_axis, entries = row_entries)
     name_per_column = get_axis_entries_vector(daf; axis = columns_axis, entries = column_entries)
     @barrier begin
-        put_matrix_names_data!(sinks, name_per_row, name_per_column)
+        put_matrix_names_data!(sinks; name_per_row, name_per_column)
     end
     return nothing
 end

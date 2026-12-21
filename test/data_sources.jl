@@ -805,7 +805,11 @@ nested_test("data_sources") do
 
         nested_test("matrix") do
             graph = heatmap_graph()
-            put_matrix_names_data!(entries_matrix_fields(graph), ["C", "A"], ["M3", "M1"])
+            put_matrix_names_data!(
+                entries_matrix_fields(graph);
+                name_per_row = ["C", "A"],
+                name_per_column = ["M3", "M1"],
+            )
             fill_genes_expression_matrix!(entries_matrix_fields(graph), daf)
             @test graph.data.entries.matrix == Float32[0.0 0.0; 0.3 0.1]
             @test graph.data.rows.entities.names == ["C", "A"]
