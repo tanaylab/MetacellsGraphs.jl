@@ -769,7 +769,7 @@ nested_test("data_sources") do
         nested_test("annotation") do
             graph = heatmap_graph()
             index = add_columns_annotation!(graph)
-            fill_block!(columns_annotations_colors_vector_fields(graph, index), daf)
+            fill_block!(columns_annotations_colors_vector_fields(graph; index), daf)
             annotation = graph.data.columns.annotations[1]
             @test annotation.values.vector == ["B1", "B1", "B2", "B2"]
             @test annotation.colors.palette == get_category_colors(daf; axis = "block")
@@ -797,7 +797,7 @@ nested_test("data_sources") do
         nested_test("vector") do
             graph = heatmap_graph()
             fill_genes_expression_matrix!(entries_matrix_fields(graph), daf; genes = ["A", "C"], entries = ["M2", "M4"])
-            fill_block!(columns_annotations_colors_vector_fields(graph, add_columns_annotation!(graph)), daf)
+            fill_block!(columns_annotations_colors_vector_fields(graph; index = add_columns_annotation!(graph)), daf)
             @test graph.data.columns.annotations[1].values.vector == ["B1", "B2"]
             @test graph.data.columns.entities.names == ["M2", "M4"]
             return nothing
@@ -847,7 +847,7 @@ nested_test("data_sources") do
             graph = heatmap_graph()
             index = add_rows_annotation!(graph)
             fill_boolean!(
-                rows_annotations_colors_vector_fields(graph, index),
+                rows_annotations_colors_vector_fields(graph; index),
                 daf;
                 axis = "gene",
                 property = "is_skeleton",
@@ -864,7 +864,7 @@ nested_test("data_sources") do
             graph = heatmap_graph()
             index = add_rows_annotation!(graph)
             fill_is_skeleton!(
-                rows_annotations_colors_vector_fields(graph, index),
+                rows_annotations_colors_vector_fields(graph; index),
                 daf;
                 axis = "gene",
                 entries = ["A", "B"],
@@ -903,7 +903,7 @@ nested_test("data_sources") do
             graph = heatmap_graph()
             index = add_rows_annotation!(graph)
             fill_is_marker!(
-                rows_annotations_colors_vector_fields(graph, index),
+                rows_annotations_colors_vector_fields(graph; index),
                 daf;
                 axis = "module",
                 via = ["gene.anchor"],
@@ -914,7 +914,7 @@ nested_test("data_sources") do
             other_graph = heatmap_graph()
             other_index = add_rows_annotation!(other_graph)
             fill_is_marker!(
-                rows_annotations_colors_vector_fields(other_graph, other_index),
+                rows_annotations_colors_vector_fields(other_graph; index = other_index),
                 daf;
                 axis = "module",
                 via = ["gene.anchor"],
@@ -1416,7 +1416,7 @@ nested_test("data_sources") do
             graph = bars_graph()
             index = add_annotation!(graph)
             fill_column_boolean_annotation!(
-                annotations_colors_vector_fields(graph, index),
+                annotations_colors_vector_fields(graph; index),
                 frame;
                 column = "lat",
                 title = "is lateral",
@@ -1496,7 +1496,7 @@ nested_test("data_sources") do
             graph = heatmap_graph()
             index = add_rows_annotation!(graph)
             fill_correlation!(
-                rows_annotations_colors_vector_fields(graph, index),
+                rows_annotations_colors_vector_fields(graph; index),
                 daf;
                 axis = "gene",
                 property = "correlation_between_cells_and_punctuated_metacells",
@@ -1512,7 +1512,7 @@ nested_test("data_sources") do
             graph = heatmap_graph()
             index = add_rows_annotation!(graph)
             fill_correlation_between_cells_and_punctuated_metacells!(
-                rows_annotations_colors_vector_fields(graph, index),
+                rows_annotations_colors_vector_fields(graph; index),
                 daf;
                 axis = "gene",
                 entries = ["A", "C"],
@@ -1534,7 +1534,7 @@ nested_test("data_sources") do
     nested_test("put_sparse_boolean_values") do
         graph = heatmap_graph()
         put_boolean_values!(
-            rows_annotations_colors_vector_fields(graph, add_rows_annotation!(graph)),
+            rows_annotations_colors_vector_fields(graph; index = add_rows_annotation!(graph)),
             sparsevec([2], [true], 2),
             ["a", "b"],
         )
@@ -1547,19 +1547,23 @@ nested_test("data_sources") do
     # palette, wherever they came from.
     nested_test("put_values") do
         graph = heatmap_graph()
-        put_size_values!(rows_annotations_colors_vector_fields(graph, add_rows_annotation!(graph)), [1, 2], ["a", "b"])
+        put_size_values!(
+            rows_annotations_colors_vector_fields(graph; index = add_rows_annotation!(graph)),
+            [1, 2],
+            ["a", "b"],
+        )
         put_boolean_values!(
-            rows_annotations_colors_vector_fields(graph, add_rows_annotation!(graph)),
+            rows_annotations_colors_vector_fields(graph; index = add_rows_annotation!(graph)),
             [true, false],
             ["a", "b"],
         )
         put_correlation_values!(
-            rows_annotations_colors_vector_fields(graph, add_rows_annotation!(graph)),
+            rows_annotations_colors_vector_fields(graph; index = add_rows_annotation!(graph)),
             [0.5, -0.5],
             ["a", "b"],
         )
         put_category_values!(
-            rows_annotations_colors_vector_fields(graph, add_rows_annotation!(graph)),
+            rows_annotations_colors_vector_fields(graph; index = add_rows_annotation!(graph)),
             ["X", ""],
             ["a", "b"],
             Dict("X" => "red", "" => EMPTY_CATEGORY_COLOR),

@@ -153,7 +153,7 @@
 </p>
 <pre>
 <code class="language-julia hljs">graph = genes_heatmap_graph(daf; genes = get_skeleton_gene_indices(daf))
-fill_type!(columns_annotations_colors_vector_fields(graph, add_columns_annotation!(graph)), daf)
+fill_type!(columns_annotations_colors_vector_fields(graph; index = add_columns_annotation!(graph)), daf)
 fill_block!(columns_groups_vector_data_fields(graph), daf)
 fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
 </code>

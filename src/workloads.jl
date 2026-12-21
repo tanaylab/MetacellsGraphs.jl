@@ -276,8 +276,8 @@ function genes_heatmap_fills(axis::AbstractString)::Vector{GraphFill}  # NOT COM
             fill_is_marker!,
             Core.invokelatest(
                 rows_annotations_colors_vector_fields,
-                heatmap,
-                Core.invokelatest(add_rows_annotation!, heatmap),
+                heatmap;
+                index = Core.invokelatest(add_rows_annotation!, heatmap),
             ),
             daf,
         ),
@@ -285,8 +285,8 @@ function genes_heatmap_fills(axis::AbstractString)::Vector{GraphFill}  # NOT COM
             fill_n_cells!,
             Core.invokelatest(
                 columns_annotations_colors_vector_fields,
-                heatmap,
-                Core.invokelatest(add_columns_annotation!, heatmap),
+                heatmap;
+                index = Core.invokelatest(add_columns_annotation!, heatmap),
             ),
             daf;
             axis,

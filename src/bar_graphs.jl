@@ -157,7 +157,7 @@ Base.@nospecializeinfer function add_changed_genes_default_annotations!(
     for (property, fill_property!) in
         (("is_lateral", fill_is_lateral!), ("is_regulator", fill_is_regulator!), ("is_marker", fill_is_marker!))
         if has_vector(base_daf, "gene", property)
-            fill_property!(annotations_colors_vector_fields(graph, add_annotation!(graph)), base_daf)
+            fill_property!(annotations_colors_vector_fields(graph; index = add_annotation!(graph)), base_daf)
         end
     end
     return nothing

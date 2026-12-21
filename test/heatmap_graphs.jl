@@ -161,7 +161,7 @@ nested_test("heatmap_graphs") do
         nested_test("annotation") do
             graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
             index = add_columns_annotation!(graph)
-            fill_type!(columns_annotations_colors_vector_fields(graph, index), daf; show_legend = false)
+            fill_type!(columns_annotations_colors_vector_fields(graph; index), daf; show_legend = false)
             @test graph.data.columns.annotations[1].values.vector == ["X", "X", "Y", "Y"]
             @test graph.data.columns.annotations[1].colors.title == "type"
             @test graph.data.columns.annotations[1].colors.palette ==

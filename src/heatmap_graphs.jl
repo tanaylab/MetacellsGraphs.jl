@@ -5,7 +5,7 @@ A graph function fills in the data the graph is about, and nothing else. In part
 annotate the columns. The caller says how, in a second call, so that any property can group, order or annotate:
 
     graph = genes_heatmap_graph(daf; genes = get_skeleton_gene_indices(daf))
-    fill_type!(columns_annotations_colors_vector_fields(graph, add_columns_annotation!(graph)), daf)
+    fill_type!(columns_annotations_colors_vector_fields(graph; index = add_columns_annotation!(graph)), daf)
     fill_block!(columns_groups_vector_data_fields(graph), daf)
     fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
 
@@ -165,7 +165,7 @@ Base.@nospecializeinfer function add_genes_heatmap_default_rows_annotations!(
     @nospecialize(daf::DafReader),
 )::Nothing
     if has_vector(daf, "gene", "is_lateral")
-        fill_is_lateral!(rows_annotations_colors_vector_fields(graph, add_rows_annotation!(graph)), daf)
+        fill_is_lateral!(rows_annotations_colors_vector_fields(graph; index = add_rows_annotation!(graph)), daf)
     end
     return nothing
 end
@@ -188,7 +188,7 @@ Base.@nospecializeinfer function add_genes_heatmap_default_columns_annotations!(
     @nospecialize(axis::AbstractString = "metacell"),
 )::Nothing
     if "type" in get_type_axes(daf; axis)
-        fill_type!(columns_annotations_colors_vector_fields(graph, add_columns_annotation!(graph)), daf; axis)
+        fill_type!(columns_annotations_colors_vector_fields(graph; index = add_columns_annotation!(graph)), daf; axis)
     end
     return nothing
 end
