@@ -240,6 +240,24 @@ function pooled_fraction_fill(axis::AbstractString, position::Integer)::GraphFil
         )
 end
 
+# The fills a notebook makes on a graph of the genes of the differential expression report between the first two
+# entries of the `axis`.
+function differential_expression_points_fills(axis::AbstractString)::Vector{GraphFill}  # NOT COMPILED
+    return GraphFill[
+        pooled_fraction_fill(axis, 1),
+        pooled_fraction_fill(axis, 2),
+        "values" => (points, daf) -> Core.invokelatest(
+            put_differential_expression_values!,
+            points,
+            named_differential_expression_report(daf, axis),
+        ),
+        "configuration" => (points, _) -> Core.invokelatest(
+            put_differential_expression_configuration!,
+            points.configuration,
+        ),
+    ]
+end
+
 # The fills a notebook makes on a genes heatmap of the `axis`.
 function genes_heatmap_fills(axis::AbstractString)::Vector{GraphFill}  # NOT COMPILED
     return GraphFill[
@@ -420,19 +438,7 @@ function axis_cases(axis::AbstractString)::Vector{WorkloadCase}  # NOT COMPILED
             "differential_expression_points.$(axis)",
             "dense_UMIs",
             _ -> Core.invokelatest(points_graph)::PointsGraph,
-            GraphFill[
-                pooled_fraction_fill(axis, 1),
-                pooled_fraction_fill(axis, 2),
-                "values" => (points, daf) -> Core.invokelatest(
-                    put_differential_expression_values!,
-                    points,
-                    named_differential_expression_report(daf, axis),
-                ),
-                "configuration" => (points, _) -> Core.invokelatest(
-                    put_differential_expression_configuration!,
-                    points.configuration,
-                ),
-            ],
+            differential_expression_points_fills(axis),
         ),
         # A notebook combines these masks in Python, and passes the result.
         [
@@ -508,6 +514,15 @@ const WORKLOAD_CASES = vcat(
     ],
     axis_cases("metacell"),
     # The other cases of the blocks call the same code as those of the metacells. Pooling the UMIs of blocks doesn't.
+    # Neither does the JSON of the graph of the genes of the differential expression report between blocks.
+    [
+        json_case(
+            "differential_expression_points.block",
+            "dense_UMIs",
+            _ -> Core.invokelatest(points_graph)::PointsGraph,
+            differential_expression_points_fills("block"),
+        ),
+    ],
     fill_cases(
         "differential_expression.block",
         "dense_UMIs",
