@@ -200,7 +200,7 @@ function axis_point_size(axis::AbstractString)::Int
     elseif axis == "gene"
         return GENE_POINT_SIZE_FOR_GRAPHS
     else
-        error("no default point size for the axis: $(axis)")
+        throw(ArgumentError("no default point size for the axis: $(axis)"))
     end
 end
 
@@ -288,9 +288,11 @@ part of what the graph is about.
         min_significant_gene_UMIs,
     )
     if nrow(report) == 0
-        error(
-            "none of the genes has $(min_significant_gene_UMIs) UMIs in the X and Y entries of the $(axis)\n" *
-            "of the daf data: $(daf.name)",
+        throw(
+            ArgumentError(
+                "none of the genes has $(min_significant_gene_UMIs) UMIs in the X and Y entries of the $(axis)\n" *
+                "of the daf data: $(daf.name)",
+            ),
         )
     end
 

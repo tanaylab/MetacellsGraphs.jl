@@ -1127,7 +1127,7 @@ Base.@nospecializeinfer function get_is_in_categories_vector(
         known_categories = Set(stored_known_categories)
         for category in categories
             if !(category in known_categories)
-                error("unknown $(property): $(category)\nof the daf data: $(daf.name)")
+                throw(ArgumentError("unknown $(property): $(category)\nof the daf data: $(daf.name)"))
             end
         end
     end
@@ -1201,10 +1201,12 @@ Base.@nospecializeinfer function get_is_in_environment_vector(
     @nospecialize(via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing),
 )::Union{AbstractVector{Bool}, BitVector}
     if axis == "block"
-        error(
-            "an environment is a set of metacells, not of blocks\n" *
-            "for the block: $(block)\n" *
-            "of the daf data: $(daf.name)",
+        throw(
+            ArgumentError(
+                "an environment is a set of metacells, not of blocks\n" *
+                "for the block: $(block)\n" *
+                "of the daf data: $(daf.name)",
+            ),
         )
     end
     is_in_environment_matrix = get_axes_matrix(
@@ -1626,7 +1628,7 @@ Base.@nospecializeinfer function get_gene_is_correlated_vector(
     return @barrier begin
         is_correlated_per_entry = correlation_per_entry .!= 0
         if !any(is_correlated_per_entry)
-            error("no $(axis) correlates the gene: $(gene)\nof the daf data: $(daf.name)")
+            throw(ArgumentError("no $(axis) correlates the gene: $(gene)\nof the daf data: $(daf.name)"))
         end
         is_correlated_per_entry
     end
@@ -2519,7 +2521,7 @@ The report has a row for each of the `genes` whose UMIs in the two groups add up
     y_indices = entries_index_vector(daf, axis, y_entries)
     for (group, indices) in (("X", x_indices), ("Y", y_indices))
         if isempty(indices)
-            error("the $(group) entries of the $(axis) are empty\nof the daf data: $(daf.name)")
+            throw(ArgumentError("the $(group) entries of the $(axis) are empty\nof the daf data: $(daf.name)"))
         end
     end
     shared_indices = intersect(x_indices, y_indices)
@@ -2528,7 +2530,7 @@ The report has a row for each of the `genes` whose UMIs in the two groups add up
         shared_names = (@barrier begin
             join(stored_names[shared_indices], ", ")
         end)::String
-        error("the X and Y entries share the $(axis): $(shared_names)\nof the daf data: $(daf.name)")
+        throw(ArgumentError("the X and Y entries share the $(axis): $(shared_names)\nof the daf data: $(daf.name)"))
     end
 
     stored_UMIs_per_gene_per_entry = get_matrix(daf, "gene", axis, "UMIs")
@@ -3576,7 +3578,7 @@ Base.@nospecializeinfer function focused_group_types(
     stored_group_per_type = get_vector(daf, type_axis, group_axis)
     return (@barrier begin
         if !(group in stored_group_names)
-            error("unknown $(group_axis): $(group)\nof the daf data: $(daf.name)")
+            throw(ArgumentError("unknown $(group_axis): $(group)\nof the daf data: $(daf.name)"))
         end
         String[
             type_name for
@@ -3594,7 +3596,9 @@ Base.@nospecializeinfer function get_flag_scalar(
     stored_value = get_scalar(daf, name; default)
     return (@barrier begin
         if !(stored_value isa Bool)
-            error("the scalar: $(name) is not a Bool: $(stored_value)\nof the daf data: $(daf.name)")
+            throw(
+                ArgumentError("the scalar: $(name) is not a Bool: $(stored_value)\nof the daf data: $(daf.name)"),
+            )
         end
         stored_value
     end)::Bool
