@@ -615,7 +615,7 @@ Base.@nospecializeinfer function put_size_values!(
     log_base::Maybe{LogBase} = Log10Base,
     hover_format::Maybe{HoverFormat} = SIZE_HOVER_FORMAT_FOR_GRAPHS,
 )::Nothing
-    put_vector_data!(  # NOJET
+    put_vector_data!(
         sinks,
         value_per_entry;
         title,

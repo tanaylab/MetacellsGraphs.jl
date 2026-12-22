@@ -3,11 +3,11 @@
 # may move a gap to a later case. The test fails if a case compiles a line which isn't listed here. It also fails if a
 # listed line no longer compiles. That line must then be removed, and so must a case with no lines left.
 const KNOWN_COMPILE_GAPS = Dict{String, Vector{String}}(
-    # SomeGraphs' height of a legend, PlotlyBase's rendering, and SomeGraphs' conversion of the schema's values for its
-    # layout.
+    # SomeGraphs' validation of a dict of string views, a closure of its rendering and the height of a legend, and
+    # PlotlyBase's rendering.
     "gene_gene.metacell.json" => [
-        "precompile(Tuple{typeof(Base.setindex!), OrderedCollections.OrderedDict{String, String}, String, String})",
-        "precompile(Tuple{typeof(SomeGraphs.SchemaConverter.some_graphs_value), String})",
+        "precompile(Tuple{typeof(Base.isequal), Base.SubString{StringViews.StringView{Array{UInt8, 1}}}, String})",
+        "precompile(Tuple{SomeGraphs.Utilities.var\"#146#147\", String})",
         "precompile(Tuple{typeof(Base.setindex!), PlotlyBase.GenericTrace{Base.Dict{Symbol, Any}}, " *
         "Array{Base.Missing, 1}, Symbol})",
         "precompile(Tuple{typeof(Base.iterate), Base.Dict{Symbol, Any}})",
@@ -22,11 +22,9 @@ const KNOWN_COMPILE_GAPS = Dict{String, Vector{String}}(
         "precompile(Tuple{typeof(Base.length), Array{Float32, 1}})",
         "precompile(Tuple{typeof(Base.length), SparseArrays.ReadOnly{UInt64, 1, Array{UInt64, 1}}})",
     ],
-    # PlotlyBase's `unsafe_write` on an `IOBuffer`, and SomeGraphs' conversion of the schema's values for its layout.
-    "genes_heatmap.metacell.json" => [
-        "precompile(Tuple{typeof(Base.unsafe_write), Base.GenericIOBuffer{Memory{UInt8}}, Ptr{UInt8}, Int64})",
-        "precompile(Tuple{typeof(Base.getindex), OrderedCollections.OrderedDict{String, String}, String})",
-    ],
+    # PlotlyBase's `unsafe_write` on an `IOBuffer`.
+    "genes_heatmap.metacell.json" =>
+        ["precompile(Tuple{typeof(Base.unsafe_write), Base.GenericIOBuffer{Memory{UInt8}}, Ptr{UInt8}, Int64})"],
 )
 
 # The trace lines which each case compiled, from the `output` of the compile executor: the lines which follow its
