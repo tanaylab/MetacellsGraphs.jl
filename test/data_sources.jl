@@ -1,3 +1,8 @@
+# The value => color pairs of a categorical palette, in its order.
+function palette_pairs(palette::CategoricalPalette)::Vector{Pair{String, String}}
+    return palette.keys .=> palette.colors
+end
+
 nested_test("data_sources") do
     is_read_only_array = MetacellsGraphs.DataSources.TanayLabUtilities.is_read_only_array
     daf = MemoryDaf(; name = "test!")
@@ -72,7 +77,7 @@ nested_test("data_sources") do
             )
             @test graph.data.x.vector == Float32[0.0, 1.0, 2.0, 3.0]
             @test graph.data.points.entities.names == ["M1", "M2", "M3", "M4"]
-            @test hover_lines_texts(graph.data.points.entities.hover_lines)[1] == "X: 0.00"
+            @test schema_hover_lines_texts(graph.data.points.entities.hover_lines)[1] == "X: 0.00"
 
             # Nothing is configured, because how to show a value depends on which property it is.
             @test graph.configuration.x_axis.title === nothing
@@ -120,7 +125,7 @@ nested_test("data_sources") do
                 hover_format = number_format(; digits = 2),
             )
             @test graph.data.x.vector == Float32[0.0, 1.0, 2.0, 3.0]
-            @test hover_lines_texts(graph.data.points.entities.hover_lines)[2] == "X: 1.00"
+            @test schema_hover_lines_texts(graph.data.points.entities.hover_lines)[2] == "X: 1.00"
             return nothing
         end
 
@@ -257,7 +262,8 @@ nested_test("data_sources") do
                   Float32(GENE_FRACTION_REGULARIZATION_FOR_GRAPHS)
             @test graph.configuration.x_axis.scale.percent
             @test graph.configuration.x_axis.scale.ticks_digits == 3
-            @test hover_lines_texts(graph.data.points.entities.hover_lines)[1] == "A percent: 10.0% (<sub>10</sub>1.00)"
+            @test schema_hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
+                  "A percent: 10.0% (<sub>10</sub>1.00)"
             return nothing
         end
 
@@ -267,7 +273,7 @@ nested_test("data_sources") do
             @test graph.configuration.x_axis.title == "A fraction"
             @test !graph.configuration.x_axis.scale.percent
             @test graph.configuration.x_axis.scale.ticks_digits === nothing
-            @test hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
+            @test schema_hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
                   "A fraction: 0.100 (<sub>10</sub>-1.00)"
 
             # A log2 scale of percents keeps its exponents as they are.
@@ -284,7 +290,7 @@ nested_test("data_sources") do
             @test graph.configuration.points.colors.title == "C percent"
             @test graph.configuration.points.colors.scale.percent
             @test graph.configuration.points.colors.scale.log_base == Log10Base
-            @test graph.configuration.points.colors.palette == "WtYlOrRdDm"
+            @test graph.configuration.points.colors.palette.name == "WtYlOrRdDm"
             @test graph.configuration.points.colors.scale.minimum == 0
             @test graph.configuration.points.colors.legend.show
             return nothing
@@ -308,7 +314,8 @@ nested_test("data_sources") do
                 @test graph.data.entries.matrix == Float32[0.1 0.2 0.3 0.4; 0.4 0.3 0.2 0.1]
                 @test graph.data.rows.entities.names == ["A", "B"]
                 @test graph.data.columns.entities.names == ["M1", "M2", "M3", "M4"]
-                @test hover_lines_texts(graph.data.cells.hover_lines)[1, 1] == "percent: 10.0% (<sub>10</sub>1.00)"
+                @test schema_hover_lines_texts(graph.data.cells.hover_lines)[1, 1] ==
+                      "percent: 10.0% (<sub>10</sub>1.00)"
                 @test graph.configuration.entries.colors.scale.log_base == Log10Base
                 @test graph.configuration.entries.colors.scale.percent
                 return nothing
@@ -361,7 +368,7 @@ nested_test("data_sources") do
         @test graph.data.entries.matrix[1, :] == Float32[0.1, 0.2, 0.3, 0.4]
         @test graph.data.rows.entities.names == ["A", "B", "C"]
         @test graph.data.columns.entities.names == ["M1", "M2", "M3", "M4"]
-        @test hover_lines_texts(graph.data.cells.hover_lines)[1, 1] == "fraction: 0.100"
+        @test schema_hover_lines_texts(graph.data.cells.hover_lines)[1, 1] == "fraction: 0.100"
 
         # Nothing is configured, because how to show a value depends on which property it is.
         @test graph.configuration.entries.colors.palette === nothing
@@ -375,7 +382,7 @@ nested_test("data_sources") do
             query_suffix = ":: linear_fraction",
             hover_format = percent_format(; digits = 0),
         )
-        @test hover_lines_texts(graph.data.cells.hover_lines)[1, 1] == "10%"
+        @test schema_hover_lines_texts(graph.data.cells.hover_lines)[1, 1] == "10%"
         return nothing
     end
 
@@ -386,9 +393,10 @@ nested_test("data_sources") do
             fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2], significant_fold = nothing)
             @test graph.data.entries.matrix[1, :] == Float32[0.5, 1.0, 1.0, 2.0]
             @test graph.data.entries.matrix[2, :] == Float32[2.0, 1.0, 1.0, 0.5]
-            @test hover_lines_texts(graph.data.cells.hover_lines)[1, 1] == "fold from median: 0.500 (<sub>2</sub>-1.00)"
+            @test schema_hover_lines_texts(graph.data.cells.hover_lines)[1, 1] ==
+                  "fold from median: 0.500 (<sub>2</sub>-1.00)"
             @test graph.data.rows.entities.names == ["A", "B"]
-            @test graph.configuration.entries.colors.palette == "BuWtRd"
+            @test graph.configuration.entries.colors.palette.name == "BuWtRd"
             @test graph.configuration.entries.colors.legend.show
             @test graph.configuration.entries.colors.scale.log_base == Log2Base
             @test graph.configuration.entries.colors.scale.minimum == 2.0^-MAX_FOLD_FOR_GRAPHS
@@ -499,7 +507,7 @@ nested_test("data_sources") do
             @test graph.data.points.colors.vector == ["X", "X", "Y", "Y"]
             @test graph.configuration.points.colors.title == "type"
             @test graph.configuration.points.colors.legend.show
-            @test hover_lines_texts(graph.data.points.entities.hover_lines) ==
+            @test schema_hover_lines_texts(graph.data.points.entities.hover_lines) ==
                   ["type: X", "type: X", "type: Y", "type: Y"]
             return nothing
         end
@@ -544,7 +552,7 @@ nested_test("data_sources") do
                 show_legend = false,
             )
             @test graph.data.points.colors.vector == ["X", "Y"]
-            @test graph.configuration.points.colors.palette == Dict("X" => "red", "Y" => "blue")
+            @test Dict(palette_pairs(graph.configuration.points.colors.palette)) == Dict("X" => "red", "Y" => "blue")
             @test graph.configuration.points.colors.title == "kind"
             @test !graph.configuration.points.colors.legend.show
             return nothing
@@ -555,7 +563,7 @@ nested_test("data_sources") do
             graph = points_graph()
             fill_category!(points_colors_vector_fields(graph), daf; axis = "metacell", property = "type")
             @test graph.data.points.colors.vector == ["X", "X", "Y", "Y"]
-            @test graph.configuration.points.colors.palette == get_type_colors(daf)
+            @test Dict(palette_pairs(graph.configuration.points.colors.palette)) == get_type_colors(daf)
             @test graph.configuration.points.colors.title == "type"
             return nothing
         end
@@ -706,10 +714,10 @@ nested_test("data_sources") do
                     color_other_groups = true,
                 )
                 @test graph.data.points.colors.vector == ["X", "X", "S2", "S2"]
-                @test graph.configuration.points.colors.palette ==
+                @test Dict(palette_pairs(graph.configuration.points.colors.palette)) ==
                       Dict("X" => "red", "S2" => "purple", "" => EMPTY_CATEGORY_COLOR)
                 @test graph.configuration.points.colors.title == "type"
-                @test hover_lines_texts(graph.data.points.entities.hover_lines) ==
+                @test schema_hover_lines_texts(graph.data.points.entities.hover_lines) ==
                       ["type: X", "type: X", "type: S2", "type: S2"]
                 return nothing
             end
@@ -761,7 +769,7 @@ nested_test("data_sources") do
             graph = heatmap_graph()
             fill_block!(columns_groups_vector_data_fields(graph), daf)
             @test graph.data.columns.arrangement.groups.vector == ["B1", "B1", "B2", "B2"]
-            @test hover_lines_texts(graph.data.columns.entities.hover_lines) ==
+            @test schema_hover_lines_texts(graph.data.columns.entities.hover_lines) ==
                   ["block: B1", "block: B1", "block: B2", "block: B2"]
             return nothing
         end
@@ -772,7 +780,7 @@ nested_test("data_sources") do
             fill_block!(columns_annotations_colors_vector_fields(graph; index), daf)
             annotation = graph.data.columns.annotations[1]
             @test annotation.values.vector == ["B1", "B1", "B2", "B2"]
-            @test annotation.colors.palette == get_category_colors(daf; axis = "block")
+            @test Dict(palette_pairs(annotation.colors.palette)) == get_category_colors(daf; axis = "block")
             @test annotation.colors.title == "block"
             @test !annotation.colors.legend.show
             return nothing
@@ -854,7 +862,8 @@ nested_test("data_sources") do
             )
             @test graph.data.rows.annotations[1].values.vector == ["true", "false", "true"]
             @test graph.data.rows.annotations[1].colors.title == "is_skeleton"
-            @test graph.data.rows.annotations[1].colors.palette == Dict("true" => "black", "false" => "lightgrey")
+            @test Dict(palette_pairs(graph.data.rows.annotations[1].colors.palette)) ==
+                  Dict("true" => "black", "false" => "lightgrey")
             @test !graph.data.rows.annotations[1].colors.legend.show
             return nothing
         end
@@ -936,7 +945,7 @@ nested_test("data_sources") do
             fill_total_UMIs!(points_colors_vector_fields(graph), daf)
             @test graph.data.points.colors.vector == UInt32[100, 200, 300, 400]
             @test graph.configuration.points.colors.title == "total_UMIs"
-            @test graph.configuration.points.colors.palette == "YlOrRd_r"
+            @test graph.configuration.points.colors.palette.name == "YlOrRd_r"
             @test graph.configuration.points.colors.legend.show
             @test graph.configuration.points.colors.scale.log_base == Log10Base
             @test graph.configuration.points.colors.scale.log_regularization == 1
@@ -999,7 +1008,8 @@ nested_test("data_sources") do
                 hover_format = MEAN_SIZE_HOVER_FORMAT_FOR_GRAPHS,
             )
             @test graph.data.points.colors.vector == UInt32[70]
-            @test hover_lines_texts(graph.data.points.entities.hover_lines)[1] == "cells!: 70.0 (<sub>2</sub>6.13)"
+            @test schema_hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
+                  "cells!: 70.0 (<sub>2</sub>6.13)"
             @test graph.configuration.points.colors.title == "cells!"
             @test !graph.configuration.points.colors.legend.show
             @test graph.configuration.points.colors.scale.log_base == Log2Base
@@ -1011,7 +1021,8 @@ nested_test("data_sources") do
             graph = points_graph()
             fill_size!(points_colors_vector_fields(graph), daf; axis = "metacell", property = "n_cells")
             @test graph.data.points.colors.vector == UInt32[10, 20, 30, 40]
-            @test hover_lines_texts(graph.data.points.entities.hover_lines)[1] == "n_cells: 10 (<sub>10</sub>1.00)"
+            @test schema_hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
+                  "n_cells: 10 (<sub>10</sub>1.00)"
             @test graph.configuration.points.colors.title == "n_cells"
             @test graph.configuration.points.colors.scale.log_base == Log10Base
             return nothing
@@ -1031,7 +1042,7 @@ nested_test("data_sources") do
                 fill_mean_total_UMIs_per_metacell!(y_axis_vector_fields(graph), daf; axis = "block")
                 @test graph.data.x.vector == Float32[15.0, 35.0]
                 @test graph.data.y.vector == Float32[150.0, 350.0]
-                @test hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
+                @test schema_hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
                       "mean cells per metacell: 15.0 (<sub>10</sub>1.18)<br>" *
                       "mean UMIs per metacell: 150.0 (<sub>10</sub>2.18)"
                 @test graph.configuration.x_axis.title == "mean cells per metacell"
@@ -1351,7 +1362,7 @@ nested_test("data_sources") do
             fill_gene_correlation!(points_entities(graph), base_daf; gene = "A", title = "base correlation")
             fill_gene_correlation!(points_entities(graph), daf; gene = "A")
             @test graph.data.points.entities.names == ["B1", "B2"]
-            @test hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
+            @test schema_hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
                   "base correlation: 0.300<br>correlation: 0.400"
             return nothing
         end
@@ -1389,7 +1400,7 @@ nested_test("data_sources") do
             graph = bars_graph()
             fill_column_vector_data!(values_axis_vector_fields(graph), frame; column = "imp_f", title = "improved")
             @test graph.data.values.vector == [0.75, 0.25]
-            @test hover_lines_texts(graph.data.bars.hover_lines) == ["improved: 0.750", "improved: 0.250"]
+            @test schema_hover_lines_texts(graph.data.bars.hover_lines) == ["improved: 0.750", "improved: 0.250"]
 
             # A frame has no one column which identifies its rows, so say which one does.
             @test graph.data.bars.names === nothing
@@ -1408,7 +1419,7 @@ nested_test("data_sources") do
                 hover_format = percent_format(; digits = 1),
             )
             @test graph.data.values.vector == [0.75, 0.25]
-            @test hover_lines_texts(graph.data.bars.hover_lines) == ["improved: 75.0%", "improved: 25.0%"]
+            @test schema_hover_lines_texts(graph.data.bars.hover_lines) == ["improved: 75.0%", "improved: 25.0%"]
             return nothing
         end
 
@@ -1454,7 +1465,7 @@ nested_test("data_sources") do
                 side_name = "improved",
                 regulators_count = 2,
             )
-            @test hover_lines_texts(entities.hover_lines)[1] ==
+            @test schema_hover_lines_texts(entities.hover_lines)[1] ==
                   "improved cells in no module: 25.0%<br>improved cells in module with B: 40.0%"
             return nothing
         end
@@ -1465,8 +1476,9 @@ nested_test("data_sources") do
         nested_test("mixed") do
             graph = points_graph()
             put_correlation_configuration!(points_colors_vector_fields(graph), [-0.2, 0.5, 0.8])
-            @test graph.configuration.points.colors.palette ==
-                  [(-0.2, "rgb(5,10,172)"), (0, "rgb(255,255,255)"), (0.8, "rgb(178,10,28)")]
+            @test graph.configuration.points.colors.palette.values == [-0.2, 0, 0.8]
+            @test graph.configuration.points.colors.palette.colors ==
+                  ["rgb(5,10,172)", "rgb(255,255,255)", "rgb(178,10,28)"]
             @test graph.configuration.points.colors.scale.minimum == -0.2f0
             @test graph.configuration.points.colors.scale.maximum == 0.8f0
             return nothing
@@ -1475,7 +1487,8 @@ nested_test("data_sources") do
         nested_test("positive") do
             graph = points_graph()
             put_correlation_configuration!(points_colors_vector_fields(graph), [0.3, 0.6, NaN])
-            @test graph.configuration.points.colors.palette == [(0, "rgb(255,255,255)"), (0.6, "rgb(178,10,28)")]
+            @test graph.configuration.points.colors.palette.values == [0, 0.6]
+            @test graph.configuration.points.colors.palette.colors == ["rgb(255,255,255)", "rgb(178,10,28)"]
             @test graph.configuration.points.colors.scale.minimum == 0
             return nothing
         end
@@ -1572,7 +1585,8 @@ nested_test("data_sources") do
         @test graph.data.rows.annotations[1].values.vector == [1, 2]
         @test graph.data.rows.annotations[2].values.vector == ["true", "false"]
         @test graph.data.rows.annotations[3].colors.scale.minimum == -0.5
-        @test graph.data.rows.annotations[4].colors.palette == Dict("X" => "red", "" => EMPTY_CATEGORY_COLOR)
+        @test Dict(palette_pairs(graph.data.rows.annotations[4].colors.palette)) ==
+              Dict("X" => "red", "" => EMPTY_CATEGORY_COLOR)
         return nothing
     end
 

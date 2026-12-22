@@ -65,7 +65,7 @@ nested_test("heatmap_graphs") do
             @test graph.configuration.columns.tree_source == ClusteredTree
             @test graph.configuration.entries.colors.scale.minimum == 0.125
             @test graph.configuration.entries.colors.scale.maximum == 8
-            @test graph.configuration.entries.colors.palette == "BuWtRd"
+            @test graph.configuration.entries.colors.palette.name == "BuWtRd"
 
             # There are too many columns to label, so they are named in the hovers only.
             @test !graph.configuration.columns.show_ticks
@@ -164,10 +164,10 @@ nested_test("heatmap_graphs") do
             fill_type!(columns_annotations_colors_vector_fields(graph; index), daf; show_legend = false)
             @test graph.data.columns.annotations[1].values.vector == ["X", "X", "Y", "Y"]
             @test graph.data.columns.annotations[1].colors.title == "type"
-            @test graph.data.columns.annotations[1].colors.palette ==
+            @test Dict(palette_pairs(graph.data.columns.annotations[1].colors.palette)) ==
                   Dict("X" => "red", "Y" => "blue", "" => EMPTY_CATEGORY_COLOR)
             @test !graph.data.columns.annotations[1].colors.legend.show
-            @test hover_lines_texts(graph.data.columns.entities.hover_lines) ==
+            @test schema_hover_lines_texts(graph.data.columns.entities.hover_lines) ==
                   ["type: X", "type: X", "type: Y", "type: Y"]
             return nothing
         end
@@ -208,7 +208,7 @@ nested_test("heatmap_graphs") do
             graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
             fill_block!(columns_groups_vector_data_fields(graph), daf)
             @test graph.data.columns.arrangement.groups.vector == ["B1", "B1", "B2", "B2"]
-            @test hover_lines_texts(graph.data.columns.entities.hover_lines) ==
+            @test schema_hover_lines_texts(graph.data.columns.entities.hover_lines) ==
                   ["block: B1", "block: B1", "block: B2", "block: B2"]
             return nothing
         end
