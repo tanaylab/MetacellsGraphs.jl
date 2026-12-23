@@ -13,7 +13,8 @@ using ..DataSources
 using ..HeatmapGraphs
 using ..ScatterGraphs
 
-import SomeGraphs.Common.graph_to_json
+import SomeGraphs.Common.compile_graph
+import SomeGraphs.Common.figure_to_json
 
 # A case of the workload: its `name`, the `variant` of the repository it reads (a key of
 # `ARE_UMIS_SPARSE_PER_VARIANT`), and the `call` to make on that repository.
@@ -146,7 +147,7 @@ function json_case(  # NOT COMPILED
     return WorkloadCase(case_name, variant, daf -> filled_graph_json(daf, build, fills))
 end
 
-# Build a graph from the `daf` repository, make all the `fills`, and convert it to JSON.
+# Build a graph from the `daf` repository, make all the `fills`, compile it, and convert its figure to JSON.
 Base.@nospecializeinfer function filled_graph_json(
     @nospecialize(daf::DafReader),
     build::Function,
@@ -156,7 +157,8 @@ Base.@nospecializeinfer function filled_graph_json(
     for (_, fill) in fills
         fill(graph, daf)
     end
-    Core.invokelatest(graph_to_json, graph)
+    figure = Core.invokelatest(compile_graph, graph)
+    Core.invokelatest(figure_to_json, figure)
     return nothing
 end
 
