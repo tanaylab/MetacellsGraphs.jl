@@ -50,22 +50,26 @@ deps/.did.ascii: $(shell git ls-files)
 fetch_tools:
 	deps/fetch_tools.sh $(TOOLS)
 
-# Use `make worktree TAG=<tag>` to create a worktree of the package beside it, and add `COMMIT=<commit>` to check out
-# another commit than `HEAD`.
+# Use `make worktree TAG=<tag>` to create a worktree of the package in a gate directory, and add `COMMIT=<commit>` to
+# check out another commit than `HEAD`. Its name beside the package is a link to it.
 .PHONY: worktree
 worktree:
 	deps/worktree.sh $(TAG) $(COMMIT)
 
-# Use `make remove_worktree TAG=<tag>` to remove a worktree of the package, and the cache files Julia compiled for its
-# projects. It refuses if the worktree has uncommitted changes, or commits on no branch. Add `FORCE=1` to remove it
-# anyway.
+# Use `make remove_worktree TAG=<tag>` to remove a worktree of the package. A worktree in a gate directory keeps its
+# compiled files for the live tree, and its gate directory becomes a link. A worktree beside the package goes with the
+# cache files Julia compiled for its projects. It refuses if the worktree has uncommitted changes, or commits on no
+# branch. Add `FORCE=1` to remove it anyway.
 .PHONY: remove_worktree
 remove_worktree:
 	deps/remove_worktree.sh $(TAG) $(if $(FORCE),--force)
 
+# The formatter rewrites the Julia files. Then it checks that the lines of every text file which `ascii` checks fit the
+# width, unless `reflow.py` allows them to be longer.
 .PHONY: format
 format: deps/.did.format
-deps/.did.format: *.md */*.jl deps/format.sh deps/format.jl deps/reflow.py
+deps/.did.format: *.md */*.jl $(shell deps/text_files.sh) deps/format.sh deps/format.jl deps/reflow.py \
+    deps/text_files.sh
 	@$(call RUN_LOGGED,deps/format.sh,format)
 	@touch deps/.did.format
 
