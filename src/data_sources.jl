@@ -3148,8 +3148,7 @@ end
 
 Get the palette mapping each entry of the `daf` `axis` of a category (e.g. the types or the blocks) to its color, with
 an additional `empty_color` for the `empty_value` of entries with no value. If the `axis` has a `color` vector (as the
-types usually do), the palette uses it, in the order of the axis. Otherwise, the colors come from
-[`categorical_palette`](@extref SomeGraphs SomeGraphs.Common.categorical_palette), which spreads the entries over the
+types usually do), the palette uses it, in the order of the axis. Otherwise, the colors spread the entries over the
 cyclical `HSV` palette. Either way, the palette covers all the entries of the axis, so each value has the same color in
 every graph, whichever entries the graph shows.
 
@@ -3173,7 +3172,7 @@ Base.@nospecializeinfer function get_category_colors(
         stored_names = axis_vector(daf, axis)
         color_palette = (@barrier begin
             OrderedDict{AbstractString, AbstractString}(
-                categorical_palette(stored_names),
+                SomeGraphs.Common.julia_categorical_palette(stored_names),
             )
         end)::OrderedDict{AbstractString, AbstractString}
     end
