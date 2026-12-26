@@ -9,6 +9,12 @@ using SparseArrays
 using Test
 
 import SomeGraphs.Common.hover_lines_texts
+import SomeGraphs.SchemaConverter.some_graphs_value
+
+# The texts of the hovers of the schema's hover lines, as SomeGraphs shows them.
+function schema_hover_lines_texts(hover_lines::AbstractVector)::AbstractArray{String}
+    return hover_lines_texts(some_graphs_value(hover_lines))
+end
 
 test_prefixes(ARGS)
 abort_on_first_failure(true)
