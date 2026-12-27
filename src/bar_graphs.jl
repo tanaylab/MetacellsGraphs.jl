@@ -145,17 +145,20 @@ end
 
 Add the default annotations of the bars (the genes) of an [`improved_genes_graph`](@ref) or a
 [`degraded_genes_graph`](@ref) of the `daf` and the `base_daf`: whether each gene is lateral, a regulator, and a marker
-(see [`fill_is_lateral!`](@ref MetacellsGraphs.DataSources.fill_is_lateral!) and its siblings). The graph measures the
-metacells against the base, so the annotations are of the `base_daf`. An annotation whose data the `base_daf` doesn't
-have is left out.
+(see [`daf_fill_is_lateral!`](@ref MetacellsGraphs.DataSources.daf_fill_is_lateral!) and its siblings). The graph
+measures the metacells against the base, so the annotations are of the `base_daf`. An annotation whose data the
+`base_daf` doesn't have is left out.
 """
 Base.@nospecializeinfer function add_changed_genes_default_annotations!(
     graph::SeriesBarsGraph;
     @nospecialize(daf::DafReader),  # NOLINT
     @nospecialize(base_daf::DafReader),
 )::Nothing
-    for (property, fill_property!) in
-        (("is_lateral", fill_is_lateral!), ("is_regulator", fill_is_regulator!), ("is_marker", fill_is_marker!))
+    for (property, fill_property!) in (
+        ("is_lateral", daf_fill_is_lateral!),
+        ("is_regulator", daf_fill_is_regulator!),
+        ("is_marker", daf_fill_is_marker!),
+    )
         if has_vector(base_daf, "gene", property)
             fill_property!(annotations_colors_vector_fields(graph; index = add_annotation!(graph)), base_daf)
         end

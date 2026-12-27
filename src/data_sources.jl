@@ -48,7 +48,8 @@ rest follow it without being told which they are. Sinks named after different en
 `entries` other than those the `sinks` are already named after.
 
 The `entries` (and `genes` and `row_entries`) can be given by their names, by their 1-based indices, or by a Boolean
-mask over the axis. In particular, any Boolean get can serve as the mask (e.g., `entries = get_is_marker_vector(daf)`).
+mask over the axis. In particular, any Boolean get can serve as the mask (e.g.,
+`entries = daf_get_is_marker_vector(daf)`).
 
 A `put_` has a method per leaf it writes and one explicit no-op method for the leaves of its kind it ignores (e.g., a
 colors-only configuration ignores an axis). Its walking method takes everything else. A leaf covered by neither is a
@@ -69,8 +70,8 @@ The arrays a get returns are read-only, since every caller shares them. To chang
 """
 module DataSources
 
-# The data sources generated from the table of each display bucket (e.g. `fill_n_cells!`) are exported where they are
-# defined, by `define_bucket_data_sources`.
+# The data sources generated from the table of each display bucket (e.g. `daf_fill_n_cells!`) are exported where they
+# are defined, by `define_bucket_data_sources`.
 export BLOCK_POINT_SIZE_FOR_GRAPHS
 export CORRELATION_HOVER_FORMAT_FOR_GRAPHS
 export EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS
@@ -87,7 +88,7 @@ export gene_report_fill_column_vector_data!
 export daf_fill_correlation!
 export daf_fill_focused_type!
 export daf_fill_gene_correlation!
-export daf_fill_gene_correlation_change!
+export sharpened_fill_gene_correlation_change!
 export daf_fill_gene_expression!
 export daf_fill_genes_expression_matrix!
 export daf_fill_genes_fold_matrix!
@@ -115,7 +116,7 @@ export daf_get_differential_expression_report
 export get_differential_expression_report_of_UMIs
 export daf_get_focused_type_colors
 export daf_get_focused_type_vector
-export daf_get_gene_correlation_change_vector
+export sharpened_get_gene_correlation_change_vector
 export daf_get_gene_correlation_vector
 export daf_get_gene_expression_vector
 export daf_get_gene_is_correlated_vector
@@ -278,7 +279,8 @@ const ENTRIES_KEYWORDS = (
     :(via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing),
 )
 
-# Define the `get_<property>_vector` and `fill_<property>!` of each property in the `table` of a display bucket. The get
+# Define the `daf_get_<property>_vector` and `daf_fill_<property>!` of each property in the `table` of a display bucket,
+# and their names without the kind prefix as aliases (see `define_property_data_source`). The get
 # calls the bucket's `get_function` with its `property`. The fill gets the values with the get and the names of the
 # entries, and (for a bucket with a `palette_expression`) the palette. It then passes all of them to the bucket's
 # `put_values_function`. The get takes the `axis`, the `ENTRIES_KEYWORDS` and the bucket's `get_keywords`. The fill also
@@ -295,7 +297,7 @@ function define_bucket_data_sources(;  # NOT COMPILED
     table::Tuple,
 )::Nothing
     for line in table
-        get_name = Symbol("get_$(line.property)_vector")
+        get_name = Symbol("daf_get_$(line.property)_vector")
         get_arguments = Expr[
             line_keyword(line, keyword) for
             keyword in (:(axis::AbstractString = $(line.axis)), ENTRIES_KEYWORDS..., get_keywords...)
@@ -332,7 +334,7 @@ function define_bucket_data_sources(;  # NOT COMPILED
         end
         define_property_data_source(;
             line,
-            function_name = Symbol("fill_$(line.property)!"),
+            function_name = Symbol("daf_fill_$(line.property)!"),
             leading_arguments = (:(sinks::VectorDataSinks), :(daf::DafReader)),
             keyword_arguments = fill_arguments,
             result_type = :(Nothing),
@@ -352,7 +354,8 @@ function define_bucket_data_sources(;  # NOT COMPILED
     return nothing
 end
 
-# Define and export one generated data source, with its docstring, which ends with the `doc_suffix`.
+# Define and export one generated data source, with its docstring, which ends with the `doc_suffix`. Its name without
+# the kind prefix is an exported alias of it, so callers which use that name keep working.
 function define_property_data_source(;  # NOT COMPILED
     line::NamedTuple,
     function_name::Symbol,
@@ -376,6 +379,7 @@ function define_property_data_source(;  # NOT COMPILED
                 """
     nospecialized_arguments = Expr[:(@nospecialize($argument)) for argument in leading_arguments]
     nospecialized_keywords = Expr[:(@nospecialize($keyword)) for keyword in keyword_arguments]
+    alias_name = unprefixed_name(function_name)
     @eval begin
         @doc $docstring @documented Base.@nospecializeinfer function $function_name(
             $(nospecialized_arguments...);
@@ -384,8 +388,15 @@ function define_property_data_source(;  # NOT COMPILED
             return $body
         end
         export $function_name
+        const $alias_name = $function_name
+        export $alias_name
     end
     return nothing
+end
+
+# The name of a generated data source without its `daf_` kind prefix.
+function unprefixed_name(function_name::Symbol)::Symbol  # NOT COMPILED
+    return Symbol(chopprefix(String(function_name), "daf_"))
 end
 
 # The names of keyword arguments.
@@ -668,7 +679,10 @@ Base.@nospecializeinfer function daf_get_mean_cells_per_metacell_vector(
     @nospecialize(entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing),
     @nospecialize(via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing),
 )::AbstractVector{<:AbstractFloat}
-    return ratio_per_entry(get_n_cells_vector(daf; axis, entries, via), get_n_metacells_vector(daf; axis, entries, via))
+    return ratio_per_entry(
+        daf_get_n_cells_vector(daf; axis, entries, via),
+        daf_get_n_metacells_vector(daf; axis, entries, via),
+    )
 end
 
 # The ratio of each of the `numerator_per_entry` to the matching one of the `denominator_per_entry`. The same two
@@ -736,8 +750,8 @@ Base.@nospecializeinfer function daf_get_mean_total_UMIs_per_metacell_vector(
     @nospecialize(via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing),
 )::AbstractVector{<:AbstractFloat}
     return ratio_per_entry(
-        get_total_UMIs_vector(daf; axis, entries, via),
-        get_n_metacells_vector(daf; axis, entries, via),
+        daf_get_total_UMIs_vector(daf; axis, entries, via),
+        daf_get_n_metacells_vector(daf; axis, entries, via),
     )
 end
 
@@ -794,7 +808,10 @@ Base.@nospecializeinfer function daf_get_mean_total_UMIs_per_cell_vector(
     @nospecialize(entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing),
     @nospecialize(via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing),
 )::AbstractVector{<:AbstractFloat}
-    return ratio_per_entry(get_total_UMIs_vector(daf; axis, entries, via), get_n_cells_vector(daf; axis, entries, via))
+    return ratio_per_entry(
+        daf_get_total_UMIs_vector(daf; axis, entries, via),
+        daf_get_n_cells_vector(daf; axis, entries, via),
+    )
 end
 
 """
@@ -1221,7 +1238,7 @@ end
 
 Get whether each entry of the `daf` `axis` is in the neighborhood of the `block`. On the `block` axis, this is whether
 each block is in it. On any other axis, this is whether the block of each entry is in it (see
-[`get_block_vector`](@ref), which takes the `via`).
+[`daf_get_block_vector`](@ref), which takes the `via`).
 
 This covers the whole axis, so it can be passed as the `entries` of another data source, or combined with other such
 masks (e.g., by `.&`).
@@ -1244,7 +1261,7 @@ Base.@nospecializeinfer function daf_get_is_in_neighborhood_vector(
     else
         return Core.invokelatest(
             is_in_selected_names,
-            get_block_vector(daf; axis, via),
+            daf_get_block_vector(daf; axis, via),
             axis_vector(daf, "block"),
             is_in_neighborhood_matrix,
         )::BitVector
@@ -1568,8 +1585,9 @@ define_bucket_data_sources(;
         empty_value::Bool = false,
     )::Union{AbstractVector{Bool}, BitVector}
 
-Whether each gene is a pertinent marker: a marker gene (see [`get_is_marker_vector`](@ref)) which isn't lateral (see
-[`get_is_lateral_vector`](@ref)). The keywords are as theirs. An entry whose `via` chain breaks gets the `empty_value`.
+Whether each gene is a pertinent marker: a marker gene (see [`daf_get_is_marker_vector`](@ref)) which isn't lateral (see
+[`daf_get_is_lateral_vector`](@ref)). The keywords are as theirs. An entry whose `via` chain breaks gets the
+`empty_value`.
 """
 @documented Base.@nospecializeinfer function daf_get_is_pertinent_marker_vector(
     @nospecialize(daf::DafReader);
@@ -1578,9 +1596,9 @@ Whether each gene is a pertinent marker: a marker gene (see [`get_is_marker_vect
     @nospecialize(via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing),
     empty_value::Bool = false,
 )::Union{AbstractVector{Bool}, BitVector}
-    is_marker_per_entry = get_is_marker_vector(daf; axis, entries, via, empty_value)
+    is_marker_per_entry = daf_get_is_marker_vector(daf; axis, entries, via, empty_value)
     # A broken chain gives the opposite to the lateral flag, so the result gives it the `empty_value`.
-    is_lateral_per_entry = get_is_lateral_vector(daf; axis, entries, via, empty_value = !empty_value)
+    is_lateral_per_entry = daf_get_is_lateral_vector(daf; axis, entries, via, empty_value = !empty_value)
     return @barrier begin
         is_marker_per_entry .& .!is_lateral_per_entry
     end
@@ -1743,7 +1761,7 @@ Base.@nospecializeinfer function daf_fill_gene_correlation!(
 end
 
 """
-    daf_get_gene_correlation_change_vector(;
+    sharpened_get_gene_correlation_change_vector(;
         daf::DafReader,
         base_daf::DafReader,
         gene::AbstractString,
@@ -1758,7 +1776,7 @@ value above zero is an entry whose metacells describe the gene better than the b
 The same entries are the `axis` of the `daf` and the `base_axis` of the `base_daf`. They must therefore list the same
 names in the same order.
 """
-Base.@nospecializeinfer function daf_get_gene_correlation_change_vector(;
+Base.@nospecializeinfer function sharpened_get_gene_correlation_change_vector(;
     @nospecialize(daf::DafReader),
     @nospecialize(base_daf::DafReader),
     @nospecialize(gene::AbstractString),
@@ -1989,7 +2007,7 @@ define_bucket_data_sources(;
 )
 
 """
-    daf_fill_gene_correlation_change!(
+    sharpened_fill_gene_correlation_change!(
         sinks::VectorDataSinks;
         daf::DafReader,
         base_daf::DafReader,
@@ -2005,7 +2023,7 @@ define_bucket_data_sources(;
 Fill the `sinks` with how much the correlation of the `gene` changed between the `base_daf` and the `daf`, per each of
 the `entries`, and name the entities after them.
 """
-Base.@nospecializeinfer function daf_fill_gene_correlation_change!(
+Base.@nospecializeinfer function sharpened_fill_gene_correlation_change!(
     @nospecialize(sinks::VectorDataSinks);
     @nospecialize(daf::DafReader),
     @nospecialize(base_daf::DafReader),
@@ -2018,7 +2036,7 @@ Base.@nospecializeinfer function daf_fill_gene_correlation_change!(
     @nospecialize(hover_format::Maybe{HoverFormat} = CORRELATION_HOVER_FORMAT_FOR_GRAPHS),
 )::Nothing
     entries = sinks_entries(sinks, entries)
-    value_per_entry = daf_get_gene_correlation_change_vector(; daf, base_daf, gene, axis, base_axis, entries)
+    value_per_entry = sharpened_get_gene_correlation_change_vector(; daf, base_daf, gene, axis, base_axis, entries)
     name_per_entry = daf_get_axis_entries_vector(daf; axis, entries)
     @barrier begin
         put_correlation_values!(sinks, value_per_entry, name_per_entry; title, show_legend, hover_format)
@@ -2558,7 +2576,7 @@ end
         axis::AbstractString = "metacell",
         x_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
         y_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
-        genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = get_is_marker_vector(daf),
+        genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = daf_get_is_marker_vector(daf),
         gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
         min_significant_gene_UMIs::Integer = MIN_SIGNIFICANT_GENE_UMIS,
     )::DataFrame
@@ -2587,7 +2605,7 @@ The report has a row for each of the `genes` whose UMIs in the two groups add up
     @nospecialize(x_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}),
     @nospecialize(y_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}),
     @nospecialize(
-        genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = get_is_marker_vector(daf)
+        genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = daf_get_is_marker_vector(daf)
     ),
     @nospecialize(gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS),
     @nospecialize(min_significant_gene_UMIs::Integer = MIN_SIGNIFICANT_GENE_UMIS),
@@ -2611,7 +2629,7 @@ The report has a row for each of the `genes` whose UMIs in the two groups add up
     stored_UMIs_per_gene_per_entry = get_matrix(daf, "gene", axis, "UMIs")
     stored_gene_names = axis_vector(daf, "gene")
     total_UMIs_per_entry = daf_get_axis_vector(daf; axis, query_suffix = ": total_UMIs")
-    is_lateral_per_gene = get_is_lateral_vector(daf)
+    is_lateral_per_gene = daf_get_is_lateral_vector(daf)
     gene_indices = entries_index_vector(daf, "gene", genes)
     arguments = (
         memoized_indices(x_indices),
@@ -3259,11 +3277,12 @@ Base.@nospecializeinfer function daf_get_category_colors(
     return color_palette
 end
 
-# Define and export the `get_<property>_colors` of each line of the category `table`, which gets the palette of the
-# line's `colors_axis` (see `daf_get_category_colors`).
+# Define and export the `daf_get_<property>_colors` of each line of the category `table`, which gets the palette of the
+# line's `colors_axis` (see `daf_get_category_colors`), and its name without the kind prefix as an alias.
 function define_category_colors(table::Tuple)::Nothing  # NOT COMPILED
     for line in table
-        function_name = Symbol("get_$(line.property)_colors")
+        function_name = Symbol("daf_get_$(line.property)_colors")
+        alias_name = unprefixed_name(function_name)
         docstring = """
                         $(function_name)(
                             daf::DafReader;
@@ -3283,6 +3302,8 @@ function define_category_colors(table::Tuple)::Nothing  # NOT COMPILED
                 return daf_get_category_colors(daf; axis = $(line.colors_axis), empty_value, empty_color)
             end
             export $function_name
+            const $alias_name = $function_name
+            export $alias_name
         end
     end
     return nothing
@@ -4135,7 +4156,7 @@ const fill_column_vector_data! = gene_report_fill_column_vector_data!
 const fill_correlation! = daf_fill_correlation!
 const fill_focused_type! = daf_fill_focused_type!
 const fill_gene_correlation! = daf_fill_gene_correlation!
-const fill_gene_correlation_change! = daf_fill_gene_correlation_change!
+const fill_gene_correlation_change! = sharpened_fill_gene_correlation_change!
 const fill_gene_expression! = daf_fill_gene_expression!
 const fill_genes_expression_matrix! = daf_fill_genes_expression_matrix!
 const fill_genes_fold_matrix! = daf_fill_genes_fold_matrix!
@@ -4159,7 +4180,7 @@ const get_correlation_vector = daf_get_correlation_vector
 const get_differential_expression_report = daf_get_differential_expression_report
 const get_focused_type_colors = daf_get_focused_type_colors
 const get_focused_type_vector = daf_get_focused_type_vector
-const get_gene_correlation_change_vector = daf_get_gene_correlation_change_vector
+const get_gene_correlation_change_vector = sharpened_get_gene_correlation_change_vector
 const get_gene_correlation_vector = daf_get_gene_correlation_vector
 const get_gene_expression_vector = daf_get_gene_expression_vector
 const get_gene_is_correlated_vector = daf_get_gene_is_correlated_vector
@@ -4187,5 +4208,11 @@ const get_type_axes = daf_get_type_axes
 const get_type_group_axes = daf_get_type_group_axes
 const get_umap_vector = daf_get_umap_vector
 const get_vector_query = daf_get_vector_query
+
+# The names of the sharpened gets and fills with the `daf_` prefix they had first. Callers which use them keep working.
+export daf_fill_gene_correlation_change!
+export daf_get_gene_correlation_change_vector
+const daf_fill_gene_correlation_change! = sharpened_fill_gene_correlation_change!
+const daf_get_gene_correlation_change_vector = sharpened_get_gene_correlation_change_vector
 
 end  # module

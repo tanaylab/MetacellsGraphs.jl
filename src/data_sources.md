@@ -15,8 +15,9 @@ source of each property uses the function of its bucket.
 
 Most buckets also have a put, which shows values already fetched. Each kind has generic data sources of the buckets,
 taking the name of a property: a get, which fetches it, and a fill, which fetches and shows it (e.g.
-[`daf_fill_size!`](@ref)). The data sources of the stored properties of each bucket (e.g. [`fill_n_cells!`](@ref)) are
-generated from a table. Each fetches with its own get, and shows the values with the put of its bucket.
+[`daf_fill_size!`](@ref)). The data sources of the stored properties of each bucket (e.g.
+[`daf_fill_n_cells!`](@ref)) are generated from a table. Each fetches with its own get, and shows the values with the
+put of its bucket.
 
 ```@docs
 MetacellsGraphs.DataSources.put_size_configuration!

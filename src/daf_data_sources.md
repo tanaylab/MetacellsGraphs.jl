@@ -91,12 +91,12 @@ MetacellsGraphs.DataSources.daf_get_differential_expression_report
 MetacellsGraphs.DataSources.daf_fill_gene_correlation!
 MetacellsGraphs.DataSources.daf_get_gene_correlation_vector
 MetacellsGraphs.DataSources.daf_get_gene_is_correlated_vector
-MetacellsGraphs.DataSources.fill_correlation_between_cells_and_punctuated_metacells!
-MetacellsGraphs.DataSources.get_correlation_between_cells_and_punctuated_metacells_vector
-MetacellsGraphs.DataSources.fill_correlation_between_cells_and_projected_punctuated_metacells!
-MetacellsGraphs.DataSources.get_correlation_between_cells_and_projected_punctuated_metacells_vector
-MetacellsGraphs.DataSources.fill_correlation_between_cells_and_projected_metacells!
-MetacellsGraphs.DataSources.get_correlation_between_cells_and_projected_metacells_vector
+MetacellsGraphs.DataSources.daf_fill_correlation_between_cells_and_punctuated_metacells!
+MetacellsGraphs.DataSources.daf_get_correlation_between_cells_and_punctuated_metacells_vector
+MetacellsGraphs.DataSources.daf_fill_correlation_between_cells_and_projected_punctuated_metacells!
+MetacellsGraphs.DataSources.daf_get_correlation_between_cells_and_projected_punctuated_metacells_vector
+MetacellsGraphs.DataSources.daf_fill_correlation_between_cells_and_projected_metacells!
+MetacellsGraphs.DataSources.daf_get_correlation_between_cells_and_projected_metacells_vector
 ```
 
 ## UMAP Coordinates
@@ -138,17 +138,17 @@ MetacellsGraphs.DataSources.daf_get_is_in_environment_vector
 ### Total UMIs
 
 ```@docs
-MetacellsGraphs.DataSources.fill_total_UMIs!
-MetacellsGraphs.DataSources.get_total_UMIs_vector
+MetacellsGraphs.DataSources.daf_fill_total_UMIs!
+MetacellsGraphs.DataSources.daf_get_total_UMIs_vector
 ```
 
 ### Cells and Metacells
 
 ```@docs
-MetacellsGraphs.DataSources.fill_n_cells!
-MetacellsGraphs.DataSources.get_n_cells_vector
-MetacellsGraphs.DataSources.fill_n_metacells!
-MetacellsGraphs.DataSources.get_n_metacells_vector
+MetacellsGraphs.DataSources.daf_fill_n_cells!
+MetacellsGraphs.DataSources.daf_get_n_cells_vector
+MetacellsGraphs.DataSources.daf_fill_n_metacells!
+MetacellsGraphs.DataSources.daf_get_n_metacells_vector
 ```
 
 ### Means
@@ -172,9 +172,9 @@ MetacellsGraphs.DataSources.daf_get_pooled_UMIs_vector
 ## Blocks
 
 ```@docs
-MetacellsGraphs.DataSources.fill_block!
-MetacellsGraphs.DataSources.get_block_vector
-MetacellsGraphs.DataSources.get_block_colors
+MetacellsGraphs.DataSources.daf_fill_block!
+MetacellsGraphs.DataSources.daf_get_block_vector
+MetacellsGraphs.DataSources.daf_get_block_colors
 ```
 
 ## Global Flow Order
@@ -187,9 +187,9 @@ MetacellsGraphs.DataSources.daf_get_global_flow_order_vector
 ## Types
 
 ```@docs
-MetacellsGraphs.DataSources.fill_type!
-MetacellsGraphs.DataSources.get_type_vector
-MetacellsGraphs.DataSources.get_type_colors
+MetacellsGraphs.DataSources.daf_fill_type!
+MetacellsGraphs.DataSources.daf_get_type_vector
+MetacellsGraphs.DataSources.daf_get_type_colors
 MetacellsGraphs.DataSources.daf_get_type_axes
 MetacellsGraphs.DataSources.daf_get_type_group_axes
 MetacellsGraphs.DataSources.daf_fill_focused_type!
@@ -200,27 +200,27 @@ MetacellsGraphs.DataSources.daf_get_focused_type_colors
 ## Gene Flags
 
 ```@docs
-MetacellsGraphs.DataSources.fill_is_lateral!
-MetacellsGraphs.DataSources.get_is_lateral_vector
-MetacellsGraphs.DataSources.fill_is_marker!
-MetacellsGraphs.DataSources.get_is_marker_vector
+MetacellsGraphs.DataSources.daf_fill_is_lateral!
+MetacellsGraphs.DataSources.daf_get_is_lateral_vector
+MetacellsGraphs.DataSources.daf_fill_is_marker!
+MetacellsGraphs.DataSources.daf_get_is_marker_vector
 MetacellsGraphs.DataSources.daf_get_is_pertinent_marker_vector
-MetacellsGraphs.DataSources.fill_is_transcription_factor!
-MetacellsGraphs.DataSources.get_is_transcription_factor_vector
-MetacellsGraphs.DataSources.fill_is_regulator!
-MetacellsGraphs.DataSources.get_is_regulator_vector
-MetacellsGraphs.DataSources.fill_is_forbidden!
-MetacellsGraphs.DataSources.get_is_forbidden_vector
-MetacellsGraphs.DataSources.fill_is_skeleton!
-MetacellsGraphs.DataSources.get_is_skeleton_vector
-MetacellsGraphs.DataSources.fill_is_correlated_with_skeleton!
-MetacellsGraphs.DataSources.get_is_correlated_with_skeleton_vector
-MetacellsGraphs.DataSources.fill_is_mitochondrial!
-MetacellsGraphs.DataSources.get_is_mitochondrial_vector
-MetacellsGraphs.DataSources.fill_is_ribosomal!
-MetacellsGraphs.DataSources.get_is_ribosomal_vector
-MetacellsGraphs.DataSources.fill_is_excluded!
-MetacellsGraphs.DataSources.get_is_excluded_vector
+MetacellsGraphs.DataSources.daf_fill_is_transcription_factor!
+MetacellsGraphs.DataSources.daf_get_is_transcription_factor_vector
+MetacellsGraphs.DataSources.daf_fill_is_regulator!
+MetacellsGraphs.DataSources.daf_get_is_regulator_vector
+MetacellsGraphs.DataSources.daf_fill_is_forbidden!
+MetacellsGraphs.DataSources.daf_get_is_forbidden_vector
+MetacellsGraphs.DataSources.daf_fill_is_skeleton!
+MetacellsGraphs.DataSources.daf_get_is_skeleton_vector
+MetacellsGraphs.DataSources.daf_fill_is_correlated_with_skeleton!
+MetacellsGraphs.DataSources.daf_get_is_correlated_with_skeleton_vector
+MetacellsGraphs.DataSources.daf_fill_is_mitochondrial!
+MetacellsGraphs.DataSources.daf_get_is_mitochondrial_vector
+MetacellsGraphs.DataSources.daf_fill_is_ribosomal!
+MetacellsGraphs.DataSources.daf_get_is_ribosomal_vector
+MetacellsGraphs.DataSources.daf_fill_is_excluded!
+MetacellsGraphs.DataSources.daf_get_is_excluded_vector
 ```
 
 ## Low Level Functions

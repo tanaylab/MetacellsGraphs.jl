@@ -6,8 +6,8 @@ The gets and fills of a sharpened `daf` repository and its base `daf` repository
 ## Gene Correlation Changes
 
 ```@docs
-MetacellsGraphs.DataSources.daf_fill_gene_correlation_change!
-MetacellsGraphs.DataSources.daf_get_gene_correlation_change_vector
+MetacellsGraphs.DataSources.sharpened_fill_gene_correlation_change!
+MetacellsGraphs.DataSources.sharpened_get_gene_correlation_change_vector
 ```
 
 ## Index

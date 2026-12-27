@@ -5,8 +5,8 @@ A graph function fills in the data the graph is about, and nothing else. In part
 annotate the columns. The caller says how, in a second call, so that any property can group, order or annotate:
 
     graph = genes_heatmap_graph(daf; genes = daf_get_skeleton_gene_indices(daf))
-    fill_type!(columns_annotations_colors_vector_fields(graph; index = add_columns_annotation!(graph)), daf)
-    fill_block!(columns_groups_vector_data_fields(graph), daf)
+    daf_fill_type!(columns_annotations_colors_vector_fields(graph; index = add_columns_annotation!(graph)), daf)
+    daf_fill_block!(columns_groups_vector_data_fields(graph), daf)
     daf_fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
 
 Grouping a level constrains the clustering to it and puts a gap between the groups. Subgroups (filled through
@@ -158,15 +158,15 @@ end
     add_genes_heatmap_default_rows_annotations!(graph::HeatmapGraph, daf::DafReader)::Nothing
 
 Add the default annotations of the rows (the genes) of a [`genes_heatmap_graph`](@ref) of the `daf`: whether each gene
-is lateral (see [`fill_is_lateral!`](@ref MetacellsGraphs.DataSources.fill_is_lateral!)). An annotation whose data the
-`daf` doesn't have is left out.
+is lateral (see [`daf_fill_is_lateral!`](@ref MetacellsGraphs.DataSources.daf_fill_is_lateral!)). An annotation whose
+data the `daf` doesn't have is left out.
 """
 Base.@nospecializeinfer function add_genes_heatmap_default_rows_annotations!(
     graph::HeatmapGraph,
     @nospecialize(daf::DafReader),
 )::Nothing
     if has_vector(daf, "gene", "is_lateral")
-        fill_is_lateral!(rows_annotations_colors_vector_fields(graph; index = add_rows_annotation!(graph)), daf)
+        daf_fill_is_lateral!(rows_annotations_colors_vector_fields(graph; index = add_rows_annotation!(graph)), daf)
     end
     return nothing
 end
@@ -179,9 +179,9 @@ end
     )::Nothing
 
 Add the default annotations of the columns (the entries of the `axis`) of a [`genes_heatmap_graph`](@ref) of the `daf`:
-the type of each entry (see [`fill_type!`](@ref MetacellsGraphs.DataSources.fill_type!)). The `axis` must be the one the
-graph was made for. An annotation whose data the `daf` doesn't have is left out: the type, if `type` isn't one of the
-type axes of the `axis` (see [`daf_get_type_axes`](@ref MetacellsGraphs.DataSources.daf_get_type_axes)).
+the type of each entry (see [`daf_fill_type!`](@ref MetacellsGraphs.DataSources.daf_fill_type!)). The `axis` must be
+the one the graph was made for. An annotation whose data the `daf` doesn't have is left out: the type, if `type` isn't
+one of the type axes of the `axis` (see [`daf_get_type_axes`](@ref MetacellsGraphs.DataSources.daf_get_type_axes)).
 """
 Base.@nospecializeinfer function add_genes_heatmap_default_columns_annotations!(
     graph::HeatmapGraph,
@@ -189,7 +189,11 @@ Base.@nospecializeinfer function add_genes_heatmap_default_columns_annotations!(
     @nospecialize(axis::AbstractString = "metacell"),
 )::Nothing
     if "type" in daf_get_type_axes(daf; axis)
-        fill_type!(columns_annotations_colors_vector_fields(graph; index = add_columns_annotation!(graph)), daf; axis)
+        daf_fill_type!(
+            columns_annotations_colors_vector_fields(graph; index = add_columns_annotation!(graph)),
+            daf;
+            axis,
+        )
     end
     return nothing
 end

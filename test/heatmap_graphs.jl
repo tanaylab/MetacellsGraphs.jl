@@ -161,7 +161,7 @@ nested_test("heatmap_graphs") do
         nested_test("annotation") do
             graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
             index = add_columns_annotation!(graph)
-            fill_type!(columns_annotations_colors_vector_fields(graph; index), daf; show_legend = false)
+            daf_fill_type!(columns_annotations_colors_vector_fields(graph; index), daf; show_legend = false)
             @test graph.data.columns.annotations[1].values.vector == ["X", "X", "Y", "Y"]
             @test graph.data.columns.annotations[1].colors.title == "type"
             @test Dict(palette_pairs(graph.data.columns.annotations[1].colors.palette)) ==
@@ -199,14 +199,14 @@ nested_test("heatmap_graphs") do
 
         nested_test("group_by_type") do
             graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
-            fill_type!(columns_groups_vector_data_fields(graph), daf)
+            daf_fill_type!(columns_groups_vector_data_fields(graph), daf)
             @test graph.data.columns.arrangement.groups.vector == ["X", "X", "Y", "Y"]
             return nothing
         end
 
         nested_test("group_by_block") do
             graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
-            fill_block!(columns_groups_vector_data_fields(graph), daf)
+            daf_fill_block!(columns_groups_vector_data_fields(graph), daf)
             @test graph.data.columns.arrangement.groups.vector == ["B1", "B1", "B2", "B2"]
             @test schema_hover_lines_texts(graph.data.columns.entities.hover_lines) ==
                   ["block: B1", "block: B1", "block: B2", "block: B2"]
@@ -217,7 +217,7 @@ nested_test("heatmap_graphs") do
         nested_test("group_by_both") do
             graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
             daf_fill_global_flow_order!(columns_groups_vector_data_fields(graph), daf)
-            fill_block!(columns_subgroups_vector_data_fields(graph), daf)
+            daf_fill_block!(columns_subgroups_vector_data_fields(graph), daf)
             @test graph.data.columns.arrangement.groups.vector == UInt32[2, 2, 1, 1]
             @test graph.data.columns.arrangement.subgroups.vector == ["B1", "B1", "B2", "B2"]
             return nothing
@@ -227,7 +227,7 @@ nested_test("heatmap_graphs") do
         # types, which puts `B2` (of type `Y`) first.
         nested_test("group_by_block_order_by_flow") do
             graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
-            fill_block!(columns_groups_vector_data_fields(graph), daf)
+            daf_fill_block!(columns_groups_vector_data_fields(graph), daf)
             daf_fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
             @test graph.data.columns.arrangement.order_by.vector == UInt32[2, 2, 1, 1]
             @test sort(graph_placement(graph).columns.order[1:2]) == [3, 4]

@@ -275,7 +275,7 @@ function genes_heatmap_fills(axis::AbstractString)::Vector{GraphFill}  # NOT COM
             axis,
         ),
         "is_marker_annotation" => (heatmap, daf) -> Core.invokelatest(
-            fill_is_marker!,
+            daf_fill_is_marker!,
             Core.invokelatest(
                 rows_annotations_colors_vector_fields,
                 heatmap;
@@ -284,7 +284,7 @@ function genes_heatmap_fills(axis::AbstractString)::Vector{GraphFill}  # NOT COM
             daf,
         ),
         "n_cells_annotation" => (heatmap, daf) -> Core.invokelatest(
-            fill_n_cells!,
+            daf_fill_n_cells!,
             Core.invokelatest(
                 columns_annotations_colors_vector_fields,
                 heatmap;
@@ -392,13 +392,13 @@ function axis_cases(axis::AbstractString)::Vector{WorkloadCase}  # NOT COMPILED
                 ),
                 "default_sizes" => (points, daf) -> Core.invokelatest(add_gene_gene_default_sizes!, points, daf; axis),
                 "n_cells" => (points, daf) -> Core.invokelatest(
-                    fill_n_cells!,
+                    daf_fill_n_cells!,
                     Core.invokelatest(points_sizes_vector_fields, points),
                     daf;
                     axis,
                 ),
                 "total_UMIs" => (points, daf) -> Core.invokelatest(
-                    fill_total_UMIs!,
+                    daf_fill_total_UMIs!,
                     Core.invokelatest(points_entities, points),
                     daf;
                     axis,
@@ -481,7 +481,7 @@ end
 # add it here.
 const WORKLOAD_CASES = vcat(
     [
-        WorkloadCase("is_marker_vector", "dense_UMIs", daf -> Core.invokelatest(get_is_marker_vector, daf)),
+        WorkloadCase("is_marker_vector", "dense_UMIs", daf -> Core.invokelatest(daf_get_is_marker_vector, daf)),
         WorkloadCase(
             "is_pertinent_marker_vector",
             "dense_UMIs",
@@ -559,7 +559,7 @@ const WORKLOAD_CASES = vcat(
         daf -> gene_gene(daf, "metacell"),
         GraphFill[
             "block" => (points, daf) -> Core.invokelatest(
-                fill_block!,
+                daf_fill_block!,
                 Core.invokelatest(points_colors_vector_fields, points),
                 daf;
                 axis = "metacell",
@@ -609,7 +609,7 @@ const WORKLOAD_CASES = vcat(
         daf -> gene_gene(daf, "block"),
         GraphFill[
             "n_metacells" => (points, daf) -> Core.invokelatest(
-                fill_n_metacells!,
+                daf_fill_n_metacells!,
                 Core.invokelatest(points_sizes_vector_fields, points),
                 daf;
                 axis = "block",

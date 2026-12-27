@@ -5,7 +5,7 @@ A graph function fills in the data the graph is about, and nothing else. In part
 The caller says how to color them in a second call, so that any property can be the color:
 
     graph = umap_graph(daf)
-    fill_type!(points_colors_vector_fields(graph), daf)
+    daf_fill_type!(points_colors_vector_fields(graph), daf)
 
 The second call must name the same `axis` as the first. It needn't name the `entries`, since it fills the entries the
 graph was named after. The same goes for the sizes of the points, and for anything else the graph leaves empty.
@@ -116,8 +116,8 @@ end
     )::Nothing
 
 Add the default colors of the points (the entries of the `axis`) of a [`gene_gene_graph`](@ref) of the `daf`: the type
-of each entry (see [`fill_type!`](@ref MetacellsGraphs.DataSources.fill_type!)). The `axis` must be the one the graph
-was made for. If `type` isn't one of the type axes of the `axis` (see
+of each entry (see [`daf_fill_type!`](@ref MetacellsGraphs.DataSources.daf_fill_type!)). The `axis` must be the one the
+graph was made for. If `type` isn't one of the type axes of the `axis` (see
 [`daf_get_type_axes`](@ref MetacellsGraphs.DataSources.daf_get_type_axes)), the points are left uncolored.
 """
 Base.@nospecializeinfer function add_gene_gene_default_colors!(
@@ -126,7 +126,7 @@ Base.@nospecializeinfer function add_gene_gene_default_colors!(
     @nospecialize(axis::AbstractString = "metacell"),
 )::Nothing
     if "type" in daf_get_type_axes(daf; axis)
-        fill_type!(points_colors_vector_fields(graph), daf; axis)
+        daf_fill_type!(points_colors_vector_fields(graph), daf; axis)
     end
     return nothing
 end
@@ -139,10 +139,11 @@ end
     )::Nothing
 
 Add the default sizes of the points (the entries of the `axis`) of a [`gene_gene_graph`](@ref) of the `daf`: the number
-of cells of each entry (see [`fill_n_cells!`](@ref MetacellsGraphs.DataSources.fill_n_cells!)). The `axis` must be the
-one the graph was made for. If the `daf` doesn't have the numbers of cells, the points get the fixed size of the entries
-of the `axis` (see [`METACELL_POINT_SIZE_FOR_GRAPHS`](@ref MetacellsGraphs.DataSources.METACELL_POINT_SIZE_FOR_GRAPHS)
-and [`BLOCK_POINT_SIZE_FOR_GRAPHS`](@ref MetacellsGraphs.DataSources.BLOCK_POINT_SIZE_FOR_GRAPHS)).
+of cells of each entry (see [`daf_fill_n_cells!`](@ref MetacellsGraphs.DataSources.daf_fill_n_cells!)). The `axis`
+must be the one the graph was made for. If the `daf` doesn't have the numbers of cells, the points get the fixed size of
+the entries of the `axis` (see
+[`METACELL_POINT_SIZE_FOR_GRAPHS`](@ref MetacellsGraphs.DataSources.METACELL_POINT_SIZE_FOR_GRAPHS) and
+[`BLOCK_POINT_SIZE_FOR_GRAPHS`](@ref MetacellsGraphs.DataSources.BLOCK_POINT_SIZE_FOR_GRAPHS)).
 """
 Base.@nospecializeinfer function add_gene_gene_default_sizes!(
     graph::PointsGraph,
@@ -182,7 +183,7 @@ Base.@nospecializeinfer function add_entries_default_sizes!(
 )::Nothing
     sizes = points_sizes_vector_fields(graph)
     if has_vector(daf, axis, "n_cells")
-        fill_n_cells!(sizes, daf; axis)
+        daf_fill_n_cells!(sizes, daf; axis)
     else
         # `axis_point_size` compares the `axis` to the names of the axes, so it specializes on it.
         point_size = Core.invokelatest(axis_point_size, axis)::Int  # NOFLOSS
@@ -225,7 +226,7 @@ end
         y_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
         x_title::AbstractString = "X",
         y_title::AbstractString = "Y",
-        genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = get_is_marker_vector(daf),
+        genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = daf_get_is_marker_vector(daf),
         gene_fraction_regularization::Real = $(GENE_FRACTION_REGULARIZATION_FOR_GRAPHS),
         log_base::LogBase = Log10Base,
         percent::Bool = true,
@@ -250,7 +251,7 @@ are the points. The fraction of each gene in each group is its coordinate (see
 `percent`. The hover of each gene gives its UMIs in each group (see
 [`daf_fill_pooled_UMIs!`](@ref MetacellsGraphs.DataSources.daf_fill_pooled_UMIs!)). Then it shows the comparison by
 [`put_differential_expression_values!`](@ref), adds whether each gene is lateral to its hover (see
-[`fill_is_lateral!`](@ref MetacellsGraphs.DataSources.fill_is_lateral!)), and lays out the graph by
+[`daf_fill_is_lateral!`](@ref MetacellsGraphs.DataSources.daf_fill_is_lateral!)), and lays out the graph by
 [`put_differential_expression_configuration!`](@ref) (see there for the rest). If none of the `genes` has enough UMIs to
 be shown, this is an error rather than an empty graph.
 
@@ -265,7 +266,7 @@ part of what the graph is about.
     @nospecialize(x_title::AbstractString = "X"),
     @nospecialize(y_title::AbstractString = "Y"),
     @nospecialize(
-        genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = get_is_marker_vector(daf)
+        genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = daf_get_is_marker_vector(daf)
     ),
     @nospecialize(gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS),
     log_base::LogBase = Log10Base,
@@ -326,7 +327,7 @@ part of what the graph is about.
         end
     end
     put_differential_expression_values!(graph, report; max_q_value, band_fold, labels_count)
-    fill_is_lateral!(entities, daf; axis = "gene")
+    daf_fill_is_lateral!(entities, daf; axis = "gene")
     put_differential_expression_configuration!(
         graph.configuration;
         x_title,
@@ -649,7 +650,7 @@ Base.@nospecializeinfer function gene_base_delta_correlations_graph(;
     entities = points_entities(graph)
     daf_fill_gene_correlation!(entities, base_daf; gene, axis, entries, title = "base correlation")
     daf_fill_gene_correlation!(entities, daf; gene, axis, entries, title = "new correlation")
-    daf_fill_gene_correlation_change!(x_axis_vector_fields(graph); daf, base_daf, gene, axis, entries)
+    sharpened_fill_gene_correlation_change!(x_axis_vector_fields(graph); daf, base_daf, gene, axis, entries)
     daf_fill_gene_expression!(
         y_axis_vector_fields(graph),
         base_daf;

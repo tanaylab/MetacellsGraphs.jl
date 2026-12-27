@@ -503,7 +503,7 @@ nested_test("data_sources") do
 
         nested_test("()") do
             graph = points_graph()
-            fill_type!(points_colors_vector_fields(graph), daf)
+            daf_fill_type!(points_colors_vector_fields(graph), daf)
             @test graph.data.points.colors.vector == ["X", "X", "Y", "Y"]
             @test graph.configuration.points.colors.title == "type"
             @test graph.configuration.points.colors.legend.show
@@ -514,7 +514,7 @@ nested_test("data_sources") do
 
         nested_test("!show_legend") do
             graph = points_graph()
-            fill_type!(points_colors_vector_fields(graph), daf; show_legend = false)
+            daf_fill_type!(points_colors_vector_fields(graph), daf; show_legend = false)
             @test !graph.configuration.points.colors.legend.show
             return nothing
         end
@@ -527,20 +527,20 @@ nested_test("data_sources") do
             @test daf_get_category_colors(daf; axis = "type", empty_color = nothing) ==
                   Dict("X" => "red", "Y" => "blue")
             @test collect(keys(daf_get_category_colors(daf; axis = "type"))) == ["Y", "X", ""]
-            @test get_type_colors(daf; empty_color = nothing) == Dict("X" => "red", "Y" => "blue")
+            @test daf_get_type_colors(daf; empty_color = nothing) == Dict("X" => "red", "Y" => "blue")
             return nothing
         end
 
         # The type of the block of the metacell is reached by naming the way there.
         nested_test("via") do
-            @test get_type_vector(daf; axis = "metacell", via = ["block"]) == ["X", "X", "Y", "Y"]
+            @test daf_get_type_vector(daf; axis = "metacell", via = ["block"]) == ["X", "X", "Y", "Y"]
             return nothing
         end
 
         # Every keyword of the category bucket passes through a generated data source.
         nested_test("keywords") do
             graph = points_graph()
-            fill_type!(
+            daf_fill_type!(
                 points_colors_vector_fields(graph),
                 daf;
                 axis = "metacell",
@@ -564,7 +564,7 @@ nested_test("data_sources") do
             graph = points_graph()
             daf_fill_category!(points_colors_vector_fields(graph), daf; axis = "metacell", property = "type")
             @test graph.data.points.colors.vector == ["X", "X", "Y", "Y"]
-            @test Dict(palette_pairs(graph.configuration.points.colors.palette)) == get_type_colors(daf)
+            @test Dict(palette_pairs(graph.configuration.points.colors.palette)) == daf_get_type_colors(daf)
             @test graph.configuration.points.colors.title == "type"
             return nothing
         end
@@ -768,7 +768,7 @@ nested_test("data_sources") do
     nested_test("block") do
         nested_test("groups") do
             graph = heatmap_graph()
-            fill_block!(columns_groups_vector_data_fields(graph), daf)
+            daf_fill_block!(columns_groups_vector_data_fields(graph), daf)
             @test graph.data.columns.arrangement.groups.vector == ["B1", "B1", "B2", "B2"]
             @test schema_hover_lines_texts(graph.data.columns.entities.hover_lines) ==
                   ["block: B1", "block: B1", "block: B2", "block: B2"]
@@ -778,7 +778,7 @@ nested_test("data_sources") do
         nested_test("annotation") do
             graph = heatmap_graph()
             index = add_columns_annotation!(graph)
-            fill_block!(columns_annotations_colors_vector_fields(graph; index), daf)
+            daf_fill_block!(columns_annotations_colors_vector_fields(graph; index), daf)
             annotation = graph.data.columns.annotations[1]
             @test annotation.values.vector == ["B1", "B1", "B2", "B2"]
             @test Dict(palette_pairs(annotation.colors.palette)) == daf_get_category_colors(daf; axis = "block")
@@ -797,7 +797,7 @@ nested_test("data_sources") do
             @test collect(keys(daf_get_category_colors(daf; axis = "block", empty_color = nothing))) == ["B1", "B2"]
             @test collect(keys(daf_get_category_colors(daf; axis = "block", empty_value = "none"))) ==
                   ["B1", "B2", "none"]
-            @test get_block_colors(daf) == color_per_block
+            @test daf_get_block_colors(daf) == color_per_block
             return nothing
         end
     end
@@ -812,7 +812,10 @@ nested_test("data_sources") do
                 genes = ["A", "C"],
                 entries = ["M2", "M4"],
             )
-            fill_block!(columns_annotations_colors_vector_fields(graph; index = add_columns_annotation!(graph)), daf)
+            daf_fill_block!(
+                columns_annotations_colors_vector_fields(graph; index = add_columns_annotation!(graph)),
+                daf,
+            )
             @test graph.data.columns.annotations[1].values.vector == ["B1", "B2"]
             @test graph.data.columns.entities.names == ["M2", "M4"]
             return nothing
@@ -836,7 +839,7 @@ nested_test("data_sources") do
         nested_test("given") do
             graph = points_graph()
             daf_fill_axis_names_data!(points_entities(graph), daf; axis = "metacell", entries = ["M3", "M4"])
-            fill_block!(points_colors_vector_fields(graph), daf; entries = ["M3", "M4"])
+            daf_fill_block!(points_colors_vector_fields(graph), daf; entries = ["M3", "M4"])
             @test graph.data.points.colors.vector == ["B2", "B2"]
             @test graph.data.points.entities.names == ["M3", "M4"]
             return nothing
@@ -845,7 +848,7 @@ nested_test("data_sources") do
         nested_test("!given") do
             graph = points_graph()
             daf_fill_axis_names_data!(points_entities(graph), daf; axis = "metacell", entries = ["M1", "M2"])
-            @test_throws "the entities already have other names" fill_block!(
+            @test_throws "the entities already have other names" daf_fill_block!(
                 points_colors_vector_fields(graph),
                 daf;
                 entries = ["M3", "M4"],
@@ -858,7 +861,7 @@ nested_test("data_sources") do
             other = points_graph()
             daf_fill_axis_names_data!(points_entities(graph), daf; axis = "metacell", entries = ["M1", "M2"])
             daf_fill_axis_names_data!(points_entities(other), daf; axis = "metacell", entries = ["M3", "M4"])
-            @test_throws "the sinks have entities with different names" fill_block!(
+            @test_throws "the sinks have entities with different names" daf_fill_block!(
                 (points_colors_vector_fields(graph), points_colors_vector_fields(other)),
                 daf,
             )
@@ -890,7 +893,7 @@ nested_test("data_sources") do
         nested_test("keywords") do
             graph = heatmap_graph()
             index = add_rows_annotation!(graph)
-            fill_is_skeleton!(
+            daf_fill_is_skeleton!(
                 rows_annotations_colors_vector_fields(graph; index),
                 daf;
                 axis = "gene",
@@ -903,14 +906,14 @@ nested_test("data_sources") do
             @test graph.data.rows.annotations[1].values.vector == ["true", "false"]
             @test graph.data.rows.annotations[1].colors.title == "skeleton!"
             @test graph.data.rows.annotations[1].colors.legend.show
-            @test get_is_skeleton_vector(daf) == [true, false, true]
+            @test daf_get_is_skeleton_vector(daf) == [true, false, true]
             return nothing
         end
 
         # A Boolean is fetched as it is, so it serves as a mask as well as colors.
         nested_test("mask") do
             graph = points_graph()
-            put_vector_mask_data!(points_entities(graph), get_is_skeleton_vector(daf))
+            put_vector_mask_data!(points_entities(graph), daf_get_is_skeleton_vector(daf))
             @test graph.data.points.entities.mask == [true, false, true]
             return nothing
         end
@@ -921,15 +924,15 @@ nested_test("data_sources") do
             set_vector!(daf, "gene", "is_marker", [true, false, true])
             add_axis!(daf, "module", ["P", "Q", "R", "S"])
             set_vector!(daf, "module", "gene.anchor", ["C", "B", "A", ""])
-            @test get_is_marker_vector(daf; axis = "module", via = ["gene.anchor"]) == [true, false, true, false]
-            @test get_is_marker_vector(daf; axis = "module", via = ["gene.anchor"], entries = ["Q", "R"]) ==
+            @test daf_get_is_marker_vector(daf; axis = "module", via = ["gene.anchor"]) == [true, false, true, false]
+            @test daf_get_is_marker_vector(daf; axis = "module", via = ["gene.anchor"], entries = ["Q", "R"]) ==
                   [false, true]
-            @test get_is_marker_vector(daf; axis = "module", via = ["gene.anchor"], empty_value = true) ==
+            @test daf_get_is_marker_vector(daf; axis = "module", via = ["gene.anchor"], empty_value = true) ==
                   [true, false, true, true]
 
             graph = heatmap_graph()
             index = add_rows_annotation!(graph)
-            fill_is_marker!(
+            daf_fill_is_marker!(
                 rows_annotations_colors_vector_fields(graph; index),
                 daf;
                 axis = "module",
@@ -940,7 +943,7 @@ nested_test("data_sources") do
 
             other_graph = heatmap_graph()
             other_index = add_rows_annotation!(other_graph)
-            fill_is_marker!(
+            daf_fill_is_marker!(
                 rows_annotations_colors_vector_fields(other_graph; index = other_index),
                 daf;
                 axis = "module",
@@ -960,7 +963,7 @@ nested_test("data_sources") do
 
         nested_test("total_UMIs") do
             graph = points_graph()
-            fill_total_UMIs!(points_colors_vector_fields(graph), daf)
+            daf_fill_total_UMIs!(points_colors_vector_fields(graph), daf)
             @test graph.data.points.colors.vector == UInt32[100, 200, 300, 400]
             @test graph.configuration.points.colors.title == "total_UMIs"
             @test graph.configuration.points.colors.palette.name == "YlOrRd_r"
@@ -973,7 +976,7 @@ nested_test("data_sources") do
 
         nested_test("sizes") do
             graph = points_graph()
-            fill_total_UMIs!(points_sizes_vector_fields(graph), daf)
+            daf_fill_total_UMIs!(points_sizes_vector_fields(graph), daf)
             @test graph.data.points.sizes.vector == UInt32[100, 200, 300, 400]
             @test graph.configuration.points.sizes.title == "total_UMIs"
             @test graph.configuration.points.sizes.legend.show
@@ -997,7 +1000,7 @@ nested_test("data_sources") do
 
         nested_test("linear") do
             graph = points_graph()
-            fill_total_UMIs!(points_sizes_vector_fields(graph), daf; log_base = nothing)
+            daf_fill_total_UMIs!(points_sizes_vector_fields(graph), daf; log_base = nothing)
             @test graph.configuration.points.sizes.scale.log_base === nothing
             @test graph.configuration.points.sizes.scale.log_regularization == 0
             return nothing
@@ -1005,7 +1008,7 @@ nested_test("data_sources") do
 
         nested_test("n_cells") do
             graph = points_graph()
-            fill_n_cells!(points_colors_vector_fields(graph), daf)
+            daf_fill_n_cells!(points_colors_vector_fields(graph), daf)
             @test graph.data.points.colors.vector == UInt32[10, 20, 30, 40]
             return nothing
         end
@@ -1013,7 +1016,7 @@ nested_test("data_sources") do
         # Every keyword of the size bucket passes through a generated data source.
         nested_test("keywords") do
             graph = points_graph()
-            fill_n_cells!(
+            daf_fill_n_cells!(
                 points_colors_vector_fields(graph),
                 daf;
                 axis = "block",
@@ -1031,7 +1034,7 @@ nested_test("data_sources") do
             @test graph.configuration.points.colors.title == "cells!"
             @test !graph.configuration.points.colors.legend.show
             @test graph.configuration.points.colors.scale.log_base == Log2Base
-            @test get_n_cells_vector(daf; axis = "block") == UInt32[30, 70]
+            @test daf_get_n_cells_vector(daf; axis = "block") == UInt32[30, 70]
             return nothing
         end
 
@@ -1048,7 +1051,7 @@ nested_test("data_sources") do
 
         nested_test("n_metacells") do
             graph = points_graph()
-            fill_n_metacells!(points_colors_vector_fields(graph), daf; axis = "block")
+            daf_fill_n_metacells!(points_colors_vector_fields(graph), daf; axis = "block")
             @test graph.data.points.colors.vector == UInt32[2, 2]
             return nothing
         end
@@ -1084,13 +1087,23 @@ nested_test("data_sources") do
         end
     end
 
+    # The names without the kind prefix, and the sharpened names with the `daf_` prefix, are aliases.
+    nested_test("aliases") do
+        @test fill_n_cells! === daf_fill_n_cells!
+        @test get_n_cells_vector === daf_get_n_cells_vector
+        @test get_type_colors === daf_get_type_colors
+        @test daf_fill_gene_correlation_change! === sharpened_fill_gene_correlation_change!
+        @test get_gene_correlation_change_vector === sharpened_get_gene_correlation_change_vector
+        return nothing
+    end
+
     # The fills are documented, so their defaults can be read (e.g. by the widgets, to show them).
     nested_test("defaults") do
         function_default = MetacellsGraphs.DataSources.TanayLabUtilities.function_default
-        @test function_default(fill_n_cells!, :show_legend) == true
-        @test function_default(fill_n_cells!, :log_base) == Log10Base
-        @test function_default(fill_is_lateral!, :show_legend) == false
-        @test function_default(fill_type!, :show_legend) == true
+        @test function_default(daf_fill_n_cells!, :show_legend) == true
+        @test function_default(daf_fill_n_cells!, :log_base) == Log10Base
+        @test function_default(daf_fill_is_lateral!, :show_legend) == false
+        @test function_default(daf_fill_type!, :show_legend) == true
         @test function_default(daf_fill_gene_expression!, :log_base) == Log10Base
         @test function_default(daf_fill_gene_expression!, :percent) == true
         @test function_default(daf_fill_genes_expression_matrix!, :percent) == true
@@ -1407,7 +1420,7 @@ nested_test("data_sources") do
         nested_test("change") do
             nested_test("axis") do
                 graph = points_graph()
-                daf_fill_gene_correlation_change!(x_axis_vector_fields(graph); daf, base_daf, gene = "A")
+                sharpened_fill_gene_correlation_change!(x_axis_vector_fields(graph); daf, base_daf, gene = "A")
                 @test isapprox(graph.data.x.vector, Float32[0.1, -0.1])
                 @test graph.configuration.x_axis.title == "correlation change"
                 return nothing
@@ -1415,7 +1428,7 @@ nested_test("data_sources") do
 
             nested_test("colors") do
                 graph = points_graph()
-                daf_fill_gene_correlation_change!(points_colors_vector_fields(graph); daf, base_daf, gene = "A")
+                sharpened_fill_gene_correlation_change!(points_colors_vector_fields(graph); daf, base_daf, gene = "A")
                 @test isapprox(graph.data.points.colors.vector, Float32[0.1, -0.1])
                 @test graph.configuration.points.colors.title == "correlation change"
                 @test graph.configuration.points.colors.legend.show
@@ -1565,7 +1578,7 @@ nested_test("data_sources") do
         nested_test("keywords") do
             graph = heatmap_graph()
             index = add_rows_annotation!(graph)
-            fill_correlation_between_cells_and_punctuated_metacells!(
+            daf_fill_correlation_between_cells_and_punctuated_metacells!(
                 rows_annotations_colors_vector_fields(graph; index),
                 daf;
                 axis = "gene",
@@ -1579,7 +1592,7 @@ nested_test("data_sources") do
             @test graph.data.rows.annotations[1].colors.title == "correlation!"
             @test !graph.data.rows.annotations[1].colors.legend.show
             @test graph.data.rows.annotations[1].colors.scale.minimum == 0
-            @test get_correlation_between_cells_and_punctuated_metacells_vector(daf) == Float32[0.5, -0.1, 0.2]
+            @test daf_get_correlation_between_cells_and_punctuated_metacells_vector(daf) == Float32[0.5, -0.1, 0.2]
             return nothing
         end
     end

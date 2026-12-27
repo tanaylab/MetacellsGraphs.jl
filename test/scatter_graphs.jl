@@ -261,7 +261,7 @@ nested_test("scatter_graphs") do
 
         nested_test("type") do
             graph = umap_graph(daf)
-            fill_type!(points_colors_vector_fields(graph), daf)
+            daf_fill_type!(points_colors_vector_fields(graph), daf)
             @test graph.data.points.colors.vector == ["X", "X", "Y", "Y"]
             @test graph.configuration.points.colors.title == "type"
             @test Dict(palette_pairs(graph.configuration.points.colors.palette)) ==
@@ -275,7 +275,7 @@ nested_test("scatter_graphs") do
         nested_test("total_UMIs") do
             set_vector!(daf, "metacell", "total_UMIs", UInt32[100, 200, 300, 400])
             graph = umap_graph(daf)
-            fill_total_UMIs!(points_colors_vector_fields(graph), daf)
+            daf_fill_total_UMIs!(points_colors_vector_fields(graph), daf)
             @test graph.data.points.colors.vector == UInt32[100, 200, 300, 400]
             @test graph.configuration.points.colors.scale.log_base == Log10Base
             return nothing
