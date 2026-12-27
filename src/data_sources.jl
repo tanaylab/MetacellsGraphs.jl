@@ -2166,7 +2166,7 @@ Base.@nospecializeinfer function put_umap_data!(
 end
 
 Base.@nospecializeinfer function put_umap_data!(
-    values::VectorValuesData,
+    values::Union{VectorTitledData, VectorOnlyData},
     coordinate_per_entry::AbstractVector{<:AbstractFloat};
     @nospecialize(title::Maybe{AbstractString} = nothing),  # NOLINT
 )::Nothing
