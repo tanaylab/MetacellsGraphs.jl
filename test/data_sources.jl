@@ -1105,11 +1105,17 @@ nested_test("data_sources") do
         @test daf_get_top_marker_gene_indices(daf; markers_count = 100) == [1, 2]
         @test daf_get_top_marker_gene_indices(daf; markers_count = 1) == [1]
         @test daf_get_skeleton_gene_indices(daf) == [1, 3]
+        @test daf_get_top_marker_gene_names(daf; markers_count = 100) == ["A", "B"]
+        @test daf_get_top_marker_gene_names(daf; markers_count = 1) == ["A"]
+        @test daf_get_skeleton_gene_names(daf) == ["A", "C"]
 
         # The gene lists are cached queries, so a repeated get returns the same vector.
         @test daf_get_top_marker_gene_indices(daf; markers_count = 1) ===
               daf_get_top_marker_gene_indices(daf; markers_count = 1)
         @test daf_get_skeleton_gene_indices(daf) === daf_get_skeleton_gene_indices(daf)
+        @test daf_get_top_marker_gene_names(daf; markers_count = 1) ===
+              daf_get_top_marker_gene_names(daf; markers_count = 1)
+        @test daf_get_skeleton_gene_names(daf) === daf_get_skeleton_gene_names(daf)
 
         set_matrix!(
             daf,
@@ -1125,6 +1131,8 @@ nested_test("data_sources") do
         @test daf_get_most_correlated_gene_indices(daf; gene = "B", genes_count = 1) == [1]
         @test daf_get_most_correlated_gene_indices(daf; gene = "B", genes_count = 100, is_anti_correlated = true) ==
               Int[]
+        @test daf_get_most_correlated_gene_names(daf; gene = "B", genes_count = 100) == ["A", "C"]
+        @test daf_get_most_correlated_gene_names(daf; gene = "A", genes_count = 100, is_anti_correlated = true) == ["C"]
         @test daf_get_gene_markers_correlation_vector(daf; gene = "B") == Float32[0.5, 1.0, 0.2]
         return nothing
     end
@@ -1137,6 +1145,8 @@ nested_test("data_sources") do
         @test daf_get_is_pertinent_marker_vector(daf; entries = ["A", "B"]) == [true, false]
         @test daf_get_pertinent_marker_gene_indices(daf) == [1]
         @test daf_get_pertinent_marker_gene_indices(daf) === daf_get_pertinent_marker_gene_indices(daf)
+        @test daf_get_pertinent_marker_gene_names(daf) == ["A"]
+        @test daf_get_pertinent_marker_gene_names(daf) === daf_get_pertinent_marker_gene_names(daf)
 
         add_axis!(daf, "module", ["P", "Q"])
         set_vector!(daf, "module", "gene", ["A", ""])

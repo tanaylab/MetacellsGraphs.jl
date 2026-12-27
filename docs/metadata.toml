@@ -1,6 +1,15 @@
 # The package-specific documentation settings, read by `deps/document.jl`.
 
-pages = ["index.md", "data_sources.md", "scatter_graphs.md", "heatmap_graphs.md", "bar_graphs.md"]
+pages = [
+    "index.md",
+    "data_sources.md",
+    "daf_data_sources.md",
+    "sharpened_data_sources.md",
+    "gene_report_data_sources.md",
+    "scatter_graphs.md",
+    "heatmap_graphs.md",
+    "bar_graphs.md",
+]
 
 # The contracts we use are `Metacells`', and the links in their descriptions point into its documentation. The structs
 # a data source writes into are `SomeGraphs`'. Each URL names a version, so it needs updating when that package

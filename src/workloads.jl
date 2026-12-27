@@ -497,6 +497,12 @@ const WORKLOAD_CASES = vcat(
             "dense_UMIs",
             daf -> Core.invokelatest(daf_get_skeleton_gene_indices, daf),
         ),
+        WorkloadCase(
+            "top_marker_gene_names",
+            "dense_UMIs",
+            daf -> Core.invokelatest(daf_get_top_marker_gene_names, daf; markers_count = 3),
+        ),
+        WorkloadCase("skeleton_gene_names", "dense_UMIs", daf -> Core.invokelatest(daf_get_skeleton_gene_names, daf)),
         WorkloadCase("type_axes", "dense_UMIs", daf -> Core.invokelatest(daf_get_type_axes, daf; axis = "metacell")),
         WorkloadCase(
             "type_group_axes",

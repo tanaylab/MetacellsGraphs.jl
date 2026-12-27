@@ -133,12 +133,16 @@ export daf_get_mean_total_UMIs_per_cell_vector
 export daf_get_mean_total_UMIs_per_metacell_vector
 export gene_report_get_module_regulators_hovers
 export daf_get_most_correlated_gene_indices
+export daf_get_most_correlated_gene_names
 export daf_get_pertinent_marker_gene_indices
+export daf_get_pertinent_marker_gene_names
 export daf_get_pooled_fraction_vector
 export daf_get_pooled_UMIs_vector
 export daf_get_size_vector
 export daf_get_skeleton_gene_indices
+export daf_get_skeleton_gene_names
 export daf_get_top_marker_gene_indices
+export daf_get_top_marker_gene_names
 export daf_get_type_axes
 export daf_get_type_group_axes
 export daf_get_umap_vector
@@ -1019,6 +1023,22 @@ Base.@nospecializeinfer function daf_get_top_marker_gene_indices(
 end
 
 """
+    daf_get_top_marker_gene_names(daf::DafReader; markers_count::Integer)::AbstractVector{<:AbstractString}
+
+Get the names of the `markers_count` best marker genes of a `daf` repository, to pass as the `genes` of another data
+source. These are the genes of [`daf_get_top_marker_gene_indices`](@ref), in the same order.
+
+This is a cached query, so a repeated get returns the same vector until a write changes the ranks.
+"""
+Base.@nospecializeinfer function daf_get_top_marker_gene_names(
+    @nospecialize(daf::DafReader);
+    markers_count::Integer,
+)::AbstractVector{<:AbstractString}
+    @assert markers_count > 0
+    return daf_get_vector_query(daf; query = "@ gene [ marker_rank <= $(markers_count) ] : name")
+end
+
+"""
     daf_get_skeleton_gene_indices(daf::DafReader)::Vector{UInt32}
 
 Get the indices of the skeleton genes of a `daf` repository, to pass as the `genes` of another data source.
@@ -1033,6 +1053,20 @@ Base.@nospecializeinfer function daf_get_skeleton_gene_indices(@nospecialize(daf
 end
 
 """
+    daf_get_skeleton_gene_names(daf::DafReader)::AbstractVector{<:AbstractString}
+
+Get the names of the skeleton genes of a `daf` repository, to pass as the `genes` of another data source. These are the
+genes of [`daf_get_skeleton_gene_indices`](@ref), in the same order.
+
+This is a cached query, so a repeated get returns the same vector until a write changes the skeleton genes.
+"""
+Base.@nospecializeinfer function daf_get_skeleton_gene_names(
+    @nospecialize(daf::DafReader),
+)::AbstractVector{<:AbstractString}
+    return daf_get_vector_query(daf; query = "@ gene [ is_skeleton ] : name")
+end
+
+"""
     daf_get_pertinent_marker_gene_indices(daf::DafReader)::Vector{UInt32}
 
 Get the indices of the pertinent marker genes of a `daf` repository (see [`daf_get_is_pertinent_marker_vector`](@ref)),
@@ -1043,6 +1077,21 @@ genes.
 """
 Base.@nospecializeinfer function daf_get_pertinent_marker_gene_indices(@nospecialize(daf::DafReader))::Vector{UInt32}
     return daf_get_vector_query(daf; query = "@ gene [ is_marker & ! is_lateral ] : index")
+end
+
+"""
+    daf_get_pertinent_marker_gene_names(daf::DafReader)::AbstractVector{<:AbstractString}
+
+Get the names of the pertinent marker genes of a `daf` repository, to pass as the `genes` of another data source. These
+are the genes of [`daf_get_pertinent_marker_gene_indices`](@ref), in the same order.
+
+This is a cached query, so a repeated get returns the same vector until a write changes the markers or the lateral
+genes.
+"""
+Base.@nospecializeinfer function daf_get_pertinent_marker_gene_names(
+    @nospecialize(daf::DafReader),
+)::AbstractVector{<:AbstractString}
+    return daf_get_vector_query(daf; query = "@ gene [ is_marker & ! is_lateral ] : name")
 end
 
 """
@@ -1095,6 +1144,30 @@ Base.@nospecializeinfer function daf_get_most_correlated_gene_indices(
         candidate_gene_indices = findall(strength_per_gene .> 0)
         candidate_gene_indices = candidate_gene_indices[sortperm(strength_per_gene[candidate_gene_indices]; rev = true)]
         first(candidate_gene_indices, genes_count)
+    end
+end
+
+"""
+    daf_get_most_correlated_gene_names(
+        daf::DafReader;
+        gene::AbstractString,
+        genes_count::Integer,
+        is_anti_correlated::Bool = false,
+    )::AbstractVector{<:AbstractString}
+
+Get the names of the `genes_count` genes most correlated with the `gene`, strongest first. These are the genes of
+[`daf_get_most_correlated_gene_indices`](@ref), in the same order.
+"""
+Base.@nospecializeinfer function daf_get_most_correlated_gene_names(
+    @nospecialize(daf::DafReader);
+    gene::AbstractString,
+    genes_count::Integer,
+    is_anti_correlated::Bool = false,
+)::AbstractVector{<:AbstractString}
+    gene_indices = daf_get_most_correlated_gene_indices(daf; gene, genes_count, is_anti_correlated)
+    gene_names = axis_vector(daf, "gene")
+    return @barrier begin
+        gene_names[gene_indices]
     end
 end
 
