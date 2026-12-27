@@ -825,13 +825,24 @@ nested_test("data_sources") do
             return nothing
         end
 
-        # Given entries are used as they are, and rename the entities.
+        # Given entries are used as they are, and must be the entries the entities are already named after.
         nested_test("given") do
             graph = points_graph()
-            fill_axis_names_data!(points_entities(graph), daf; axis = "metacell", entries = ["M1", "M2"])
+            fill_axis_names_data!(points_entities(graph), daf; axis = "metacell", entries = ["M3", "M4"])
             fill_block!(points_colors_vector_fields(graph), daf; entries = ["M3", "M4"])
             @test graph.data.points.colors.vector == ["B2", "B2"]
             @test graph.data.points.entities.names == ["M3", "M4"]
+            return nothing
+        end
+
+        nested_test("!given") do
+            graph = points_graph()
+            fill_axis_names_data!(points_entities(graph), daf; axis = "metacell", entries = ["M1", "M2"])
+            @test_throws "the entities already have other names" fill_block!(
+                points_colors_vector_fields(graph),
+                daf;
+                entries = ["M3", "M4"],
+            )
             return nothing
         end
 

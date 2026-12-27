@@ -44,7 +44,8 @@ A `fill_` takes the `entries` of the axis to fill (and a matrix one also the `ge
 these aren't given, it uses the entries the `sinks` are already named after (see
 [`get_vector_names_data`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.get_vector_names_data)). Only when the
 `sinks` have no names does it use the whole axis. So when the first data source of a graph picks some entries, the
-rest follow it without being told which they are. Sinks named after different entries are an error.
+rest follow it without being told which they are. Sinks named after different entries are an error, and so are given
+`entries` other than those the `sinks` are already named after.
 
 The `entries` (and `genes` and `row_entries`) can be given by their names, by their 1-based indices, or by a Boolean
 mask over the axis. In particular, any Boolean get can serve as the mask (e.g., `entries = get_is_marker_vector(daf)`).
