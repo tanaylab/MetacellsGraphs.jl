@@ -458,7 +458,7 @@ nested_test("scatter_graphs") do
         # The genes may be sized by their UMIs pooled over both groups.
         nested_test("pooled_UMIs") do
             graph = differential_expression_graph(groups_daf; x_entries, y_entries)
-            fill_pooled_UMIs!(
+            daf_fill_pooled_UMIs!(
                 points_sizes_vector_fields(graph),
                 groups_daf;
                 pooled_entries = vcat(x_entries, y_entries),
@@ -479,7 +479,7 @@ nested_test("scatter_graphs") do
         end
 
         nested_test("!laterals") do
-            genes = get_is_pertinent_marker_vector(groups_daf)
+            genes = daf_get_is_pertinent_marker_vector(groups_daf)
             graph = differential_expression_graph(groups_daf; x_entries, y_entries, genes)
             @test graph.data.points.entities.names == ["D", "U", "S"]
             @test graph.data.points.colors.vector == ["significant", "significant", "not significant"]

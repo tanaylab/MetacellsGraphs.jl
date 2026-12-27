@@ -41,15 +41,15 @@ nested_test("data_sources") do
         graph = points_graph()
 
         nested_test("()") do
-            fill_axis_names_data!(points_entities(graph), daf; axis = "metacell")
+            daf_fill_axis_names_data!(points_entities(graph), daf; axis = "metacell")
             @test graph.data.points.entities.names == ["M1", "M2", "M3", "M4"]
             @test isempty(graph.data.points.entities.hover_lines)
             return nothing
         end
 
         nested_test("entries") do
-            @test get_axis_entries_vector(daf; axis = "metacell", entries = [1, 3]) == ["M1", "M3"]
-            @test get_axis_entries_vector(daf; axis = "metacell", entries = ["M2"]) == ["M2"]
+            @test daf_get_axis_entries_vector(daf; axis = "metacell", entries = [1, 3]) == ["M1", "M3"]
+            @test daf_get_axis_entries_vector(daf; axis = "metacell", entries = ["M2"]) == ["M2"]
             return nothing
         end
 
@@ -68,7 +68,7 @@ nested_test("data_sources") do
         graph = points_graph()
 
         nested_test("()") do
-            fill_axis_vector_data!(
+            daf_fill_axis_vector_data!(
                 x_axis_vector_fields(graph),
                 daf;
                 axis = "metacell",
@@ -86,7 +86,7 @@ nested_test("data_sources") do
 
         nested_test("entries") do
             graph = points_graph()
-            fill_axis_vector_data!(
+            daf_fill_axis_vector_data!(
                 x_axis_vector_fields(graph),
                 daf;
                 axis = "metacell",
@@ -101,7 +101,7 @@ nested_test("data_sources") do
 
         nested_test("mask") do
             graph = points_graph()
-            fill_axis_vector_data!(
+            daf_fill_axis_vector_data!(
                 x_axis_vector_fields(graph),
                 daf;
                 axis = "metacell",
@@ -116,7 +116,7 @@ nested_test("data_sources") do
 
         nested_test("hover_format") do
             graph = points_graph()
-            fill_axis_vector_data!(
+            daf_fill_axis_vector_data!(
                 x_axis_vector_fields(graph),
                 daf;
                 axis = "metacell",
@@ -134,7 +134,7 @@ nested_test("data_sources") do
             set_vector!(daf, "block", "region", ["north", "south"])
 
             nested_test("()") do
-                @test get_axis_vector(daf; axis = "metacell", query_suffix = ": region", via = ["block"]) ==
+                @test daf_get_axis_vector(daf; axis = "metacell", query_suffix = ": region", via = ["block"]) ==
                       ["north", "north", "south", "south"]
                 return nothing
             end
@@ -144,7 +144,7 @@ nested_test("data_sources") do
                 add_axis!(daf, "batch", ["T1", "T2"])
                 set_vector!(daf, "batch", "region", ["north", "south"])
                 set_vector!(daf, "metacell", "batch", ["T1", "", "T2", ""])
-                @test get_axis_vector(
+                @test daf_get_axis_vector(
                     daf;
                     axis = "metacell",
                     query_suffix = ": region",
@@ -160,33 +160,33 @@ nested_test("data_sources") do
     nested_test("cached") do
         nested_test("vector") do
             query = "@ metacell : umap_x % Abs"
-            vector = get_vector_query(daf; query)
-            @test get_vector_query(daf; query) === vector
-            subset = get_vector_query(daf; query, indices = [2, 3])
+            vector = daf_get_vector_query(daf; query)
+            @test daf_get_vector_query(daf; query) === vector
+            subset = daf_get_vector_query(daf; query, indices = [2, 3])
             @test subset == Float32[1.0, 2.0]
             @test is_read_only_array(subset)
-            @test get_vector_query(daf; query, indices = [2, 3]) === subset
+            @test daf_get_vector_query(daf; query, indices = [2, 3]) === subset
             return nothing
         end
 
         nested_test("matrix") do
             query = "@ gene @ metacell :: linear_fraction % Abs"
-            matrix = get_matrix_query(daf; query)
-            @test get_matrix_query(daf; query) === matrix
-            subset = get_matrix_query(daf; query, row_indices = [1], column_indices = [2])
+            matrix = daf_get_matrix_query(daf; query)
+            @test daf_get_matrix_query(daf; query) === matrix
+            subset = daf_get_matrix_query(daf; query, row_indices = [1], column_indices = [2])
             @test subset == Float32[0.2;;]
             @test is_read_only_array(subset)
-            @test get_matrix_query(daf; query, row_indices = [1], column_indices = [2]) === subset
-            @test get_matrix_query(daf; query, row_indices = [1]) == Float32[0.1 0.2 0.3 0.4]
+            @test daf_get_matrix_query(daf; query, row_indices = [1], column_indices = [2]) === subset
+            @test daf_get_matrix_query(daf; query, row_indices = [1]) == Float32[0.1 0.2 0.3 0.4]
             return nothing
         end
 
         nested_test("sparse") do
             set_vector!(daf, "metacell", "sparse_x", sparsevec(Float32[0.0, 1.0, 0.0, 2.0]))
-            vector = get_vector_query(daf; query = "@ metacell : sparse_x")
+            vector = daf_get_vector_query(daf; query = "@ metacell : sparse_x")
             @test vector == Float32[0.0, 1.0, 0.0, 2.0]
             @test !issparse(vector)
-            @test get_vector_query(daf; query = "@ metacell : sparse_x") === vector
+            @test daf_get_vector_query(daf; query = "@ metacell : sparse_x") === vector
 
             set_matrix!(
                 daf,
@@ -195,9 +195,9 @@ nested_test("data_sources") do
                 "sparse_m",
                 sparse(Float32[0.0 1.0 0.0 0.0; 0.0 0.0 0.0 2.0; 0.0 0.0 0.0 0.0]),
             )
-            matrix = get_matrix_query(daf; query = "@ gene @ metacell :: sparse_m")
+            matrix = daf_get_matrix_query(daf; query = "@ gene @ metacell :: sparse_m")
             @test !issparse(matrix)
-            @test get_matrix_query(daf; query = "@ gene @ metacell :: sparse_m") === matrix
+            @test daf_get_matrix_query(daf; query = "@ gene @ metacell :: sparse_m") === matrix
             return nothing
         end
 
@@ -205,23 +205,23 @@ nested_test("data_sources") do
         nested_test("whole_axis") do
             nested_test("vector") do
                 query_suffix = ": umap_x % Abs"
-                vector = get_axis_vector(daf; axis = "metacell", query_suffix)
-                @test get_axis_vector(daf; axis = "metacell", query_suffix, entries = ["M1", "M2", "M3", "M4"]) ===
+                vector = daf_get_axis_vector(daf; axis = "metacell", query_suffix)
+                @test daf_get_axis_vector(daf; axis = "metacell", query_suffix, entries = ["M1", "M2", "M3", "M4"]) ===
                       vector
-                @test get_axis_vector(daf; axis = "metacell", query_suffix, entries = [1, 2, 3, 4]) === vector
-                @test get_axis_vector(daf; axis = "metacell", query_suffix, entries = [true, true, true, true]) ===
+                @test daf_get_axis_vector(daf; axis = "metacell", query_suffix, entries = [1, 2, 3, 4]) === vector
+                @test daf_get_axis_vector(daf; axis = "metacell", query_suffix, entries = [true, true, true, true]) ===
                       vector
-                @test get_axis_vector(daf; axis = "metacell", query_suffix, entries = ["M2", "M1", "M3", "M4"]) ==
+                @test daf_get_axis_vector(daf; axis = "metacell", query_suffix, entries = ["M2", "M1", "M3", "M4"]) ==
                       Float32[1.0, 0.0, 2.0, 3.0]
-                @test get_axis_vector(daf; axis = "metacell", query_suffix, entries = [true, false, true, true]) ==
+                @test daf_get_axis_vector(daf; axis = "metacell", query_suffix, entries = [true, false, true, true]) ==
                       Float32[0.0, 2.0, 3.0]
                 return nothing
             end
 
             nested_test("matrix") do
                 query_suffix = ":: linear_fraction % Abs"
-                matrix = get_axes_matrix(daf; rows_axis = "gene", columns_axis = "metacell", query_suffix)
-                @test get_axes_matrix(
+                matrix = daf_get_axes_matrix(daf; rows_axis = "gene", columns_axis = "metacell", query_suffix)
+                @test daf_get_axes_matrix(
                     daf;
                     rows_axis = "gene",
                     columns_axis = "metacell",
@@ -229,7 +229,7 @@ nested_test("data_sources") do
                     row_entries = ["A", "B", "C"],
                     column_entries = [1, 2, 3, 4],
                 ) === matrix
-                @test get_axes_matrix(
+                @test daf_get_axes_matrix(
                     daf;
                     rows_axis = "gene",
                     columns_axis = "metacell",
@@ -254,7 +254,7 @@ nested_test("data_sources") do
     nested_test("gene_expression") do
         nested_test("vector") do
             graph = points_graph()
-            fill_gene_expression!(x_axis_vector_fields(graph), daf; gene = "A")
+            daf_fill_gene_expression!(x_axis_vector_fields(graph), daf; gene = "A")
             @test graph.data.x.vector == Float32[0.1, 0.2, 0.3, 0.4]
             @test graph.configuration.x_axis.title == "A percent"
             @test graph.configuration.x_axis.scale.log_base == Log10Base
@@ -269,7 +269,7 @@ nested_test("data_sources") do
 
         nested_test("fraction") do
             graph = points_graph()
-            fill_gene_expression!(x_axis_vector_fields(graph), daf; gene = "A", percent = false)
+            daf_fill_gene_expression!(x_axis_vector_fields(graph), daf; gene = "A", percent = false)
             @test graph.configuration.x_axis.title == "A fraction"
             @test !graph.configuration.x_axis.scale.percent
             @test graph.configuration.x_axis.scale.ticks_digits === nothing
@@ -278,14 +278,14 @@ nested_test("data_sources") do
 
             # A log2 scale of percents keeps its exponents as they are.
             graph = points_graph()
-            fill_gene_expression!(x_axis_vector_fields(graph), daf; gene = "A", log_base = Log2Base)
+            daf_fill_gene_expression!(x_axis_vector_fields(graph), daf; gene = "A", log_base = Log2Base)
             @test graph.configuration.x_axis.scale.ticks_digits === nothing
             return nothing
         end
 
         nested_test("colors") do
             graph = points_graph()
-            fill_gene_expression!(points_colors_vector_fields(graph), daf; gene = "C")
+            daf_fill_gene_expression!(points_colors_vector_fields(graph), daf; gene = "C")
             @test graph.data.points.colors.vector == Float32[0.0, 0.1, 0.0, 0.1]
             @test graph.configuration.points.colors.title == "C percent"
             @test graph.configuration.points.colors.scale.percent
@@ -298,7 +298,7 @@ nested_test("data_sources") do
 
         nested_test("!regularization") do
             graph = points_graph()
-            @test_throws AssertionError fill_gene_expression!(
+            @test_throws AssertionError daf_fill_gene_expression!(
                 x_axis_vector_fields(graph),
                 daf;
                 gene = "A",
@@ -310,7 +310,7 @@ nested_test("data_sources") do
         nested_test("matrix") do
             nested_test("genes") do
                 graph = heatmap_graph()
-                fill_genes_expression_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2])
+                daf_fill_genes_expression_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2])
                 @test graph.data.entries.matrix == Float32[0.1 0.2 0.3 0.4; 0.4 0.3 0.2 0.1]
                 @test graph.data.rows.entities.names == ["A", "B"]
                 @test graph.data.columns.entities.names == ["M1", "M2", "M3", "M4"]
@@ -323,7 +323,7 @@ nested_test("data_sources") do
 
             nested_test("entries") do
                 graph = heatmap_graph()
-                fill_genes_expression_matrix!(entries_matrix_fields(graph), daf; entries = ["M1", "M3"])
+                daf_fill_genes_expression_matrix!(entries_matrix_fields(graph), daf; entries = ["M1", "M3"])
                 @test graph.data.entries.matrix == Float32[0.1 0.3; 0.4 0.2; 0.0 0.0]
                 @test graph.data.rows.entities.names == ["A", "B", "C"]
                 @test graph.data.columns.entities.names == ["M1", "M3"]
@@ -332,7 +332,7 @@ nested_test("data_sources") do
 
             nested_test("mask") do
                 graph = heatmap_graph()
-                fill_genes_expression_matrix!(
+                daf_fill_genes_expression_matrix!(
                     entries_matrix_fields(graph),
                     daf;
                     genes = [true, true, false],
@@ -347,7 +347,7 @@ nested_test("data_sources") do
             # Asking for everything takes no slice at all, so the matrix is used as the repository holds it.
             nested_test("all") do
                 graph = heatmap_graph()
-                fill_genes_expression_matrix!(entries_matrix_fields(graph), daf)
+                daf_fill_genes_expression_matrix!(entries_matrix_fields(graph), daf)
                 @test graph.data.entries.matrix == Float32[0.1 0.2 0.3 0.4; 0.4 0.3 0.2 0.1; 0.0 0.1 0.0 0.1]
                 @test graph.data.rows.entities.names == ["A", "B", "C"]
                 return nothing
@@ -357,7 +357,7 @@ nested_test("data_sources") do
 
     nested_test("axes_matrix") do
         graph = heatmap_graph()
-        fill_axes_matrix_data!(
+        daf_fill_axes_matrix_data!(
             entries_matrix_fields(graph),
             daf;
             rows_axis = "gene",
@@ -374,7 +374,7 @@ nested_test("data_sources") do
         @test graph.configuration.entries.colors.palette === nothing
 
         graph = heatmap_graph()
-        fill_axes_matrix_data!(
+        daf_fill_axes_matrix_data!(
             entries_matrix_fields(graph),
             daf;
             rows_axis = "gene",
@@ -390,7 +390,7 @@ nested_test("data_sources") do
         graph = heatmap_graph()
 
         nested_test("()") do
-            fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2], significant_fold = nothing)
+            daf_fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2], significant_fold = nothing)
             @test graph.data.entries.matrix[1, :] == Float32[0.5, 1.0, 1.0, 2.0]
             @test graph.data.entries.matrix[2, :] == Float32[2.0, 1.0, 1.0, 0.5]
             @test schema_hover_lines_texts(graph.data.cells.hover_lines)[1, 1] ==
@@ -407,20 +407,20 @@ nested_test("data_sources") do
         # The folds of both genes reach 1 and no further, so both are significant at the default 1, and pruned entirely
         # at 1.5.
         nested_test("significant") do
-            fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2])
+            daf_fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2])
             @test graph.data.entries.matrix[1, :] == Float32[0.5, 1.0, 1.0, 2.0]
             return nothing
         end
 
         nested_test("insignificant") do
-            fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2], significant_fold = 1.5)
+            daf_fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2], significant_fold = 1.5)
             @test all(graph.data.entries.matrix .== 1)
             return nothing
         end
 
         # A subset of the entries has the median of its own entries.
         nested_test("entries") do
-            fill_genes_fold_matrix!(
+            daf_fill_genes_fold_matrix!(
                 entries_matrix_fields(graph),
                 daf;
                 genes = [1, 2],
@@ -429,27 +429,27 @@ nested_test("data_sources") do
             )
             @test graph.data.entries.matrix[1, :] == Float32[0.5, 2.0]
 
-            fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2], entries = [1, 4])
+            daf_fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2], entries = [1, 4])
             @test graph.data.entries.matrix[1, :] == Float32[0.5, 2.0]
 
             ratio_per_gene_per_entry = graph.data.entries.matrix
-            fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2], entries = [1, 4])
+            daf_fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2], entries = [1, 4])
             @test graph.data.entries.matrix === ratio_per_gene_per_entry
 
-            @test get_genes_fold_matrix(daf; genes = [1, 2], entries = [1, 4]) ===
-                  get_genes_fold_matrix(daf; genes = [1, 2], entries = [1, 4])
+            @test daf_get_genes_fold_matrix(daf; genes = [1, 2], entries = [1, 4]) ===
+                  daf_get_genes_fold_matrix(daf; genes = [1, 2], entries = [1, 4])
             return nothing
         end
 
         # The folds of all the entries are a cached query, so a repeated get of dense folds returns the same folds.
         nested_test("cached") do
-            @test get_genes_fold_matrix(daf; significant_fold = nothing) ===
-                  get_genes_fold_matrix(daf; significant_fold = nothing)
+            @test daf_get_genes_fold_matrix(daf; significant_fold = nothing) ===
+                  daf_get_genes_fold_matrix(daf; significant_fold = nothing)
             return nothing
         end
 
         nested_test("!minimal_fold") do
-            @test_throws "minimal_fold: 2.0 is above the significant_fold: 1.5" fill_genes_fold_matrix!(
+            @test_throws "minimal_fold: 2.0 is above the significant_fold: 1.5" daf_fill_genes_fold_matrix!(
                 entries_matrix_fields(graph),
                 daf;
                 genes = [1, 2],
@@ -460,13 +460,13 @@ nested_test("data_sources") do
         end
 
         nested_test("max_fold") do
-            fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2], max_fold = 2)
+            daf_fill_genes_fold_matrix!(entries_matrix_fields(graph), daf; genes = [1, 2], max_fold = 2)
             @test graph.configuration.entries.colors.scale.minimum == 0.25
             return nothing
         end
 
         nested_test("!max_fold") do
-            @test_throws AssertionError fill_genes_fold_matrix!(
+            @test_throws AssertionError daf_fill_genes_fold_matrix!(
                 entries_matrix_fields(graph),
                 daf;
                 genes = [1, 2],
@@ -478,7 +478,7 @@ nested_test("data_sources") do
 
     nested_test("umap") do
         graph = points_graph()
-        fill_umap!(x_axis_vector_fields(graph), daf; coordinate = "x")
+        daf_fill_umap!(x_axis_vector_fields(graph), daf; coordinate = "x")
         @test graph.data.x.vector == Float32[0.0, 1.0, 2.0, 3.0]
         @test graph.configuration.x_axis.title == "umap_x"
         @test graph.configuration.x_axis.position == EdgePosition
@@ -489,7 +489,7 @@ nested_test("data_sources") do
         # A UMAP coordinate is the arbitrary output of the projection, so it says nothing in a hover.
         @test isempty(graph.data.points.entities.hover_lines)
 
-        fill_umap!(y_axis_vector_fields(graph), daf; coordinate = "y")
+        daf_fill_umap!(y_axis_vector_fields(graph), daf; coordinate = "y")
         @test graph.data.y.vector == Float32[3.0, 2.0, 1.0, 0.0]
         return nothing
     end
@@ -522,10 +522,11 @@ nested_test("data_sources") do
         # The types have a `color` vector, so the palette uses it, in the order of the type axis. An entry with no type
         # is given a color of its own, so that it is still drawn.
         nested_test("colors") do
-            @test get_category_colors(daf; axis = "type") ==
+            @test daf_get_category_colors(daf; axis = "type") ==
                   Dict("X" => "red", "Y" => "blue", "" => EMPTY_CATEGORY_COLOR)
-            @test get_category_colors(daf; axis = "type", empty_color = nothing) == Dict("X" => "red", "Y" => "blue")
-            @test collect(keys(get_category_colors(daf; axis = "type"))) == ["Y", "X", ""]
+            @test daf_get_category_colors(daf; axis = "type", empty_color = nothing) ==
+                  Dict("X" => "red", "Y" => "blue")
+            @test collect(keys(daf_get_category_colors(daf; axis = "type"))) == ["Y", "X", ""]
             @test get_type_colors(daf; empty_color = nothing) == Dict("X" => "red", "Y" => "blue")
             return nothing
         end
@@ -561,7 +562,7 @@ nested_test("data_sources") do
         # The palette of a generic category is of the axis named after its property, unless told otherwise.
         nested_test("generic") do
             graph = points_graph()
-            fill_category!(points_colors_vector_fields(graph), daf; axis = "metacell", property = "type")
+            daf_fill_category!(points_colors_vector_fields(graph), daf; axis = "metacell", property = "type")
             @test graph.data.points.colors.vector == ["X", "X", "Y", "Y"]
             @test Dict(palette_pairs(graph.configuration.points.colors.palette)) == get_type_colors(daf)
             @test graph.configuration.points.colors.title == "type"
@@ -571,14 +572,14 @@ nested_test("data_sources") do
         nested_test("axes") do
             # The `type` axis is a type axis without a scalar saying so.
             nested_test("()") do
-                @test get_type_axes(daf; axis = "metacell") == ["type"]
-                @test get_type_axes(daf; axis = "block") == ["type"]
+                @test daf_get_type_axes(daf; axis = "metacell") == ["type"]
+                @test daf_get_type_axes(daf; axis = "block") == ["type"]
                 return nothing
             end
 
             nested_test("!type") do
                 set_scalar!(daf, "type_is_type", false)
-                @test get_type_axes(daf; axis = "metacell") == String[]
+                @test daf_get_type_axes(daf; axis = "metacell") == String[]
                 return nothing
             end
 
@@ -587,22 +588,22 @@ nested_test("data_sources") do
                 add_axis!(daf, "manual", ["P", "Q"])
                 set_vector!(daf, "metacell", "manual", ["P", "Q", "Q", "P"])
                 set_scalar!(daf, "manual_is_type", true)
-                @test get_type_axes(daf; axis = "metacell") == ["manual", "type"]
-                @test get_type_axes(daf; axis = "block") == ["type"]
+                @test daf_get_type_axes(daf; axis = "metacell") == ["manual", "type"]
+                @test daf_get_type_axes(daf; axis = "block") == ["type"]
                 return nothing
             end
 
             nested_test("unmarked") do
                 add_axis!(daf, "manual", ["P", "Q"])
                 set_vector!(daf, "metacell", "manual", ["P", "Q", "Q", "P"])
-                @test get_type_axes(daf; axis = "metacell") == ["type"]
+                @test daf_get_type_axes(daf; axis = "metacell") == ["type"]
                 return nothing
             end
 
             nested_test("!bool") do
                 add_axis!(daf, "manual", ["P", "Q"])
                 set_scalar!(daf, "manual_is_type", 1)
-                @test_throws "the scalar: manual_is_type is not a Bool: 1" get_type_axes(daf; axis = "metacell")
+                @test_throws "the scalar: manual_is_type is not a Bool: 1" daf_get_type_axes(daf; axis = "metacell")
                 return nothing
             end
 
@@ -613,20 +614,20 @@ nested_test("data_sources") do
 
                 nested_test("()") do
                     set_scalar!(daf, "system_is_type_group", true)
-                    @test get_type_group_axes(daf; type_axis = "type") == ["system"]
-                    @test get_category_vector(daf; axis = "metacell", property = "system", via = ["type"]) ==
+                    @test daf_get_type_group_axes(daf; type_axis = "type") == ["system"]
+                    @test daf_get_category_vector(daf; axis = "metacell", property = "system", via = ["type"]) ==
                           ["S1", "S1", "S2", "S2"]
                     return nothing
                 end
 
                 nested_test("unmarked") do
-                    @test get_type_group_axes(daf; type_axis = "type") == String[]
+                    @test daf_get_type_group_axes(daf; type_axis = "type") == String[]
                     return nothing
                 end
 
                 nested_test("!marked") do
                     set_scalar!(daf, "system_is_type_group", false)
-                    @test get_type_group_axes(daf; type_axis = "type") == String[]
+                    @test daf_get_type_group_axes(daf; type_axis = "type") == String[]
                     return nothing
                 end
 
@@ -636,7 +637,7 @@ nested_test("data_sources") do
                     add_axis!(daf, "system", ["S1", "X"])
                     set_vector!(daf, "type", "system", ["X", "S1"]; overwrite = true)
                     set_scalar!(daf, "system_is_type_group", true)
-                    @test (@test_logs (:warn, r"the type: X of the system: S1") get_type_group_axes(
+                    @test (@test_logs (:warn, r"the type: X of the system: S1") daf_get_type_group_axes(
                         daf;
                         type_axis = "type",
                     )) == ["system"]
@@ -652,34 +653,34 @@ nested_test("data_sources") do
             set_vector!(daf, "type", "system", ["S2", "S1"])
 
             nested_test("()") do
-                @test get_focused_type_vector(
+                @test daf_get_focused_type_vector(
                     daf;
                     axis = "metacell",
                     type_axis = "type",
                     group_axis = "system",
                     group = "S1",
                 ) == ["X", "X", "S2", "S2"]
-                @test get_focused_type_vector(
+                @test daf_get_focused_type_vector(
                     daf;
                     axis = "metacell",
                     type_axis = "type",
                     group_axis = "system",
                     group = "S1",
-                ) === get_focused_type_vector(
+                ) === daf_get_focused_type_vector(
                     daf;
                     axis = "metacell",
                     type_axis = "type",
                     group_axis = "system",
                     group = "S1",
                 )
-                colors = get_focused_type_colors(daf; type_axis = "type", group_axis = "system", group = "S1")
+                colors = daf_get_focused_type_colors(daf; type_axis = "type", group_axis = "system", group = "S1")
                 @test collect(keys(colors)) == ["X", "S2", ""]
                 @test colors == Dict("X" => "red", "S2" => EMPTY_CATEGORY_COLOR, "" => EMPTY_CATEGORY_COLOR)
                 return nothing
             end
 
             nested_test("color_other_groups") do
-                @test get_focused_type_colors(
+                @test daf_get_focused_type_colors(
                     daf;
                     type_axis = "type",
                     group_axis = "system",
@@ -691,7 +692,7 @@ nested_test("data_sources") do
             end
 
             nested_test("via") do
-                @test get_focused_type_vector(
+                @test daf_get_focused_type_vector(
                     daf;
                     axis = "metacell",
                     type_axis = "type",
@@ -704,7 +705,7 @@ nested_test("data_sources") do
 
             nested_test("fill") do
                 graph = points_graph()
-                fill_focused_type!(
+                daf_fill_focused_type!(
                     points_colors_vector_fields(graph),
                     daf;
                     axis = "metacell",
@@ -723,7 +724,7 @@ nested_test("data_sources") do
             end
 
             nested_test("!group") do
-                @test_throws "unknown system: S3" get_focused_type_vector(
+                @test_throws "unknown system: S3" daf_get_focused_type_vector(
                     daf;
                     axis = "metacell",
                     type_axis = "type",
@@ -738,7 +739,7 @@ nested_test("data_sources") do
             nested_test("ambiguous") do
                 add_axis!(daf, "lineage", ["L1", "Y"])
                 set_vector!(daf, "type", "lineage", ["L1", "Y"])
-                @test get_focused_type_vector(
+                @test daf_get_focused_type_vector(
                     daf;
                     axis = "metacell",
                     type_axis = "type",
@@ -746,7 +747,7 @@ nested_test("data_sources") do
                     group = "L1",
                 ) == ["Y", "Y", "Y", "Y"]
                 @test collect(
-                    keys(get_focused_type_colors(daf; type_axis = "type", group_axis = "lineage", group = "L1")),
+                    keys(daf_get_focused_type_colors(daf; type_axis = "type", group_axis = "lineage", group = "L1")),
                 ) == ["Y", ""]
                 return nothing
             end
@@ -757,7 +758,7 @@ nested_test("data_sources") do
         nested_test("global_flow_order") do
             set_vector!(daf, "type", "global_flow_order", UInt32[5, 9])
             graph = heatmap_graph()
-            fill_global_flow_order!(columns_groups_vector_data_fields(graph), daf)
+            daf_fill_global_flow_order!(columns_groups_vector_data_fields(graph), daf)
             @test graph.data.columns.arrangement.groups.vector == UInt32[9, 9, 5, 5]
             @test graph.data.columns.entities.names == ["M1", "M2", "M3", "M4"]
             return nothing
@@ -780,7 +781,7 @@ nested_test("data_sources") do
             fill_block!(columns_annotations_colors_vector_fields(graph; index), daf)
             annotation = graph.data.columns.annotations[1]
             @test annotation.values.vector == ["B1", "B1", "B2", "B2"]
-            @test Dict(palette_pairs(annotation.colors.palette)) == get_category_colors(daf; axis = "block")
+            @test Dict(palette_pairs(annotation.colors.palette)) == daf_get_category_colors(daf; axis = "block")
             @test annotation.colors.title == "block"
             @test !annotation.colors.legend.show
             return nothing
@@ -789,12 +790,13 @@ nested_test("data_sources") do
         # The blocks have no `color` vector, so each block is given a computed color of its own, and an entry with no
         # block is given a color which is not one of them.
         nested_test("colors") do
-            color_per_block = get_category_colors(daf; axis = "block")
+            color_per_block = daf_get_category_colors(daf; axis = "block")
             @test collect(keys(color_per_block)) == ["B1", "B2", ""]
             @test color_per_block["B1"] != color_per_block["B2"]
             @test color_per_block[""] == EMPTY_CATEGORY_COLOR
-            @test collect(keys(get_category_colors(daf; axis = "block", empty_color = nothing))) == ["B1", "B2"]
-            @test collect(keys(get_category_colors(daf; axis = "block", empty_value = "none"))) == ["B1", "B2", "none"]
+            @test collect(keys(daf_get_category_colors(daf; axis = "block", empty_color = nothing))) == ["B1", "B2"]
+            @test collect(keys(daf_get_category_colors(daf; axis = "block", empty_value = "none"))) ==
+                  ["B1", "B2", "none"]
             @test get_block_colors(daf) == color_per_block
             return nothing
         end
@@ -804,7 +806,12 @@ nested_test("data_sources") do
     nested_test("named_entries") do
         nested_test("vector") do
             graph = heatmap_graph()
-            fill_genes_expression_matrix!(entries_matrix_fields(graph), daf; genes = ["A", "C"], entries = ["M2", "M4"])
+            daf_fill_genes_expression_matrix!(
+                entries_matrix_fields(graph),
+                daf;
+                genes = ["A", "C"],
+                entries = ["M2", "M4"],
+            )
             fill_block!(columns_annotations_colors_vector_fields(graph; index = add_columns_annotation!(graph)), daf)
             @test graph.data.columns.annotations[1].values.vector == ["B1", "B2"]
             @test graph.data.columns.entities.names == ["M2", "M4"]
@@ -818,7 +825,7 @@ nested_test("data_sources") do
                 name_per_row = ["C", "A"],
                 name_per_column = ["M3", "M1"],
             )
-            fill_genes_expression_matrix!(entries_matrix_fields(graph), daf)
+            daf_fill_genes_expression_matrix!(entries_matrix_fields(graph), daf)
             @test graph.data.entries.matrix == Float32[0.0 0.0; 0.3 0.1]
             @test graph.data.rows.entities.names == ["C", "A"]
             @test graph.data.columns.entities.names == ["M3", "M1"]
@@ -828,7 +835,7 @@ nested_test("data_sources") do
         # Given entries are used as they are, and must be the entries the entities are already named after.
         nested_test("given") do
             graph = points_graph()
-            fill_axis_names_data!(points_entities(graph), daf; axis = "metacell", entries = ["M3", "M4"])
+            daf_fill_axis_names_data!(points_entities(graph), daf; axis = "metacell", entries = ["M3", "M4"])
             fill_block!(points_colors_vector_fields(graph), daf; entries = ["M3", "M4"])
             @test graph.data.points.colors.vector == ["B2", "B2"]
             @test graph.data.points.entities.names == ["M3", "M4"]
@@ -837,7 +844,7 @@ nested_test("data_sources") do
 
         nested_test("!given") do
             graph = points_graph()
-            fill_axis_names_data!(points_entities(graph), daf; axis = "metacell", entries = ["M1", "M2"])
+            daf_fill_axis_names_data!(points_entities(graph), daf; axis = "metacell", entries = ["M1", "M2"])
             @test_throws "the entities already have other names" fill_block!(
                 points_colors_vector_fields(graph),
                 daf;
@@ -849,8 +856,8 @@ nested_test("data_sources") do
         nested_test("different") do
             graph = points_graph()
             other = points_graph()
-            fill_axis_names_data!(points_entities(graph), daf; axis = "metacell", entries = ["M1", "M2"])
-            fill_axis_names_data!(points_entities(other), daf; axis = "metacell", entries = ["M3", "M4"])
+            daf_fill_axis_names_data!(points_entities(graph), daf; axis = "metacell", entries = ["M1", "M2"])
+            daf_fill_axis_names_data!(points_entities(other), daf; axis = "metacell", entries = ["M3", "M4"])
             @test_throws "the sinks have entities with different names" fill_block!(
                 (points_colors_vector_fields(graph), points_colors_vector_fields(other)),
                 daf,
@@ -865,7 +872,7 @@ nested_test("data_sources") do
         nested_test("generic") do
             graph = heatmap_graph()
             index = add_rows_annotation!(graph)
-            fill_boolean!(
+            daf_fill_boolean!(
                 rows_annotations_colors_vector_fields(graph; index),
                 daf;
                 axis = "gene",
@@ -1030,7 +1037,7 @@ nested_test("data_sources") do
 
         nested_test("generic") do
             graph = points_graph()
-            fill_size!(points_colors_vector_fields(graph), daf; axis = "metacell", property = "n_cells")
+            daf_fill_size!(points_colors_vector_fields(graph), daf; axis = "metacell", property = "n_cells")
             @test graph.data.points.colors.vector == UInt32[10, 20, 30, 40]
             @test schema_hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
                   "n_cells: 10 (<sub>10</sub>1.00)"
@@ -1049,8 +1056,8 @@ nested_test("data_sources") do
         nested_test("means") do
             nested_test("blocks") do
                 graph = points_graph()
-                fill_mean_cells_per_metacell!(x_axis_vector_fields(graph), daf; axis = "block")
-                fill_mean_total_UMIs_per_metacell!(y_axis_vector_fields(graph), daf; axis = "block")
+                daf_fill_mean_cells_per_metacell!(x_axis_vector_fields(graph), daf; axis = "block")
+                daf_fill_mean_total_UMIs_per_metacell!(y_axis_vector_fields(graph), daf; axis = "block")
                 @test graph.data.x.vector == Float32[15.0, 35.0]
                 @test graph.data.y.vector == Float32[150.0, 350.0]
                 @test schema_hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
@@ -1058,20 +1065,20 @@ nested_test("data_sources") do
                       "mean UMIs per metacell: 150.0 (<sub>10</sub>2.18)"
                 @test graph.configuration.x_axis.title == "mean cells per metacell"
                 @test graph.configuration.y_axis.title == "mean UMIs per metacell"
-                @test get_mean_cells_per_metacell_vector(daf; entries = ["B2"]) ===
-                      get_mean_cells_per_metacell_vector(daf; entries = ["B2"])
-                @test get_mean_total_UMIs_per_metacell_vector(daf; entries = ["B2"]) ===
-                      get_mean_total_UMIs_per_metacell_vector(daf; entries = ["B2"])
+                @test daf_get_mean_cells_per_metacell_vector(daf; entries = ["B2"]) ===
+                      daf_get_mean_cells_per_metacell_vector(daf; entries = ["B2"])
+                @test daf_get_mean_total_UMIs_per_metacell_vector(daf; entries = ["B2"]) ===
+                      daf_get_mean_total_UMIs_per_metacell_vector(daf; entries = ["B2"])
                 return nothing
             end
 
             nested_test("metacells") do
                 graph = points_graph()
-                fill_mean_total_UMIs_per_cell!(points_colors_vector_fields(graph), daf)
+                daf_fill_mean_total_UMIs_per_cell!(points_colors_vector_fields(graph), daf)
                 @test graph.data.points.colors.vector == Float32[10.0, 10.0, 10.0, 10.0]
                 @test graph.configuration.points.colors.title == "mean UMIs per cell"
-                @test get_mean_total_UMIs_per_cell_vector(daf; entries = ["M1"]) ===
-                      get_mean_total_UMIs_per_cell_vector(daf; entries = ["M1"])
+                @test daf_get_mean_total_UMIs_per_cell_vector(daf; entries = ["M1"]) ===
+                      daf_get_mean_total_UMIs_per_cell_vector(daf; entries = ["M1"])
                 return nothing
             end
         end
@@ -1084,25 +1091,25 @@ nested_test("data_sources") do
         @test function_default(fill_n_cells!, :log_base) == Log10Base
         @test function_default(fill_is_lateral!, :show_legend) == false
         @test function_default(fill_type!, :show_legend) == true
-        @test function_default(fill_gene_expression!, :log_base) == Log10Base
-        @test function_default(fill_gene_expression!, :percent) == true
-        @test function_default(fill_genes_expression_matrix!, :percent) == true
-        @test function_default(fill_mean_cells_per_metacell!, :log_base) == Log10Base
-        @test function_default(fill_boolean!, :show_legend) == false
+        @test function_default(daf_fill_gene_expression!, :log_base) == Log10Base
+        @test function_default(daf_fill_gene_expression!, :percent) == true
+        @test function_default(daf_fill_genes_expression_matrix!, :percent) == true
+        @test function_default(daf_fill_mean_cells_per_metacell!, :log_base) == Log10Base
+        @test function_default(daf_fill_boolean!, :show_legend) == false
         return nothing
     end
 
     nested_test("gene_selection") do
         set_vector!(daf, "gene", "marker_rank", UInt32[1, 2, typemax(UInt32)])
         set_vector!(daf, "gene", "is_skeleton", [true, false, true])
-        @test get_top_marker_gene_indices(daf; markers_count = 100) == [1, 2]
-        @test get_top_marker_gene_indices(daf; markers_count = 1) == [1]
-        @test get_skeleton_gene_indices(daf) == [1, 3]
+        @test daf_get_top_marker_gene_indices(daf; markers_count = 100) == [1, 2]
+        @test daf_get_top_marker_gene_indices(daf; markers_count = 1) == [1]
+        @test daf_get_skeleton_gene_indices(daf) == [1, 3]
 
         # The gene lists are cached queries, so a repeated get returns the same vector.
-        @test get_top_marker_gene_indices(daf; markers_count = 1) ===
-              get_top_marker_gene_indices(daf; markers_count = 1)
-        @test get_skeleton_gene_indices(daf) === get_skeleton_gene_indices(daf)
+        @test daf_get_top_marker_gene_indices(daf; markers_count = 1) ===
+              daf_get_top_marker_gene_indices(daf; markers_count = 1)
+        @test daf_get_skeleton_gene_indices(daf) === daf_get_skeleton_gene_indices(daf)
 
         set_matrix!(
             daf,
@@ -1111,13 +1118,14 @@ nested_test("data_sources") do
             "correlation_between_markers",
             Float32[1.0 0.5 -0.3; 0.5 1.0 0.2; -0.3 0.2 1.0],
         )
-        @test get_gene_markers_correlation_vector(daf; gene = "A") == Float32[1.0, 0.5, -0.3]
-        @test get_most_correlated_gene_indices(daf; gene = "A", genes_count = 100) == [2]
-        @test get_most_correlated_gene_indices(daf; gene = "A", genes_count = 100, is_anti_correlated = true) == [3]
-        @test get_most_correlated_gene_indices(daf; gene = "B", genes_count = 100) == [1, 3]
-        @test get_most_correlated_gene_indices(daf; gene = "B", genes_count = 1) == [1]
-        @test get_most_correlated_gene_indices(daf; gene = "B", genes_count = 100, is_anti_correlated = true) == Int[]
-        @test get_gene_markers_correlation_vector(daf; gene = "B") == Float32[0.5, 1.0, 0.2]
+        @test daf_get_gene_markers_correlation_vector(daf; gene = "A") == Float32[1.0, 0.5, -0.3]
+        @test daf_get_most_correlated_gene_indices(daf; gene = "A", genes_count = 100) == [2]
+        @test daf_get_most_correlated_gene_indices(daf; gene = "A", genes_count = 100, is_anti_correlated = true) == [3]
+        @test daf_get_most_correlated_gene_indices(daf; gene = "B", genes_count = 100) == [1, 3]
+        @test daf_get_most_correlated_gene_indices(daf; gene = "B", genes_count = 1) == [1]
+        @test daf_get_most_correlated_gene_indices(daf; gene = "B", genes_count = 100, is_anti_correlated = true) ==
+              Int[]
+        @test daf_get_gene_markers_correlation_vector(daf; gene = "B") == Float32[0.5, 1.0, 0.2]
         return nothing
     end
 
@@ -1125,15 +1133,16 @@ nested_test("data_sources") do
     nested_test("pertinent_markers") do
         set_vector!(daf, "gene", "is_marker", [true, true, false])
         set_vector!(daf, "gene", "is_lateral", [false, true, false])
-        @test get_is_pertinent_marker_vector(daf) == [true, false, false]
-        @test get_is_pertinent_marker_vector(daf; entries = ["A", "B"]) == [true, false]
-        @test get_pertinent_marker_gene_indices(daf) == [1]
-        @test get_pertinent_marker_gene_indices(daf) === get_pertinent_marker_gene_indices(daf)
+        @test daf_get_is_pertinent_marker_vector(daf) == [true, false, false]
+        @test daf_get_is_pertinent_marker_vector(daf; entries = ["A", "B"]) == [true, false]
+        @test daf_get_pertinent_marker_gene_indices(daf) == [1]
+        @test daf_get_pertinent_marker_gene_indices(daf) === daf_get_pertinent_marker_gene_indices(daf)
 
         add_axis!(daf, "module", ["P", "Q"])
         set_vector!(daf, "module", "gene", ["A", ""])
-        @test get_is_pertinent_marker_vector(daf; axis = "module", via = ["gene"]) == [true, false]
-        @test get_is_pertinent_marker_vector(daf; axis = "module", via = ["gene"], empty_value = true) == [true, true]
+        @test daf_get_is_pertinent_marker_vector(daf; axis = "module", via = ["gene"]) == [true, false]
+        @test daf_get_is_pertinent_marker_vector(daf; axis = "module", via = ["gene"], empty_value = true) ==
+              [true, true]
         return nothing
     end
 
@@ -1163,7 +1172,7 @@ nested_test("data_sources") do
 
         # Gene C has only 10 UMIs in both groups, fewer than the 40 of `MIN_SIGNIFICANT_GENE_UMIS`.
         nested_test("()") do
-            report = get_differential_expression_report(daf; x_entries = ["M1", "M2"], y_entries = ["M3", "M4"])
+            report = daf_get_differential_expression_report(daf; x_entries = ["M1", "M2"], y_entries = ["M3", "M4"])
             @test report.gene == ["A", "B"]
             @test report.x_UMIs == x_UMIs[1:2]
             @test report.y_UMIs == y_UMIs[1:2]
@@ -1173,13 +1182,14 @@ nested_test("data_sources") do
             @test report.q_value == q_value[1:2]
             @test report.is_lateral == [false, true]
             @test is_read_only_array(report.fold)
-            @test get_differential_expression_report(daf; x_entries = ["M1", "M2"], y_entries = ["M3", "M4"]) === report
+            @test daf_get_differential_expression_report(daf; x_entries = ["M1", "M2"], y_entries = ["M3", "M4"]) ===
+                  report
             return nothing
         end
 
         # The q values are corrected over all the genes, so they don't change when fewer genes are reported.
         nested_test("genes") do
-            report = get_differential_expression_report(
+            report = daf_get_differential_expression_report(
                 daf;
                 x_entries = [true, true, false, false],
                 y_entries = [3, 4],
@@ -1194,15 +1204,15 @@ nested_test("data_sources") do
 
         # The UMIs of each gene, pooled over some of the metacells (all of them by default).
         nested_test("pooled_UMIs") do
-            @test get_pooled_UMIs_vector(daf) == UInt64[100, 100, 10]
-            @test get_pooled_UMIs_vector(daf; pooled_entries = ["M1", "M4"], entries = ["C", "A"]) == UInt64[5, 50]
-            @test get_pooled_UMIs_vector(daf; pooled_entries = [true, false, false, true]) == UInt64[50, 50, 5]
-            @test get_pooled_UMIs_vector(daf; entries = ["C", "A"]) == UInt64[10, 100]
+            @test daf_get_pooled_UMIs_vector(daf) == UInt64[100, 100, 10]
+            @test daf_get_pooled_UMIs_vector(daf; pooled_entries = ["M1", "M4"], entries = ["C", "A"]) == UInt64[5, 50]
+            @test daf_get_pooled_UMIs_vector(daf; pooled_entries = [true, false, false, true]) == UInt64[50, 50, 5]
+            @test daf_get_pooled_UMIs_vector(daf; entries = ["C", "A"]) == UInt64[10, 100]
 
             # A repeated get returns the same vector, pooled over all the metacells or some of them.
-            @test get_pooled_UMIs_vector(daf) === get_pooled_UMIs_vector(daf)
-            @test get_pooled_UMIs_vector(daf; pooled_entries = ["M1", "M4"], entries = ["C", "A"]) ===
-                  get_pooled_UMIs_vector(daf; pooled_entries = ["M1", "M4"], entries = ["C", "A"])
+            @test daf_get_pooled_UMIs_vector(daf) === daf_get_pooled_UMIs_vector(daf)
+            @test daf_get_pooled_UMIs_vector(daf; pooled_entries = ["M1", "M4"], entries = ["C", "A"]) ===
+                  daf_get_pooled_UMIs_vector(daf; pooled_entries = ["M1", "M4"], entries = ["C", "A"])
             return nothing
         end
 
@@ -1214,9 +1224,9 @@ nested_test("data_sources") do
                 0 5 0 5
             ])
             set_matrix!(daf, "gene", "metacell", "UMIs", sparse_UMIs; overwrite = true)
-            @test get_pooled_UMIs_vector(daf) == UInt64[100, 100, 10]
-            @test get_pooled_UMIs_vector(daf; pooled_entries = ["M1", "M4"], entries = ["C", "A"]) == UInt64[5, 50]
-            report = get_differential_expression_report(daf; x_entries = ["M1", "M2"], y_entries = ["M3", "M4"])
+            @test daf_get_pooled_UMIs_vector(daf) == UInt64[100, 100, 10]
+            @test daf_get_pooled_UMIs_vector(daf; pooled_entries = ["M1", "M4"], entries = ["C", "A"]) == UInt64[5, 50]
+            report = daf_get_differential_expression_report(daf; x_entries = ["M1", "M2"], y_entries = ["M3", "M4"])
             @test report.x_UMIs == x_UMIs[1:2]
             @test report.y_UMIs == y_UMIs[1:2]
             return nothing
@@ -1224,15 +1234,15 @@ nested_test("data_sources") do
 
         # The fraction of each gene, pooled over some of the metacells, is the report's fraction of its group.
         nested_test("pooled_fraction") do
-            @test get_pooled_fraction_vector(daf; pooled_entries = ["M1", "M2"]) == x_fraction
-            @test get_pooled_fraction_vector(daf; pooled_entries = [3, 4], entries = ["B"]) == y_fraction[2:2]
-            @test get_pooled_fraction_vector(daf; pooled_entries = [3, 4], entries = ["B"]) ===
-                  get_pooled_fraction_vector(daf; pooled_entries = [3, 4], entries = ["B"])
+            @test daf_get_pooled_fraction_vector(daf; pooled_entries = ["M1", "M2"]) == x_fraction
+            @test daf_get_pooled_fraction_vector(daf; pooled_entries = [3, 4], entries = ["B"]) == y_fraction[2:2]
+            @test daf_get_pooled_fraction_vector(daf; pooled_entries = [3, 4], entries = ["B"]) ===
+                  daf_get_pooled_fraction_vector(daf; pooled_entries = [3, 4], entries = ["B"])
             return nothing
         end
 
         nested_test("!x") do
-            @test_throws "the X entries of the metacell are empty" get_differential_expression_report(
+            @test_throws "the X entries of the metacell are empty" daf_get_differential_expression_report(
                 daf;
                 x_entries = String[],
                 y_entries = ["M3", "M4"],
@@ -1241,7 +1251,7 @@ nested_test("data_sources") do
         end
 
         nested_test("shared") do
-            @test_throws "the X and Y entries share the metacell: M2" get_differential_expression_report(
+            @test_throws "the X and Y entries share the metacell: M2" daf_get_differential_expression_report(
                 daf;
                 x_entries = ["M1", "M2"],
                 y_entries = ["M2", "M3"],
@@ -1263,7 +1273,7 @@ nested_test("data_sources") do
             nested_test("()") do
                 report = get_differential_expression_report_of_UMIs(; UMIs_data...)
                 @test report ==
-                      get_differential_expression_report(daf; x_entries = ["M1", "M2"], y_entries = ["M3", "M4"])
+                      daf_get_differential_expression_report(daf; x_entries = ["M1", "M2"], y_entries = ["M3", "M4"])
                 return nothing
             end
 
@@ -1292,11 +1302,11 @@ nested_test("data_sources") do
         set_matrix!(daf, "metacell", "block", "is_in_environment", [true false; true false; true true; false true])
 
         nested_test("categories") do
-            @test get_is_in_categories_vector(daf; axis = "metacell", property = "type", categories = ["X"]) ==
+            @test daf_get_is_in_categories_vector(daf; axis = "metacell", property = "type", categories = ["X"]) ==
                   [true, true, false, false]
-            @test get_is_in_categories_vector(daf; axis = "block", property = "type", categories = ["X", "Y"]) ==
+            @test daf_get_is_in_categories_vector(daf; axis = "block", property = "type", categories = ["X", "Y"]) ==
                   [true, true]
-            @test_throws "unknown type: Z" get_is_in_categories_vector(
+            @test_throws "unknown type: Z" daf_get_is_in_categories_vector(
                 daf;
                 axis = "metacell",
                 property = "type",
@@ -1306,18 +1316,18 @@ nested_test("data_sources") do
         end
 
         nested_test("neighborhood") do
-            @test get_is_in_neighborhood_vector(daf; axis = "block", block = "B1") == [true, false]
-            @test get_is_in_neighborhood_vector(daf; block = "B1") == [true, true, false, false]
-            @test get_is_in_neighborhood_vector(daf; block = "B2") == [true, true, true, true]
+            @test daf_get_is_in_neighborhood_vector(daf; axis = "block", block = "B1") == [true, false]
+            @test daf_get_is_in_neighborhood_vector(daf; block = "B1") == [true, true, false, false]
+            @test daf_get_is_in_neighborhood_vector(daf; block = "B2") == [true, true, true, true]
             return nothing
         end
 
         nested_test("environment") do
-            @test get_is_in_environment_vector(daf; block = "B1") == [true, true, true, false]
+            @test daf_get_is_in_environment_vector(daf; block = "B1") == [true, true, true, false]
             add_axis!(daf, "cell", ["C1", "C2"])
             set_vector!(daf, "cell", "metacell", ["M1", "M4"])
-            @test get_is_in_environment_vector(daf; axis = "cell", block = "B1") == [true, false]
-            @test_throws "an environment is a set of metacells" get_is_in_environment_vector(
+            @test daf_get_is_in_environment_vector(daf; axis = "cell", block = "B1") == [true, false]
+            @test_throws "an environment is a set of metacells" daf_get_is_in_environment_vector(
                 daf;
                 axis = "block",
                 block = "B1",
@@ -1328,9 +1338,9 @@ nested_test("data_sources") do
         # Masks combine, and pick the entries of another data source.
         nested_test("entries") do
             is_shown_per_metacell =
-                get_is_in_categories_vector(daf; axis = "metacell", property = "type", categories = ["Y"]) .&
-                get_is_in_environment_vector(daf; block = "B1")
-            @test get_axis_entries_vector(daf; axis = "metacell", entries = is_shown_per_metacell) == ["M3"]
+                daf_get_is_in_categories_vector(daf; axis = "metacell", property = "type", categories = ["Y"]) .&
+                daf_get_is_in_environment_vector(daf; block = "B1")
+            @test daf_get_axis_entries_vector(daf; axis = "metacell", entries = is_shown_per_metacell) == ["M3"]
             return nothing
         end
 
@@ -1370,8 +1380,8 @@ nested_test("data_sources") do
 
         nested_test("()") do
             graph = points_graph()
-            fill_gene_correlation!(points_entities(graph), base_daf; gene = "A", title = "base correlation")
-            fill_gene_correlation!(points_entities(graph), daf; gene = "A")
+            daf_fill_gene_correlation!(points_entities(graph), base_daf; gene = "A", title = "base correlation")
+            daf_fill_gene_correlation!(points_entities(graph), daf; gene = "A")
             @test graph.data.points.entities.names == ["B1", "B2"]
             @test schema_hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
                   "base correlation: 0.300<br>correlation: 0.400"
@@ -1379,15 +1389,15 @@ nested_test("data_sources") do
         end
 
         nested_test("is_correlated") do
-            @test get_gene_is_correlated_vector(base_daf; gene = "C") == [true, false]
-            @test_throws "no base_block correlates the gene: B" get_gene_is_correlated_vector(base_daf; gene = "B")
+            @test daf_get_gene_is_correlated_vector(base_daf; gene = "C") == [true, false]
+            @test_throws "no base_block correlates the gene: B" daf_get_gene_is_correlated_vector(base_daf; gene = "B")
             return nothing
         end
 
         nested_test("change") do
             nested_test("axis") do
                 graph = points_graph()
-                fill_gene_correlation_change!(x_axis_vector_fields(graph); daf, base_daf, gene = "A")
+                daf_fill_gene_correlation_change!(x_axis_vector_fields(graph); daf, base_daf, gene = "A")
                 @test isapprox(graph.data.x.vector, Float32[0.1, -0.1])
                 @test graph.configuration.x_axis.title == "correlation change"
                 return nothing
@@ -1395,7 +1405,7 @@ nested_test("data_sources") do
 
             nested_test("colors") do
                 graph = points_graph()
-                fill_gene_correlation_change!(points_colors_vector_fields(graph); daf, base_daf, gene = "A")
+                daf_fill_gene_correlation_change!(points_colors_vector_fields(graph); daf, base_daf, gene = "A")
                 @test isapprox(graph.data.points.colors.vector, Float32[0.1, -0.1])
                 @test graph.configuration.points.colors.title == "correlation change"
                 @test graph.configuration.points.colors.legend.show
@@ -1409,20 +1419,25 @@ nested_test("data_sources") do
 
         nested_test("vector") do
             graph = bars_graph()
-            fill_column_vector_data!(values_axis_vector_fields(graph), frame; column = "imp_f", title = "improved")
+            gene_report_fill_column_vector_data!(
+                values_axis_vector_fields(graph),
+                frame;
+                column = "imp_f",
+                title = "improved",
+            )
             @test graph.data.values.vector == [0.75, 0.25]
             @test schema_hover_lines_texts(graph.data.bars.hover_lines) == ["improved: 0.750", "improved: 0.250"]
 
             # A frame has no one column which identifies its rows, so say which one does.
             @test graph.data.bars.names === nothing
-            fill_column_names_data!(bars_entities(graph), frame; column = "gene")
+            gene_report_fill_column_names_data!(bars_entities(graph), frame; column = "gene")
             @test graph.data.bars.names == ["A", "B"]
             return nothing
         end
 
         nested_test("hover_format") do
             graph = bars_graph()
-            fill_column_vector_data!(
+            gene_report_fill_column_vector_data!(
                 values_axis_vector_fields(graph),
                 frame;
                 column = "imp_f",
@@ -1437,7 +1452,7 @@ nested_test("data_sources") do
         nested_test("annotation") do
             graph = bars_graph()
             index = add_annotation!(graph)
-            fill_column_boolean_annotation!(
+            gene_report_fill_column_boolean_annotation!(
                 annotations_colors_vector_fields(graph; index),
                 frame;
                 column = "lat",
@@ -1460,7 +1475,12 @@ nested_test("data_sources") do
 
         # A side which gives a gene fewer regulators than asked for pads with empty names, which are left out.
         nested_test("()") do
-            hovers = get_module_regulators_hovers(frame; prefix = "imp", side_name = "improved", regulators_count = 2)
+            hovers = gene_report_get_module_regulators_hovers(
+                frame;
+                prefix = "imp",
+                side_name = "improved",
+                regulators_count = 2,
+            )
             @test hovers[1] == "improved cells in no module: 25.0%<br>improved cells in module with B: 40.0%"
             @test hovers[2] == "improved cells in no module: 100.0%"
             return nothing
@@ -1469,7 +1489,7 @@ nested_test("data_sources") do
         # The lines carry their own labels, so nothing is prefixed to them.
         nested_test("fill") do
             entities = VectorEntitiesData()
-            fill_module_regulators_hovers!(
+            gene_report_fill_module_regulators_hovers!(
                 entities,
                 frame;
                 prefix = "imp",
@@ -1519,7 +1539,7 @@ nested_test("data_sources") do
         nested_test("generic") do
             graph = heatmap_graph()
             index = add_rows_annotation!(graph)
-            fill_correlation!(
+            daf_fill_correlation!(
                 rows_annotations_colors_vector_fields(graph; index),
                 daf;
                 axis = "gene",

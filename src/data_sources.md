@@ -13,15 +13,15 @@ how to show the result. They hand the data to the generic puts of
 ### Axis Names
 
 ```@docs
-MetacellsGraphs.DataSources.fill_axis_names_data!
-MetacellsGraphs.DataSources.get_axis_entries_vector
+MetacellsGraphs.DataSources.daf_fill_axis_names_data!
+MetacellsGraphs.DataSources.daf_get_axis_entries_vector
 ```
 
 ### Axis Vectors
 
 ```@docs
-MetacellsGraphs.DataSources.fill_axis_vector_data!
-MetacellsGraphs.DataSources.get_axis_vector
+MetacellsGraphs.DataSources.daf_fill_axis_vector_data!
+MetacellsGraphs.DataSources.daf_get_axis_vector
 ```
 
 ### Frame Columns
@@ -30,30 +30,30 @@ Some graphs show a report computed by `Metacells`, which is a `DataFrame` rather
 These fetch from a frame instead, and hand the result to the same `put_` functions.
 
 ```@docs
-MetacellsGraphs.DataSources.fill_column_vector_data!
-MetacellsGraphs.DataSources.fill_column_names_data!
-MetacellsGraphs.DataSources.fill_column_boolean_annotation!
-MetacellsGraphs.DataSources.get_column_vector
+MetacellsGraphs.DataSources.gene_report_fill_column_vector_data!
+MetacellsGraphs.DataSources.gene_report_fill_column_names_data!
+MetacellsGraphs.DataSources.gene_report_fill_column_boolean_annotation!
+MetacellsGraphs.DataSources.gene_report_get_column_vector
 ```
 
 ## Module Regulators
 
 ```@docs
-MetacellsGraphs.DataSources.fill_module_regulators_hovers!
-MetacellsGraphs.DataSources.get_module_regulators_hovers
+MetacellsGraphs.DataSources.gene_report_fill_module_regulators_hovers!
+MetacellsGraphs.DataSources.gene_report_get_module_regulators_hovers
 ```
 
 ### Axes Names
 
 ```@docs
-MetacellsGraphs.DataSources.fill_axes_names_data!
+MetacellsGraphs.DataSources.daf_fill_axes_names_data!
 ```
 
 ### Axes Matrices
 
 ```@docs
-MetacellsGraphs.DataSources.fill_axes_matrix_data!
-MetacellsGraphs.DataSources.get_axes_matrix
+MetacellsGraphs.DataSources.daf_fill_axes_matrix_data!
+MetacellsGraphs.DataSources.daf_get_axes_matrix
 ```
 
 ## Display Buckets
@@ -68,8 +68,8 @@ with the put of its bucket.
 
 ```@docs
 MetacellsGraphs.DataSources.put_size_configuration!
-MetacellsGraphs.DataSources.get_size_vector
-MetacellsGraphs.DataSources.fill_size!
+MetacellsGraphs.DataSources.daf_get_size_vector
+MetacellsGraphs.DataSources.daf_fill_size!
 MetacellsGraphs.DataSources.put_size_values!
 MetacellsGraphs.DataSources.SIZE_HOVER_FORMAT_FOR_GRAPHS
 MetacellsGraphs.DataSources.MEAN_SIZE_HOVER_FORMAT_FOR_GRAPHS
@@ -88,19 +88,19 @@ MetacellsGraphs.DataSources.SIGNIFICANT_FOLD_FOR_GRAPHS
 MetacellsGraphs.DataSources.MINIMAL_FOLD_FOR_GRAPHS
 MetacellsGraphs.DataSources.FOLD_HOVER_FORMAT_FOR_GRAPHS
 MetacellsGraphs.DataSources.put_correlation_configuration!
-MetacellsGraphs.DataSources.get_correlation_vector
-MetacellsGraphs.DataSources.fill_correlation!
+MetacellsGraphs.DataSources.daf_get_correlation_vector
+MetacellsGraphs.DataSources.daf_fill_correlation!
 MetacellsGraphs.DataSources.put_correlation_values!
 MetacellsGraphs.DataSources.CORRELATION_HOVER_FORMAT_FOR_GRAPHS
 MetacellsGraphs.DataSources.put_boolean_configuration!
-MetacellsGraphs.DataSources.get_boolean_vector
-MetacellsGraphs.DataSources.fill_boolean!
+MetacellsGraphs.DataSources.daf_get_boolean_vector
+MetacellsGraphs.DataSources.daf_fill_boolean!
 MetacellsGraphs.DataSources.put_boolean_values!
 MetacellsGraphs.DataSources.put_category_configuration!
-MetacellsGraphs.DataSources.get_category_vector
-MetacellsGraphs.DataSources.fill_category!
+MetacellsGraphs.DataSources.daf_get_category_vector
+MetacellsGraphs.DataSources.daf_fill_category!
 MetacellsGraphs.DataSources.put_category_values!
-MetacellsGraphs.DataSources.get_category_colors
+MetacellsGraphs.DataSources.daf_get_category_colors
 MetacellsGraphs.DataSources.put_coordinates_configuration!
 ```
 
@@ -109,44 +109,44 @@ MetacellsGraphs.DataSources.put_coordinates_configuration!
 ### Gene Expression Vectors
 
 ```@docs
-MetacellsGraphs.DataSources.fill_gene_expression!
-MetacellsGraphs.DataSources.get_gene_expression_vector
+MetacellsGraphs.DataSources.daf_fill_gene_expression!
+MetacellsGraphs.DataSources.daf_get_gene_expression_vector
 ```
 
 ### Gene Expression Matrices
 
 ```@docs
-MetacellsGraphs.DataSources.fill_genes_expression_matrix!
-MetacellsGraphs.DataSources.get_genes_expression_matrix
+MetacellsGraphs.DataSources.daf_fill_genes_expression_matrix!
+MetacellsGraphs.DataSources.daf_get_genes_expression_matrix
 ```
 
 ### Gene Fold Matrices
 
 ```@docs
-MetacellsGraphs.DataSources.fill_genes_fold_matrix!
-MetacellsGraphs.DataSources.get_genes_fold_matrix
+MetacellsGraphs.DataSources.daf_fill_genes_fold_matrix!
+MetacellsGraphs.DataSources.daf_get_genes_fold_matrix
 ```
 
 ### Pooled Gene Expression
 
 ```@docs
-MetacellsGraphs.DataSources.fill_pooled_fraction!
-MetacellsGraphs.DataSources.get_pooled_fraction_vector
+MetacellsGraphs.DataSources.daf_fill_pooled_fraction!
+MetacellsGraphs.DataSources.daf_get_pooled_fraction_vector
 ```
 
 ## Differential Expression
 
 ```@docs
-MetacellsGraphs.DataSources.get_differential_expression_report
+MetacellsGraphs.DataSources.daf_get_differential_expression_report
 MetacellsGraphs.DataSources.get_differential_expression_report_of_UMIs
 ```
 
 ## Gene Correlations
 
 ```@docs
-MetacellsGraphs.DataSources.fill_gene_correlation!
-MetacellsGraphs.DataSources.get_gene_correlation_vector
-MetacellsGraphs.DataSources.get_gene_is_correlated_vector
+MetacellsGraphs.DataSources.daf_fill_gene_correlation!
+MetacellsGraphs.DataSources.daf_get_gene_correlation_vector
+MetacellsGraphs.DataSources.daf_get_gene_is_correlated_vector
 MetacellsGraphs.DataSources.fill_correlation_between_cells_and_punctuated_metacells!
 MetacellsGraphs.DataSources.get_correlation_between_cells_and_punctuated_metacells_vector
 MetacellsGraphs.DataSources.fill_correlation_between_cells_and_projected_punctuated_metacells!
@@ -158,16 +158,16 @@ MetacellsGraphs.DataSources.get_correlation_between_cells_and_projected_metacell
 ### Gene Correlation Changes
 
 ```@docs
-MetacellsGraphs.DataSources.fill_gene_correlation_change!
-MetacellsGraphs.DataSources.get_gene_correlation_change_vector
+MetacellsGraphs.DataSources.daf_fill_gene_correlation_change!
+MetacellsGraphs.DataSources.daf_get_gene_correlation_change_vector
 ```
 
 ## UMAP Coordinates
 
 ```@docs
-MetacellsGraphs.DataSources.fill_umap!
+MetacellsGraphs.DataSources.daf_fill_umap!
 MetacellsGraphs.DataSources.put_umap_data!
-MetacellsGraphs.DataSources.get_umap_vector
+MetacellsGraphs.DataSources.daf_get_umap_vector
 ```
 
 ## Gene Selection
@@ -175,13 +175,13 @@ MetacellsGraphs.DataSources.get_umap_vector
 These pick which genes a graph shows, and return indices to pass as the `genes` of another data source.
 
 ```@docs
-MetacellsGraphs.DataSources.get_top_marker_gene_indices
+MetacellsGraphs.DataSources.daf_get_top_marker_gene_indices
 MetacellsGraphs.DataSources.TOP_MARKERS_COUNT_FOR_GRAPHS
-MetacellsGraphs.DataSources.get_skeleton_gene_indices
-MetacellsGraphs.DataSources.get_pertinent_marker_gene_indices
-MetacellsGraphs.DataSources.get_most_correlated_gene_indices
+MetacellsGraphs.DataSources.daf_get_skeleton_gene_indices
+MetacellsGraphs.DataSources.daf_get_pertinent_marker_gene_indices
+MetacellsGraphs.DataSources.daf_get_most_correlated_gene_indices
 MetacellsGraphs.DataSources.MOST_CORRELATED_GENES_COUNT_FOR_GRAPHS
-MetacellsGraphs.DataSources.get_gene_markers_correlation_vector
+MetacellsGraphs.DataSources.daf_get_gene_markers_correlation_vector
 ```
 
 ## Entry Masks
@@ -190,9 +190,9 @@ These pick which entries of an axis a graph shows, and return a Boolean mask ove
 `entries` of another data source. Masks combine by `.&`.
 
 ```@docs
-MetacellsGraphs.DataSources.get_is_in_categories_vector
-MetacellsGraphs.DataSources.get_is_in_neighborhood_vector
-MetacellsGraphs.DataSources.get_is_in_environment_vector
+MetacellsGraphs.DataSources.daf_get_is_in_categories_vector
+MetacellsGraphs.DataSources.daf_get_is_in_neighborhood_vector
+MetacellsGraphs.DataSources.daf_get_is_in_environment_vector
 ```
 
 ## Counts
@@ -216,19 +216,19 @@ MetacellsGraphs.DataSources.get_n_metacells_vector
 ### Means
 
 ```@docs
-MetacellsGraphs.DataSources.fill_mean_cells_per_metacell!
-MetacellsGraphs.DataSources.get_mean_cells_per_metacell_vector
-MetacellsGraphs.DataSources.fill_mean_total_UMIs_per_metacell!
-MetacellsGraphs.DataSources.get_mean_total_UMIs_per_metacell_vector
-MetacellsGraphs.DataSources.fill_mean_total_UMIs_per_cell!
-MetacellsGraphs.DataSources.get_mean_total_UMIs_per_cell_vector
+MetacellsGraphs.DataSources.daf_fill_mean_cells_per_metacell!
+MetacellsGraphs.DataSources.daf_get_mean_cells_per_metacell_vector
+MetacellsGraphs.DataSources.daf_fill_mean_total_UMIs_per_metacell!
+MetacellsGraphs.DataSources.daf_get_mean_total_UMIs_per_metacell_vector
+MetacellsGraphs.DataSources.daf_fill_mean_total_UMIs_per_cell!
+MetacellsGraphs.DataSources.daf_get_mean_total_UMIs_per_cell_vector
 ```
 
 ### Pooled UMIs
 
 ```@docs
-MetacellsGraphs.DataSources.fill_pooled_UMIs!
-MetacellsGraphs.DataSources.get_pooled_UMIs_vector
+MetacellsGraphs.DataSources.daf_fill_pooled_UMIs!
+MetacellsGraphs.DataSources.daf_get_pooled_UMIs_vector
 ```
 
 ## Blocks
@@ -242,8 +242,8 @@ MetacellsGraphs.DataSources.get_block_colors
 ## Global Flow Order
 
 ```@docs
-MetacellsGraphs.DataSources.fill_global_flow_order!
-MetacellsGraphs.DataSources.get_global_flow_order_vector
+MetacellsGraphs.DataSources.daf_fill_global_flow_order!
+MetacellsGraphs.DataSources.daf_get_global_flow_order_vector
 ```
 
 ## Types
@@ -252,11 +252,11 @@ MetacellsGraphs.DataSources.get_global_flow_order_vector
 MetacellsGraphs.DataSources.fill_type!
 MetacellsGraphs.DataSources.get_type_vector
 MetacellsGraphs.DataSources.get_type_colors
-MetacellsGraphs.DataSources.get_type_axes
-MetacellsGraphs.DataSources.get_type_group_axes
-MetacellsGraphs.DataSources.fill_focused_type!
-MetacellsGraphs.DataSources.get_focused_type_vector
-MetacellsGraphs.DataSources.get_focused_type_colors
+MetacellsGraphs.DataSources.daf_get_type_axes
+MetacellsGraphs.DataSources.daf_get_type_group_axes
+MetacellsGraphs.DataSources.daf_fill_focused_type!
+MetacellsGraphs.DataSources.daf_get_focused_type_vector
+MetacellsGraphs.DataSources.daf_get_focused_type_colors
 ```
 
 ## Gene Flags
@@ -266,7 +266,7 @@ MetacellsGraphs.DataSources.fill_is_lateral!
 MetacellsGraphs.DataSources.get_is_lateral_vector
 MetacellsGraphs.DataSources.fill_is_marker!
 MetacellsGraphs.DataSources.get_is_marker_vector
-MetacellsGraphs.DataSources.get_is_pertinent_marker_vector
+MetacellsGraphs.DataSources.daf_get_is_pertinent_marker_vector
 MetacellsGraphs.DataSources.fill_is_transcription_factor!
 MetacellsGraphs.DataSources.get_is_transcription_factor_vector
 MetacellsGraphs.DataSources.fill_is_regulator!
@@ -288,8 +288,8 @@ MetacellsGraphs.DataSources.get_is_excluded_vector
 ## Low Level Functions
 
 ```@docs
-MetacellsGraphs.DataSources.get_vector_query
-MetacellsGraphs.DataSources.get_matrix_query
+MetacellsGraphs.DataSources.daf_get_vector_query
+MetacellsGraphs.DataSources.daf_get_matrix_query
 ```
 
 ## Index

@@ -201,7 +201,7 @@ Base.@nospecializeinfer function named_differential_expression_report(
 )::DataFrame
     entries = NAMES_PER_AXIS[axis]
     return Core.invokelatest(
-        get_differential_expression_report,
+        daf_get_differential_expression_report,
         daf;
         axis,
         x_entries = entries[1:1],
@@ -233,7 +233,7 @@ function pooled_fraction_fill(axis::AbstractString, position::Integer)::GraphFil
     fields = position == 1 ? x_axis_vector_fields : y_axis_vector_fields
     return "pooled_fraction_$(position)" =>
         (points, daf) -> Core.invokelatest(
-            fill_pooled_fraction!,
+            daf_fill_pooled_fraction!,
             Core.invokelatest(fields, points),
             daf;
             pooled_axis = axis,
@@ -294,7 +294,7 @@ function genes_heatmap_fills(axis::AbstractString)::Vector{GraphFill}  # NOT COM
             axis,
         ),
         "global_flow_order" => (heatmap, daf) -> Core.invokelatest(
-            fill_global_flow_order!,
+            daf_fill_global_flow_order!,
             Core.invokelatest(columns_order_by_vector_data_fields, heatmap),
             daf;
             axis,
@@ -313,12 +313,12 @@ function UMIs_cases(axis::AbstractString, variant::AbstractString)::Vector{Workl
                 "differential_expression_report.$(axis).masks$(suffix)",
                 variant,
                 daf -> Core.invokelatest(
-                    get_differential_expression_report,
+                    daf_get_differential_expression_report,
                     daf;
                     axis,
                     x_entries,
                     y_entries,
-                    genes = Core.invokelatest(get_is_pertinent_marker_vector, daf),
+                    genes = Core.invokelatest(daf_get_is_pertinent_marker_vector, daf),
                 ),
             ),
             WorkloadCase(
@@ -349,7 +349,7 @@ function differential_expression_build(axis::AbstractString)::Function  # NOT CO
         y_entries,
         x_title = "T1",
         y_title = "T2",
-        genes = Core.invokelatest(get_is_pertinent_marker_vector, daf),
+        genes = Core.invokelatest(daf_get_is_pertinent_marker_vector, daf),
     )::PointsGraph
 end
 
@@ -359,7 +359,7 @@ function pooled_UMIs_fill(axis::AbstractString)::GraphFill  # NOT COMPILED
     pooled_entries = entry_mask(axis, 1) .| entry_mask(axis, 2)
     return "pooled_UMIs" =>
         (points, daf) -> Core.invokelatest(
-            fill_pooled_UMIs!,
+            daf_fill_pooled_UMIs!,
             Core.invokelatest(points_sizes_vector_fields, points),
             daf;
             pooled_axis = axis,
@@ -375,7 +375,7 @@ function axis_cases(axis::AbstractString)::Vector{WorkloadCase}  # NOT COMPILED
             genes_heatmap_graph,
             daf;
             axis,
-            genes = Core.invokelatest(get_top_marker_gene_indices, daf; markers_count = 3),
+            genes = Core.invokelatest(daf_get_top_marker_gene_indices, daf; markers_count = 3),
             entries = trues(length(NAMES_PER_AXIS[axis])),
         )::HeatmapGraph
     return vcat(
@@ -404,20 +404,20 @@ function axis_cases(axis::AbstractString)::Vector{WorkloadCase}  # NOT COMPILED
                     axis,
                 ),
                 "mean_total_UMIs_per_cell" => (points, daf) -> Core.invokelatest(
-                    fill_mean_total_UMIs_per_cell!,
+                    daf_fill_mean_total_UMIs_per_cell!,
                     Core.invokelatest(points_entities, points),
                     daf;
                     axis,
                 ),
                 "gene_expression" => (points, daf) -> Core.invokelatest(
-                    fill_gene_expression!,
+                    daf_fill_gene_expression!,
                     Core.invokelatest(points_entities, points),
                     daf;
                     axis,
                     gene = "C",
                 ),
                 "global_flow_order" => (points, daf) -> Core.invokelatest(
-                    fill_global_flow_order!,
+                    daf_fill_global_flow_order!,
                     Core.invokelatest(points_entities, points),
                     daf;
                     axis,
@@ -428,7 +428,7 @@ function axis_cases(axis::AbstractString)::Vector{WorkloadCase}  # NOT COMPILED
             WorkloadCase(
                 "axis_entries_vector.$(axis)",
                 "dense_UMIs",
-                daf -> Core.invokelatest(get_axis_entries_vector, daf; axis),
+                daf -> Core.invokelatest(daf_get_axis_entries_vector, daf; axis),
             ),
             WorkloadCase(
                 "differential_expression_report_of_UMIs.$(axis)",
@@ -447,13 +447,18 @@ function axis_cases(axis::AbstractString)::Vector{WorkloadCase}  # NOT COMPILED
             WorkloadCase(
                 "is_in_neighborhood_vector.$(axis)",
                 "dense_UMIs",
-                daf -> Core.invokelatest(get_is_in_neighborhood_vector, daf; axis, block = "B1"),
+                daf -> Core.invokelatest(daf_get_is_in_neighborhood_vector, daf; axis, block = "B1"),
             ),
             WorkloadCase(
                 "is_in_categories_vector.$(axis)",
                 "dense_UMIs",
-                daf ->
-                    Core.invokelatest(get_is_in_categories_vector, daf; axis, property = "type", categories = ["T2"]),
+                daf -> Core.invokelatest(
+                    daf_get_is_in_categories_vector,
+                    daf;
+                    axis,
+                    property = "type",
+                    categories = ["T2"],
+                ),
             ),
         ],
         graph_cases(
@@ -480,24 +485,28 @@ const WORKLOAD_CASES = vcat(
         WorkloadCase(
             "is_pertinent_marker_vector",
             "dense_UMIs",
-            daf -> Core.invokelatest(get_is_pertinent_marker_vector, daf),
+            daf -> Core.invokelatest(daf_get_is_pertinent_marker_vector, daf),
         ),
         WorkloadCase(
             "top_marker_gene_indices",
             "dense_UMIs",
-            daf -> Core.invokelatest(get_top_marker_gene_indices, daf; markers_count = 3),
+            daf -> Core.invokelatest(daf_get_top_marker_gene_indices, daf; markers_count = 3),
         ),
-        WorkloadCase("skeleton_gene_indices", "dense_UMIs", daf -> Core.invokelatest(get_skeleton_gene_indices, daf)),
-        WorkloadCase("type_axes", "dense_UMIs", daf -> Core.invokelatest(get_type_axes, daf; axis = "metacell")),
+        WorkloadCase(
+            "skeleton_gene_indices",
+            "dense_UMIs",
+            daf -> Core.invokelatest(daf_get_skeleton_gene_indices, daf),
+        ),
+        WorkloadCase("type_axes", "dense_UMIs", daf -> Core.invokelatest(daf_get_type_axes, daf; axis = "metacell")),
         WorkloadCase(
             "type_group_axes",
             "dense_UMIs",
-            daf -> Core.invokelatest(get_type_group_axes, daf; type_axis = "type"),
+            daf -> Core.invokelatest(daf_get_type_group_axes, daf; type_axis = "type"),
         ),
         WorkloadCase(
             "is_in_environment_vector",
             "dense_UMIs",
-            daf -> Core.invokelatest(get_is_in_environment_vector, daf; axis = "metacell", block = "B1"),
+            daf -> Core.invokelatest(daf_get_is_in_environment_vector, daf; axis = "metacell", block = "B1"),
         ),
         WorkloadCase(
             "differential_expression_default_sizes",
@@ -550,21 +559,21 @@ const WORKLOAD_CASES = vcat(
                 axis = "metacell",
             ),
             "type" => (points, daf) -> Core.invokelatest(
-                fill_category!,
+                daf_fill_category!,
                 Core.invokelatest(points_colors_vector_fields, points),
                 daf;
                 axis = "metacell",
                 property = "type",
             ),
             "is_doublet" => (points, daf) -> Core.invokelatest(
-                fill_boolean!,
+                daf_fill_boolean!,
                 Core.invokelatest(points_entities, points),
                 daf;
                 axis = "metacell",
                 property = "is_doublet",
             ),
             "umap_x" => (points, daf) -> Core.invokelatest(
-                fill_umap!,
+                daf_fill_umap!,
                 Core.invokelatest(points_entities, points),
                 daf;
                 axis = "metacell",
@@ -578,7 +587,7 @@ const WORKLOAD_CASES = vcat(
         "dense_UMIs",
         daf -> gene_gene(daf, "metacell"),
         GraphFill["focused_type" => (points, daf) -> Core.invokelatest(
-            fill_focused_type!,
+            daf_fill_focused_type!,
             Core.invokelatest(points_colors_vector_fields, points),
             daf;
             axis = "metacell",
@@ -600,13 +609,13 @@ const WORKLOAD_CASES = vcat(
                 axis = "block",
             ),
             "mean_cells_per_metacell" => (points, daf) -> Core.invokelatest(
-                fill_mean_cells_per_metacell!,
+                daf_fill_mean_cells_per_metacell!,
                 Core.invokelatest(points_entities, points),
                 daf;
                 axis = "block",
             ),
             "mean_total_UMIs_per_metacell" => (points, daf) -> Core.invokelatest(
-                fill_mean_total_UMIs_per_metacell!,
+                daf_fill_mean_total_UMIs_per_metacell!,
                 Core.invokelatest(points_entities, points),
                 daf;
                 axis = "block",

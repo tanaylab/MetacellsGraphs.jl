@@ -85,7 +85,7 @@ The hover of each point names its entry (titled by the `axis`) and gives both fr
             scale.maximum = maximum_fraction
         end
     end
-    fill_gene_expression!(
+    daf_fill_gene_expression!(
         x_axis_vector_fields(graph),
         daf;
         gene = x_gene,
@@ -95,7 +95,7 @@ The hover of each point names its entry (titled by the `axis`) and gives both fr
         log_base,
         percent,
     )
-    fill_gene_expression!(
+    daf_fill_gene_expression!(
         y_axis_vector_fields(graph),
         daf;
         gene = y_gene,
@@ -118,14 +118,14 @@ end
 Add the default colors of the points (the entries of the `axis`) of a [`gene_gene_graph`](@ref) of the `daf`: the type
 of each entry (see [`fill_type!`](@ref MetacellsGraphs.DataSources.fill_type!)). The `axis` must be the one the graph
 was made for. If `type` isn't one of the type axes of the `axis` (see
-[`get_type_axes`](@ref MetacellsGraphs.DataSources.get_type_axes)), the points are left uncolored.
+[`daf_get_type_axes`](@ref MetacellsGraphs.DataSources.daf_get_type_axes)), the points are left uncolored.
 """
 Base.@nospecializeinfer function add_gene_gene_default_colors!(
     graph::PointsGraph,
     @nospecialize(daf::DafReader);
     @nospecialize(axis::AbstractString = "metacell"),
 )::Nothing
-    if "type" in get_type_axes(daf; axis)
+    if "type" in daf_get_type_axes(daf; axis)
         fill_type!(points_colors_vector_fields(graph), daf; axis)
     end
     return nothing
@@ -210,7 +210,7 @@ end
 Add the default sizes of the points (the genes) of a [`differential_expression_graph`](@ref): the fixed size of genes
 (see [`GENE_POINT_SIZE_FOR_GRAPHS`](@ref MetacellsGraphs.DataSources.GENE_POINT_SIZE_FOR_GRAPHS)), since such a graph
 has many points. To size the genes by data instead, fill their sizes (e.g. by their UMIs pooled over both groups, see
-[`fill_pooled_UMIs!`](@ref MetacellsGraphs.DataSources.fill_pooled_UMIs!)).
+[`daf_fill_pooled_UMIs!`](@ref MetacellsGraphs.DataSources.daf_fill_pooled_UMIs!)).
 """
 function add_differential_expression_default_sizes!(graph::PointsGraph)::Nothing
     put_fixed_size_configuration!(points_sizes_vector_fields(graph); size = GENE_POINT_SIZE_FOR_GRAPHS)
@@ -243,12 +243,12 @@ against its fraction in the `y_entries`, on log scale. The `x_title` and the `y_
 `figure_title` (if any) is the title of the whole graph.
 
 This gets the report of the `daf` by
-[`get_differential_expression_report`](@ref MetacellsGraphs.DataSources.get_differential_expression_report) (see there
-for the groups, the `genes`, the `gene_fraction_regularization` and the `min_significant_gene_UMIs`). Its genes are the
-points. The fraction of each gene in each group is its coordinate (see
-[`fill_pooled_fraction!`](@ref MetacellsGraphs.DataSources.fill_pooled_fraction!)), shown as a percent if `percent`. The
-hover of each gene gives its UMIs in each group (see
-[`fill_pooled_UMIs!`](@ref MetacellsGraphs.DataSources.fill_pooled_UMIs!)). Then it shows the comparison by
+[`daf_get_differential_expression_report`](@ref MetacellsGraphs.DataSources.daf_get_differential_expression_report) (see
+there for the groups, the `genes`, the `gene_fraction_regularization` and the `min_significant_gene_UMIs`). Its genes
+are the points. The fraction of each gene in each group is its coordinate (see
+[`daf_fill_pooled_fraction!`](@ref MetacellsGraphs.DataSources.daf_fill_pooled_fraction!)), shown as a percent if
+`percent`. The hover of each gene gives its UMIs in each group (see
+[`daf_fill_pooled_UMIs!`](@ref MetacellsGraphs.DataSources.daf_fill_pooled_UMIs!)). Then it shows the comparison by
 [`put_differential_expression_values!`](@ref), adds whether each gene is lateral to its hover (see
 [`fill_is_lateral!`](@ref MetacellsGraphs.DataSources.fill_is_lateral!)), and lays out the graph by
 [`put_differential_expression_configuration!`](@ref) (see there for the rest). If none of the `genes` has enough UMIs to
@@ -278,7 +278,7 @@ part of what the graph is about.
     @nospecialize(labels_count::Integer = 10),
     @nospecialize(figure_title::Maybe{AbstractString} = nothing),
 )::PointsGraph
-    report = get_differential_expression_report(
+    report = daf_get_differential_expression_report(
         daf;
         axis,
         x_entries,
@@ -301,7 +301,7 @@ part of what the graph is about.
     report_genes = report[!, "gene"]
     @barrier begin
         for (title, entries) in ((x_title, x_entries), (y_title, y_entries))
-            fill_pooled_UMIs!(
+            daf_fill_pooled_UMIs!(
                 entities,
                 daf;
                 pooled_axis = axis,
@@ -312,7 +312,7 @@ part of what the graph is about.
         end
         for (sinks, title, entries) in
             ((x_axis_vector_fields(graph), x_title, x_entries), (y_axis_vector_fields(graph), y_title, y_entries))
-            fill_pooled_fraction!(
+            daf_fill_pooled_fraction!(
                 sinks,
                 daf;
                 pooled_axis = axis,
@@ -351,10 +351,10 @@ end
     )::Nothing
 
 Put the comparison of the two groups of a differential expression `report` (see
-[`get_differential_expression_report`](@ref MetacellsGraphs.DataSources.get_differential_expression_report)) into the
-`graph`, a point per gene, named after the gene: the color of each gene, the labels of some of the genes, and the fold
-and the q value of each gene in its hover. The coordinates of the genes (their fractions in the two groups) and the
-rest of their hovers come from other data sources (see [`differential_expression_graph`](@ref)).
+[`daf_get_differential_expression_report`](@ref MetacellsGraphs.DataSources.daf_get_differential_expression_report))
+into the `graph`, a point per gene, named after the gene: the color of each gene, the labels of some of the genes, and
+the fold and the q value of each gene in its hover. The coordinates of the genes (their fractions in the two groups) and
+the rest of their hovers come from other data sources (see [`differential_expression_graph`](@ref)).
 
 The color of a gene says whether it is significant. A gene is significant if its q value is below the `max_q_value`
 and the absolute value of its fold is at least the `band_fold` (log base 2), that is, if it lies outside the bands of
@@ -593,8 +593,8 @@ Base.@nospecializeinfer function umap_graph(
 )::PointsGraph
     graph = points_graph(; figure_title)
     graph.configuration.points_title = axis
-    fill_umap!(x_axis_vector_fields(graph), daf; coordinate = "x", axis, entries)
-    fill_umap!(y_axis_vector_fields(graph), daf; coordinate = "y", axis, entries)
+    daf_fill_umap!(x_axis_vector_fields(graph), daf; coordinate = "x", axis, entries)
+    daf_fill_umap!(y_axis_vector_fields(graph), daf; coordinate = "y", axis, entries)
     return graph
 end
 
@@ -647,10 +647,10 @@ Base.@nospecializeinfer function gene_base_delta_correlations_graph(;
     put_hidden_entries_configuration!(graph.configuration)
 
     entities = points_entities(graph)
-    fill_gene_correlation!(entities, base_daf; gene, axis, entries, title = "base correlation")
-    fill_gene_correlation!(entities, daf; gene, axis, entries, title = "new correlation")
-    fill_gene_correlation_change!(x_axis_vector_fields(graph); daf, base_daf, gene, axis, entries)
-    fill_gene_expression!(
+    daf_fill_gene_correlation!(entities, base_daf; gene, axis, entries, title = "base correlation")
+    daf_fill_gene_correlation!(entities, daf; gene, axis, entries, title = "new correlation")
+    daf_fill_gene_correlation_change!(x_axis_vector_fields(graph); daf, base_daf, gene, axis, entries)
+    daf_fill_gene_expression!(
         y_axis_vector_fields(graph),
         base_daf;
         gene,
@@ -659,7 +659,7 @@ Base.@nospecializeinfer function gene_base_delta_correlations_graph(;
         gene_fraction_regularization,
     )
 
-    is_correlated_per_entry = get_gene_is_correlated_vector(base_daf; gene, axis, entries)
+    is_correlated_per_entry = daf_get_gene_is_correlated_vector(base_daf; gene, axis, entries)
     @barrier begin
         put_vector_mask_data!(entities, is_correlated_per_entry)
     end

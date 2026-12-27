@@ -4,10 +4,10 @@ Heatmap graphs of a metacells repository.
 A graph function fills in the data the graph is about, and nothing else. In particular it does not group, order or
 annotate the columns. The caller says how, in a second call, so that any property can group, order or annotate:
 
-    graph = genes_heatmap_graph(daf; genes = get_skeleton_gene_indices(daf))
+    graph = genes_heatmap_graph(daf; genes = daf_get_skeleton_gene_indices(daf))
     fill_type!(columns_annotations_colors_vector_fields(graph; index = add_columns_annotation!(graph)), daf)
     fill_block!(columns_groups_vector_data_fields(graph), daf)
-    fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
+    daf_fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
 
 Grouping a level constrains the clustering to it and puts a gap between the groups. Subgroups (filled through
 `columns_subgroups_vector_data_fields`) nest inside the groups, e.g. blocks inside types. A level given numbers is laid
@@ -53,17 +53,18 @@ import ..DataSources.memoized
 
 The expression of the `genes` in each of the `entries` of the `axis`, as the fold factor of the gene from its median
 across the `entries`. The `figure_title` (if any) is the title of the whole graph. Unless the `significant_fold` is
-`nothing`, the folds are pruned (see [`get_genes_fold_matrix`](@ref MetacellsGraphs.DataSources.get_genes_fold_matrix)),
-and the genes with no significant fold are hidden.
+`nothing`, the folds are pruned (see
+[`daf_get_genes_fold_matrix`](@ref MetacellsGraphs.DataSources.daf_get_genes_fold_matrix)), and the genes with no
+significant fold are hidden.
 
 The genes are the rows and the entries are the columns; both are clustered. By default, the genes are the
 [`TOP_MARKERS_COUNT_FOR_GRAPHS`](@ref MetacellsGraphs.DataSources.TOP_MARKERS_COUNT_FOR_GRAPHS) strongest markers (see
-[`get_top_marker_gene_indices`](@ref MetacellsGraphs.DataSources.get_top_marker_gene_indices)), which requires the
-`marker_rank` of the genes. Pick other genes with a data source such as
-[`get_skeleton_gene_indices`](@ref MetacellsGraphs.DataSources.get_skeleton_gene_indices), and describe them in the
-`figure_title`. Pick the entries with an entry mask (e.g.,
-[`get_is_in_categories_vector`](@ref MetacellsGraphs.DataSources.get_is_in_categories_vector)). The axis titles say what
-a row and a column are (`gene`, and the `axis`), whatever genes and entries are picked.
+[`daf_get_top_marker_gene_indices`](@ref MetacellsGraphs.DataSources.daf_get_top_marker_gene_indices)), which requires
+the `marker_rank` of the genes. Pick other genes with a data source such as
+[`daf_get_skeleton_gene_indices`](@ref MetacellsGraphs.DataSources.daf_get_skeleton_gene_indices), and describe them in
+the `figure_title`. Pick the entries with an entry mask (e.g.,
+[`daf_get_is_in_categories_vector`](@ref MetacellsGraphs.DataSources.daf_get_is_in_categories_vector)). The axis titles
+say what a row and a column are (`gene`, and the `axis`), whatever genes and entries are picked.
 
 There are too many columns to label, so they are named in the hover of each cell instead. The rows are labelled.
 """
@@ -80,10 +81,10 @@ There are too many columns to label, so they are named in the hover of each cell
     @nospecialize(figure_title::Maybe{AbstractString} = nothing),
 )::HeatmapGraph
     if genes === nothing
-        genes = get_top_marker_gene_indices(daf; markers_count = TOP_MARKERS_COUNT_FOR_GRAPHS)
+        genes = daf_get_top_marker_gene_indices(daf; markers_count = TOP_MARKERS_COUNT_FOR_GRAPHS)
     end
     graph = heatmap_graph(; figure_title)
-    fill_genes_fold_matrix!(
+    daf_fill_genes_fold_matrix!(
         entries_matrix_fields(graph),
         daf;
         genes,
@@ -130,12 +131,12 @@ end
         columns_axis_title::Maybe{AbstractString} = "metacell",
     )::Nothing
 
-Lay out a heatmap of `n_genes` genes (the rows) by `n_entries` entries (the columns), as
-[`genes_heatmap_graph`](@ref) shows it. The rows are labelled and named by the `rows_axis_title`. There are too many
-columns to label, so they are named only by the `columns_axis_title` and in the hover of each cell. Both sides are
-clustered, except a side with a single entry, which has nothing to be ordered against. A side given values to order
-by (e.g., `fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)`) is clustered, then moved as close
-to that order as its clustering allows.
+Lay out a heatmap of `n_genes` genes (the rows) by `n_entries` entries (the columns), as [`genes_heatmap_graph`](@ref)
+shows it. The rows are labelled and named by the `rows_axis_title`. There are too many columns to label, so they are
+named only by the `columns_axis_title` and in the hover of each cell. Both sides are clustered, except a side with a
+single entry, which has nothing to be ordered against. A side given values to order by (e.g.,
+`daf_fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)`) is clustered, then moved as close to
+that order as its clustering allows.
 """
 function put_genes_heatmap_configuration!(
     configuration::HeatmapGraphConfiguration;
@@ -180,14 +181,14 @@ end
 Add the default annotations of the columns (the entries of the `axis`) of a [`genes_heatmap_graph`](@ref) of the `daf`:
 the type of each entry (see [`fill_type!`](@ref MetacellsGraphs.DataSources.fill_type!)). The `axis` must be the one the
 graph was made for. An annotation whose data the `daf` doesn't have is left out: the type, if `type` isn't one of the
-type axes of the `axis` (see [`get_type_axes`](@ref MetacellsGraphs.DataSources.get_type_axes)).
+type axes of the `axis` (see [`daf_get_type_axes`](@ref MetacellsGraphs.DataSources.daf_get_type_axes)).
 """
 Base.@nospecializeinfer function add_genes_heatmap_default_columns_annotations!(
     graph::HeatmapGraph,
     @nospecialize(daf::DafReader);
     @nospecialize(axis::AbstractString = "metacell"),
 )::Nothing
-    if "type" in get_type_axes(daf; axis)
+    if "type" in daf_get_type_axes(daf; axis)
         fill_type!(columns_annotations_colors_vector_fields(graph; index = add_columns_annotation!(graph)), daf; axis)
     end
     return nothing

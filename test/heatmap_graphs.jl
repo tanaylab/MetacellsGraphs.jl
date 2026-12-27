@@ -54,7 +54,7 @@ nested_test("heatmap_graphs") do
 
     nested_test("genes") do
         nested_test("markers") do
-            genes = get_top_marker_gene_indices(daf; markers_count = 100)
+            genes = daf_get_top_marker_gene_indices(daf; markers_count = 100)
             graph = genes_heatmap_graph(daf; significant_fold = nothing, genes, rows_axis_title = "Marker genes")
             @test graph.data.rows.entities.names == ["A", "B", "C", "D"]
             @test graph.data.columns.entities.names == ["M1", "M2", "M3", "M4"]
@@ -108,7 +108,7 @@ nested_test("heatmap_graphs") do
         end
 
         nested_test("markers_count") do
-            genes = get_top_marker_gene_indices(daf; markers_count = 2)
+            genes = daf_get_top_marker_gene_indices(daf; markers_count = 2)
             graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
             @test graph.data.rows.entities.names == ["A", "B"]
             @test graph.configuration.rows.title == "gene"
@@ -116,7 +116,7 @@ nested_test("heatmap_graphs") do
         end
 
         nested_test("skeletons") do
-            genes = get_skeleton_gene_indices(daf)
+            genes = daf_get_skeleton_gene_indices(daf)
             graph = genes_heatmap_graph(daf; significant_fold = nothing, genes, figure_title = "skeleton genes")
             @test graph.data.rows.entities.names == ["A", "B"]
             @test graph.data.entries.matrix[2, :] == Float32[2.0, 1.0, 1.0, 0.5]
@@ -128,7 +128,7 @@ nested_test("heatmap_graphs") do
         end
 
         nested_test("blocks") do
-            genes = get_top_marker_gene_indices(daf; markers_count = 100)
+            genes = daf_get_top_marker_gene_indices(daf; markers_count = 100)
             graph = genes_heatmap_graph(daf; significant_fold = nothing, axis = "block", genes)
             @test graph.data.rows.entities.names == ["A", "B", "C", "D"]
             @test graph.data.columns.entities.names == ["B1", "B2"]
@@ -156,7 +156,7 @@ nested_test("heatmap_graphs") do
         # The flow order runs the types in the reverse of the order the type axis holds them in.
         set_vector!(daf, "type", "global_flow_order", UInt32[2, 1])
 
-        genes = get_skeleton_gene_indices(daf)
+        genes = daf_get_skeleton_gene_indices(daf)
 
         nested_test("annotation") do
             graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
@@ -216,7 +216,7 @@ nested_test("heatmap_graphs") do
         # Naming both levels nests them: the blocks are grouped inside the types.
         nested_test("group_by_both") do
             graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
-            fill_global_flow_order!(columns_groups_vector_data_fields(graph), daf)
+            daf_fill_global_flow_order!(columns_groups_vector_data_fields(graph), daf)
             fill_block!(columns_subgroups_vector_data_fields(graph), daf)
             @test graph.data.columns.arrangement.groups.vector == UInt32[2, 2, 1, 1]
             @test graph.data.columns.arrangement.subgroups.vector == ["B1", "B1", "B2", "B2"]
@@ -228,7 +228,7 @@ nested_test("heatmap_graphs") do
         nested_test("group_by_block_order_by_flow") do
             graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)
             fill_block!(columns_groups_vector_data_fields(graph), daf)
-            fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
+            daf_fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
             @test graph.data.columns.arrangement.order_by.vector == UInt32[2, 2, 1, 1]
             @test sort(graph_placement(graph).columns.order[1:2]) == [3, 4]
             @test sort(graph_placement(graph).columns.order[3:4]) == [1, 2]

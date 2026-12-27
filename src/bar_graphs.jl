@@ -101,20 +101,20 @@ Base.@nospecializeinfer function changed_genes_graph(;
     graph = series_bars_graph(; figure_title)
     put_changed_genes_configuration!(graph.configuration)
 
-    fill_column_names_data!(bars_entities(graph), shown_report; column = "gene")
+    gene_report_fill_column_names_data!(bars_entities(graph), shown_report; column = "gene")
 
     # The series are the two sides of the butterfly, so their colors say which side a bar is on. The hover of a bar
     # gives its value as a percent, as the axis does, then what the sharpening moved the gene with.
     for (prefix, side_name, color) in (("deg", "degraded", "darkred"), ("imp", "improved", "darkblue"))
         series = add_series!(graph, SeriesData(; name = side_name, color))
-        fill_column_vector_data!(
+        gene_report_fill_column_vector_data!(
             series.values,
             shown_report;
             column = "$(prefix)_f",
             title = "base neighborhoods",
             hover_format = percent_format(; digits = 1),
         )
-        fill_module_regulators_hovers!(series.entities, shown_report; prefix, side_name, regulators_count)
+        gene_report_fill_module_regulators_hovers!(series.entities, shown_report; prefix, side_name, regulators_count)
     end
 
     return graph
