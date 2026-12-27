@@ -28,23 +28,23 @@ but add specific configuration for how to display the data in the graph.
 
 A `get_` and a `fill_` are named after where the data comes from, so a generic one says which `daf` axes it queries
 (`axis_vector` for one, `axes_matrix` for two). The generic `put_` functions depend on nothing but the graph, so they
-are in [`SomeGraphs.Sources`](@extref SomeGraphs SomeGraphs.Sources) (e.g., `put_vector_data!`,
+are in [`SomeGraphs.SomeGraphsSchema`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema) (e.g., `put_vector_data!`,
 `put_matrix_names_data!`). They are named after where the data goes, so they say which shape of sink they write, and
 the same one serves a `DataFrame` or any other source of a vector. A specific `put_` here is named after its source
 instead, since there is only one shape it can take.
 
-The fill and put functions take [`Sinks`](@extref SomeGraphs SomeGraphs.Sources.Sinks): a single graph struct, or a
-tuple or vector of them. This allows easily reusing the same data in multiple places in the graph (e.g., values,
-labels, hovers). A data function writes only the sinks which are a
-[`DataSink`](@extref SomeGraphs SomeGraphs.Sources.DataSink), and a configuration function only those which are a
-[`ConfigurationSink`](@extref SomeGraphs SomeGraphs.Sources.ConfigurationSink), so a mixed collection is fine and
-either may match nothing at all.
+The fill and put functions take [`Sinks`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.Sinks): a single graph
+struct, or a tuple or vector of them. This allows easily reusing the same data in multiple places in the graph (e.g.,
+values, labels, hovers). A data function writes only the sinks which are a
+[`DataSink`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.DataSink), and a configuration function only those which
+are a [`ConfigurationSink`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.ConfigurationSink), so a mixed collection
+is fine and either may match nothing at all.
 
 A `fill_` takes the `entries` of the axis to fill (and a matrix one also the `genes` or `row_entries` of its rows). When
 these aren't given, it uses the entries the `sinks` are already named after (see
-[`get_vector_names_data`](@extref SomeGraphs SomeGraphs.Sources.get_vector_names_data)). Only when the `sinks` have no
-names does it use the whole axis. So when the first data source of a graph picks some entries, the rest follow it
-without being told which they are. Sinks named after different entries are an error.
+[`get_vector_names_data`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.get_vector_names_data)). Only when the
+`sinks` have no names does it use the whole axis. So when the first data source of a graph picks some entries, the
+rest follow it without being told which they are. Sinks named after different entries are an error.
 
 The `entries` (and `genes` and `row_entries`) can be given by their names, by their 1-based indices, or by a Boolean
 mask over the axis. In particular, any Boolean get can serve as the mask (e.g., `entries = get_is_marker_vector(daf)`).
@@ -1346,7 +1346,7 @@ end
     )::Nothing
 
 Show Boolean *string* values: `true` in black and `false` in light grey, named by the `title`. The values themselves
-are put in by [`put_vector_data!`](@extref SomeGraphs SomeGraphs.Sources.put_vector_data!).
+are put in by [`put_vector_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_vector_data!).
 
 Black against light grey has only two values and is named by its title, so `show_legend` is off.
 """
@@ -1713,8 +1713,9 @@ end
     )::Nothing
 
 Show a correlation (or a difference of correlations) on a linear scale, named by the `title`. The `values` are the ones
-put in by [`put_vector_data!`](@extref SomeGraphs SomeGraphs.Sources.put_vector_data!) or
-[`put_matrix_data!`](@extref SomeGraphs SomeGraphs.Sources.put_matrix_data!), and the colors follow their range.
+put in by [`put_vector_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_vector_data!) or
+[`put_matrix_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_matrix_data!), and the colors follow their
+range.
 
 As colors, zero is white, negative values go towards blue and positive values towards red, each side as far as the
 values go. The range always includes zero, even when all the values are positive (or all negative), so white always
@@ -2047,8 +2048,8 @@ end
 Show an expression level (the fraction of the UMIs of a gene, or of a gene module) on a log scale of the `log_base`,
 regularized by `gene_fraction_regularization`, named by the `title`. If the `log_base` is `nothing`, the scale is
 linear, and isn't regularized. The expression levels themselves are put in by
-[`put_vector_data!`](@extref SomeGraphs SomeGraphs.Sources.put_vector_data!) or
-[`put_matrix_data!`](@extref SomeGraphs SomeGraphs.Sources.put_matrix_data!).
+[`put_vector_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_vector_data!) or
+[`put_matrix_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_matrix_data!).
 
 If `percent`, the fractions are shown as percents. The regularization still applies to the fractions. Unless the
 `log_base` is `Log2Base`, the tick labels then have 3 digits after the decimal point (on a log scale, only the powers of
@@ -2433,8 +2434,8 @@ end
 Show a fold (the log base 2 of a ratio, e.g. of a gene's expression to its median) in the range -`max_fold` (blue) to
 0 (white) to +`max_fold` (red), named by the `title`, and include it in the legend if `show_legend`. The values are
 the ratios (2 to the power of the folds), on a log base 2 scale, so it labels them as log2 scales are. They are put in
-by [`put_vector_data!`](@extref SomeGraphs SomeGraphs.Sources.put_vector_data!) or
-[`put_matrix_data!`](@extref SomeGraphs SomeGraphs.Sources.put_matrix_data!).
+by [`put_vector_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_vector_data!) or
+[`put_matrix_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_matrix_data!).
 """
 Base.@nospecializeinfer function put_fold_configuration!(
     @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector});
@@ -2704,7 +2705,7 @@ end
 Name the entities of the `sinks` after each of the `entries` of the `daf` `axis`.
 
 This fetches the names with [`get_axis_entries_vector`](@ref), then hands them to
-[`put_vector_names_data!`](@extref SomeGraphs SomeGraphs.Sources.put_vector_names_data!).
+[`put_vector_names_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_vector_names_data!).
 """
 Base.@nospecializeinfer function fill_axis_names_data!(
     @nospecialize(sinks::VectorDataSinks),
@@ -2791,7 +2792,7 @@ Name the rows of the `sinks` after the `row_entries` of the `daf` `rows_axis`, a
 `column_entries` of its `columns_axis`.
 
 This fetches the names with [`get_axis_entries_vector`](@ref), then hands them to
-[`put_matrix_names_data!`](@extref SomeGraphs SomeGraphs.Sources.put_matrix_names_data!).
+[`put_matrix_names_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_matrix_names_data!).
 """
 Base.@nospecializeinfer function fill_axes_names_data!(
     @nospecialize(sinks::MatrixDataSinks),
@@ -2892,7 +2893,8 @@ Fill the `sinks` with the result of the query `@ axis via query_suffix` for each
 and name the entities after the `entries`.
 
 This fetches the data with [`get_axis_vector`](@ref), then hands it to
-[`put_vector_data!`](@extref SomeGraphs SomeGraphs.Sources.put_vector_data!), with the `title` and the `hover_format`.
+[`put_vector_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_vector_data!), with the `title` and the
+`hover_format`.
 The `via` and the `empty_value` are as in [`get_axis_vector`](@ref).
 """
 Base.@nospecializeinfer function fill_axis_vector_data!(
@@ -2935,7 +2937,7 @@ end
     )::Nothing
 
 Fill the `sinks` with the `column` of a `frame`, one value per row, with the `title` and the `hover_format` of
-[`put_vector_data!`](@extref SomeGraphs SomeGraphs.Sources.put_vector_data!).
+[`put_vector_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_vector_data!).
 
 The entities are not named here, unlike [`fill_axis_vector_data!`](@ref); a frame has no one column which identifies
 its rows, so say which one does with [`fill_column_names_data!`](@ref).
@@ -3093,7 +3095,7 @@ end
 
 Show the values of a category (e.g. types or blocks) of the `sinks` using the `color_per_value` palette, named by the
 `title`. The values themselves are put in by
-[`put_vector_data!`](@extref SomeGraphs SomeGraphs.Sources.put_vector_data!).
+[`put_vector_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_vector_data!).
 
 The palette is required, and covers every value, including the empty one of entries with no value. Where it comes from
 is up to the data source. For example, [`get_category_colors`](@ref) reads the colors given by the repository, or
