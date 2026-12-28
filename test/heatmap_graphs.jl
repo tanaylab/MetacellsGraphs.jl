@@ -244,8 +244,9 @@ nested_test("heatmap_graphs") do
             daf_fill_block!(columns_groups_vector_data_fields(graph), daf)
             daf_fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
             @test graph.data.columns.arrangement.order_by.vector == UInt32[2, 2, 1, 1]
-            @test sort(graph_placement(graph).columns.order[1:2]) == [3, 4]
-            @test sort(graph_placement(graph).columns.order[3:4]) == [1, 2]
+            columns_order = side_placement(columns_side(graph)).order
+            @test sort(columns_order[1:2]) == [3, 4]
+            @test sort(columns_order[3:4]) == [1, 2]
             return nothing
         end
     end
