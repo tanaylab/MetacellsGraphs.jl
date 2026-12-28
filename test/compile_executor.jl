@@ -40,6 +40,7 @@ const CANARY = WorkloadCase(
         x_total_UMIs = 1000,
         y_total_UMIs = 1000,
         is_lateral_per_gene = [false, false, false],
+        is_marker_per_gene = [true, true, true],
     ),
 )
 

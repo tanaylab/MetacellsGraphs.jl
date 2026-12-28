@@ -224,6 +224,7 @@ Base.@nospecializeinfer function differential_expression_report_of_UMIs(
         x_total_UMIs = UInt64(1000),
         y_total_UMIs = UInt64(1000),
         is_lateral_per_gene = report[!, "is_lateral"],
+        is_marker_per_gene = trues(size(report, 1)),
     )::DataFrame
 end
 

@@ -33,6 +33,7 @@ using TanayLabUtilities
 
 using ..DataSources
 
+import ..DataSources.given_keywords
 import ..DataSources.memoized
 
 """
@@ -90,20 +91,20 @@ The hover of each point names its entry (titled by the `axis`) and gives both fr
         daf;
         gene = x_gene,
         axis,
-        entries,
         gene_fraction_regularization,
         log_base,
         percent,
+        given_keywords(; entries)...,
     )
     daf_fill_gene_expression!(
         y_axis_vector_fields(graph),
         daf;
         gene = y_gene,
         axis,
-        entries,
         gene_fraction_regularization,
         log_base,
         percent,
+        given_keywords(; entries)...,
     )
     return graph
 end
@@ -594,8 +595,8 @@ Base.@nospecializeinfer function umap_graph(
 )::PointsGraph
     graph = points_graph(; figure_title)
     graph.configuration.points_title = axis
-    daf_fill_umap!(x_axis_vector_fields(graph), daf; coordinate = "x", axis, entries)
-    daf_fill_umap!(y_axis_vector_fields(graph), daf; coordinate = "y", axis, entries)
+    daf_fill_umap!(x_axis_vector_fields(graph), daf; coordinate = "x", axis, given_keywords(; entries)...)
+    daf_fill_umap!(y_axis_vector_fields(graph), daf; coordinate = "y", axis, given_keywords(; entries)...)
     return graph
 end
 
@@ -648,19 +649,20 @@ Base.@nospecializeinfer function gene_base_delta_correlations_graph(;
     put_hidden_entries_configuration!(graph.configuration)
 
     entities = points_entities(graph)
-    daf_fill_gene_correlation!(entities, base_daf; gene, axis, entries, title = "base correlation")
-    daf_fill_gene_correlation!(entities, daf; gene, axis, entries, title = "new correlation")
-    sharpened_fill_gene_correlation_change!(x_axis_vector_fields(graph); daf, base_daf, gene, axis, entries)
+    given = given_keywords(; entries)
+    daf_fill_gene_correlation!(entities, base_daf; gene, axis, title = "base correlation", given...)
+    daf_fill_gene_correlation!(entities, daf; gene, axis, title = "new correlation", given...)
+    sharpened_fill_gene_correlation_change!(x_axis_vector_fields(graph); daf, base_daf, gene, axis, given...)
     daf_fill_gene_expression!(
         y_axis_vector_fields(graph),
         base_daf;
         gene,
         axis = base_axis,
-        entries,
         gene_fraction_regularization,
+        given...,
     )
 
-    is_correlated_per_entry = daf_get_gene_is_correlated_vector(base_daf; gene, axis, entries)
+    is_correlated_per_entry = daf_get_gene_is_correlated_vector(base_daf; gene, axis, given...)
     @barrier begin
         put_vector_mask_data!(entities, is_correlated_per_entry)
     end

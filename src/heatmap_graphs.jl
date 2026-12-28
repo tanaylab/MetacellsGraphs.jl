@@ -35,6 +35,7 @@ using TanayLabUtilities
 
 using ..DataSources
 
+import ..DataSources.given_keywords
 import ..DataSources.memoized
 
 """
@@ -89,10 +90,10 @@ There are too many columns to label, so they are named in the hover of each cell
         daf;
         genes,
         axis,
-        entries,
         max_fold,
         significant_fold,
         minimal_fold,
+        given_keywords(; entries)...,
     )
     if significant_fold !== nothing
         is_significant_per_gene =

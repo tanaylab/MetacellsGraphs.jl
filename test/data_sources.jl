@@ -1404,12 +1404,24 @@ nested_test("data_sources") do
                 x_total_UMIs = 300,
                 y_total_UMIs = 700,
                 is_lateral_per_gene = [false, true, false],
+                is_marker_per_gene = [true, true, true],
             )
 
             nested_test("()") do
                 report = get_differential_expression_report_of_UMIs(; UMIs_data...)
                 @test report ==
                       daf_get_differential_expression_report(daf; x_entries = ["M1", "M2"], y_entries = ["M3", "M4"])
+                return nothing
+            end
+
+            # Left out, the `genes` are the marker genes.
+            nested_test("markers") do
+                report = get_differential_expression_report_of_UMIs(;
+                    UMIs_data...,
+                    is_marker_per_gene = [false, true, true],
+                    min_significant_gene_UMIs = 10,
+                )
+                @test report.gene == ["B", "C"]
                 return nothing
             end
 
