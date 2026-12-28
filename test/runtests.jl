@@ -1,7 +1,8 @@
+using MetacellsGraphs
+
 using DataAxesFormats
 using DataFrames
 using Documenter
-using MetacellsGraphs
 using NestedTests
 using Random
 using SomeGraphs
