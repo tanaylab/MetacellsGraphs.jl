@@ -71,7 +71,7 @@ nested_test("scatter_graphs") do
             @test !graph.configuration.y_axis.scale.percent
             @test schema_hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
                   "A fraction: 0.100 (<sub>10</sub>-1.00)<br>B fraction: 0.400 (<sub>10</sub>-0.40)"
-            graph_to_figure(graph)
+            compile_graph(graph)
             return nothing
         end
 
@@ -111,7 +111,7 @@ nested_test("scatter_graphs") do
             @test graph.configuration.x_axis.scale.log_regularization == 0
             @test graph.configuration.y_axis.scale.log_base === nothing
             @test graph.configuration.y_axis.scale.log_regularization == 0
-            graph_to_figure(graph)
+            compile_graph(graph)
             return nothing
         end
 
@@ -136,7 +136,7 @@ nested_test("scatter_graphs") do
                     @test scale.minimum == 0
                     @test scale.maximum == Float32(MAXIMUM_GENE_FRACTION_FOR_GRAPHS)
                 end
-                graph_to_figure(graph)
+                compile_graph(graph)
                 return nothing
             end
 
@@ -434,7 +434,7 @@ nested_test("scatter_graphs") do
                   "X UMIs: 800 (<sub>10</sub>2.90)<br>Y UMIs: 80 (<sub>10</sub>1.90)<br>" *
                   "X percent: 4.00% (<sub>10</sub>0.60)<br>Y percent: 0.400% (<sub>10</sub>-0.40)<br>" *
                   "fold: 0.100 (<sub>2</sub>-3.32)<br>q value: 0.00e+00<br>is_lateral: false"
-            graph_to_figure(graph)
+            compile_graph(graph)
 
             # The same report gives the same fold ratios, colors and labels.
             other_graph = differential_expression_graph(groups_daf; x_entries, y_entries)
@@ -451,7 +451,7 @@ nested_test("scatter_graphs") do
             add_differential_expression_default_sizes!(graph)
             @test graph.data.points.sizes.vector === nothing
             @test graph.configuration.points.sizes.fixed == GENE_POINT_SIZE_FOR_GRAPHS
-            graph_to_figure(graph)
+            compile_graph(graph)
             return nothing
         end
 
@@ -467,7 +467,7 @@ nested_test("scatter_graphs") do
             @test graph.configuration.points.sizes.title == "pooled UMIs"
             @test graph.configuration.points.sizes.scale.log_base == Log10Base
             @test graph.configuration.points.sizes.legend.show
-            graph_to_figure(graph)
+            compile_graph(graph)
             return nothing
         end
 
@@ -525,7 +525,7 @@ nested_test("scatter_graphs") do
             graph = differential_expression_graph(groups_daf; x_entries, y_entries, log_base = Log2Base)
             @test graph.configuration.x_axis.scale.log_base == Log2Base
             @test graph.configuration.y_axis.scale.log_base == Log2Base
-            graph_to_figure(graph)
+            compile_graph(graph)
             return nothing
         end
 
@@ -573,7 +573,7 @@ nested_test("scatter_graphs") do
                     "significant (lateral)",
                 ]
                 @test graph.configuration.points.colors.title == "q < 0.05"
-                graph_to_figure(graph)
+                compile_graph(graph)
                 return nothing
             end
         end
