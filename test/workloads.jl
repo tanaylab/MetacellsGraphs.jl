@@ -3,29 +3,13 @@
 # may move a gap to a later case. The test fails if a case compiles a line which isn't listed here. It also fails if a
 # listed line no longer compiles. That line must then be removed, and so must a case with no lines left.
 const KNOWN_COMPILE_GAPS = Dict{String, Vector{String}}(
-    # SomeGraphs' height of a legend, PlotlyBase's rendering, and SomeGraphs' conversion of the schema's values for its
-    # layout.
-    "gene_gene.metacell.json" => [
-        "precompile(Tuple{typeof(Base.setindex!), OrderedCollections.OrderedDict{String, String}, String, String})",
-        "precompile(Tuple{typeof(SomeGraphs.SchemaConverter.some_graphs_value), String})",
-        "precompile(Tuple{typeof(Base.setindex!), PlotlyBase.GenericTrace{Base.Dict{Symbol, Any}}, " *
-        "Array{Base.Missing, 1}, Symbol})",
-        "precompile(Tuple{typeof(Base.iterate), Base.Dict{Symbol, Any}})",
-        "precompile(Tuple{typeof(Base.iterate), Base.Dict{Symbol, Any}, Int64})",
-        "precompile(Tuple{typeof(Base.hashindex), Symbol, Int64})",
-        "precompile(Tuple{typeof(Core.kwcall), NamedTuple{(:title, :legend_configuration), " *
-        "Tuple{String, SomeGraphs.Common.LegendConfiguration}}, " *
-        "typeof(SomeGraphs.Utilities.legend_pixel_height), Int64})",
-    ],
+    # SomeGraphs writes the page message to an `IOBuffer` through `unsafe_write`.
+    "gene_gene.metacell.wire" =>
+        ["precompile(Tuple{typeof(Base.unsafe_write), Base.GenericIOBuffer{Memory{UInt8}}, Ptr{UInt8}, Int64})"],
     # `length` of a `Vector{Float32}` and of a read-only vector, which the `DataFrame` constructor calls dynamically.
     "differential_expression_report_of_UMIs.metacell" => [
         "precompile(Tuple{typeof(Base.length), Array{Float32, 1}})",
         "precompile(Tuple{typeof(Base.length), SparseArrays.ReadOnly{UInt64, 1, Array{UInt64, 1}}})",
-    ],
-    # PlotlyBase's `unsafe_write` on an `IOBuffer`, and SomeGraphs' conversion of the schema's values for its layout.
-    "genes_heatmap.metacell.json" => [
-        "precompile(Tuple{typeof(Base.unsafe_write), Base.GenericIOBuffer{Memory{UInt8}}, Ptr{UInt8}, Int64})",
-        "precompile(Tuple{typeof(Base.getindex), OrderedCollections.OrderedDict{String, String}, String})",
     ],
 )
 

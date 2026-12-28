@@ -13,8 +13,7 @@ using ..DataSources
 using ..HeatmapGraphs
 using ..ScatterGraphs
 
-import SomeGraphs.Common.compile_graph
-import SomeGraphs.Common.figure_to_json
+import SomeGraphs.Images.page_message
 
 # A case of the workload: its `name`, the `variant` of the repository it reads (a key of
 # `ARE_UMIS_SPARSE_PER_VARIANT`), and the `call` to make on that repository.
@@ -119,7 +118,7 @@ const GraphFill = Pair{String, Function}
 
 # The cases of the graph named `graph_name`, on the `variant` of the repository. If `has_build_case`, the case
 # `<graph_name>.build` calls `build` on the repository. The other cases are the `fill_cases` of the `fills`, and the
-# `json_case`.
+# `wire_case`.
 function graph_cases(  # NOT COMPILED
     graph_name::AbstractString,
     variant::AbstractString,
@@ -131,24 +130,24 @@ function graph_cases(  # NOT COMPILED
     return [
         build_cases
         fill_cases(graph_name, variant, build, fills)
-        json_case(graph_name, variant, build, fills)
+        wire_case(graph_name, variant, build, fills)
     ]
 end
 
-# The case `<graph_name>.json` of the graph named `graph_name`, on the `variant` of the repository. It calls `build` on
-# the repository, makes all the `fills`, and converts the graph to JSON (which is what showing a graph does).
-function json_case(  # NOT COMPILED
+# The case `<graph_name>.wire` of the graph named `graph_name`, on the `variant` of the repository. It calls `build` on
+# the repository, makes all the `fills`, and writes the page message of the graph (which is what showing a graph does).
+function wire_case(  # NOT COMPILED
     graph_name::AbstractString,
     variant::AbstractString,
     build::Function,
     fills::AbstractVector{GraphFill},
 )::WorkloadCase
-    case_name = "$(graph_name).json"
-    return WorkloadCase(case_name, variant, daf -> filled_graph_json(daf, build, fills))
+    case_name = "$(graph_name).wire"
+    return WorkloadCase(case_name, variant, daf -> filled_graph_wire(daf, build, fills))
 end
 
-# Build a graph from the `daf` repository, make all the `fills`, compile it, and convert its figure to JSON.
-Base.@nospecializeinfer function filled_graph_json(
+# Build a graph from the `daf` repository, make all the `fills`, and write its page message.
+Base.@nospecializeinfer function filled_graph_wire(
     @nospecialize(daf::DafReader),
     build::Function,
     fills::AbstractVector{GraphFill},
@@ -157,8 +156,7 @@ Base.@nospecializeinfer function filled_graph_json(
     for (_, fill) in fills
         fill(graph, daf)
     end
-    figure = Core.invokelatest(compile_graph, graph)
-    Core.invokelatest(figure_to_json, figure)
+    Core.invokelatest(page_message, graph)
     return nothing
 end
 
@@ -471,7 +469,7 @@ function axis_cases(axis::AbstractString)::Vector{WorkloadCase}  # NOT COMPILED
         # Its fills are given the same types as those of the genes heatmap above, so they are no cases of their own.
         [
             WorkloadCase("genes_heatmap.$(axis).top_markers.build", "dense_UMIs", top_markers_build),
-            json_case("genes_heatmap.$(axis).top_markers", "dense_UMIs", top_markers_build, genes_heatmap_fills(axis)),
+            wire_case("genes_heatmap.$(axis).top_markers", "dense_UMIs", top_markers_build, genes_heatmap_fills(axis)),
         ],
         UMIs_cases(axis, "dense_UMIs"),
         UMIs_cases(axis, "sparse_UMIs"),
@@ -537,9 +535,9 @@ const WORKLOAD_CASES = vcat(
     ],
     axis_cases("metacell"),
     # The other cases of the blocks call the same code as those of the metacells. Pooling the UMIs of blocks doesn't.
-    # Neither does the JSON of the graph of the genes of the differential expression report between blocks.
+    # Neither does the page message of the graph of the genes of the differential expression report between blocks.
     [
-        json_case(
+        wire_case(
             "differential_expression_points.block",
             "dense_UMIs",
             _ -> Core.invokelatest(points_graph)::PointsGraph,
