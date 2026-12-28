@@ -3170,7 +3170,8 @@ end
     )::Nothing
 
 Add a hover per row of a gene report `frame` to the `sinks`, saying which regulators the gene is in a module with in
-the base blocks of one side. The lines carry their own labels, so nothing is prefixed to them.
+the base blocks of one side. The lines carry their own labels, so nothing is prefixed to them. This writes only a line
+of the hover of the entities: a part of the `sinks` which holds values is left as it is.
 """
 Base.@nospecializeinfer function gene_report_fill_module_regulators_hovers!(
     @nospecialize(sinks::VectorDataSinks),
@@ -3179,8 +3180,42 @@ Base.@nospecializeinfer function gene_report_fill_module_regulators_hovers!(
     @nospecialize(side_name::AbstractString),
     @nospecialize(regulators_count::Integer),
 )::Nothing
-    put_vector_data!(sinks, gene_report_get_module_regulators_hovers(frame; prefix, side_name, regulators_count))
+    put_hovers_data!(sinks, gene_report_get_module_regulators_hovers(frame; prefix, side_name, regulators_count))
     return nothing
+end
+
+# Put a hover text per entry into the `sinks`, as a line of the hover of their entities, and nothing else. The parts of
+# the `sinks` which hold values (of a role, or the arrangement of a heatmap side) are left as they are.
+Base.@nospecializeinfer function put_hovers_data!(
+    @nospecialize(sinks::Union{AnyContainer, ConfigurationLeaf, Tuple, AbstractVector}),
+    @nospecialize(hover_per_entry::AbstractVector{<:AbstractString}),
+)::Nothing
+    visit_data_sinks(sinks) do sink
+        return put_hovers_data!(sink, hover_per_entry)
+    end
+    return nothing
+end
+
+Base.@nospecializeinfer function put_hovers_data!(
+    entities::VectorEntitiesData,
+    @nospecialize(hover_per_entry::AbstractVector{<:AbstractString}),
+)::Nothing
+    add_hovers!(entities, hover_per_entry)
+    return nothing
+end
+
+Base.@nospecializeinfer function put_hovers_data!(
+    @nospecialize(_sink::Union{VectorTitledData, VectorOnlyData, ArrangementData}),  # NOLINT
+    @nospecialize(_hover_per_entry::AbstractVector{<:AbstractString}),  # NOLINT
+)::Nothing
+    return nothing
+end
+
+Base.@nospecializeinfer function put_hovers_data!(
+    @nospecialize(leaf::MatrixDataLeaf),
+    @nospecialize(_hover_per_entry::AbstractVector{<:AbstractString}),  # NOLINT
+)::Nothing
+    return throw(matrix_sink_error(leaf))
 end
 
 """

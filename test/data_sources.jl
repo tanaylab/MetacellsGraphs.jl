@@ -1622,19 +1622,51 @@ nested_test("data_sources") do
             return nothing
         end
 
-        # The lines carry their own labels, so nothing is prefixed to them.
         nested_test("fill") do
-            entities = VectorEntitiesData()
-            gene_report_fill_module_regulators_hovers!(
-                entities,
-                frame;
-                prefix = "imp",
-                side_name = "improved",
-                regulators_count = 2,
-            )
-            @test schema_hover_lines_texts(entities.hover_lines)[1] ==
-                  "improved cells in no module: 25.0%<br>improved cells in module with B: 40.0%"
-            return nothing
+            # The lines carry their own labels, so nothing is prefixed to them.
+            nested_test("entities") do
+                entities = VectorEntitiesData()
+                gene_report_fill_module_regulators_hovers!(
+                    entities,
+                    frame;
+                    prefix = "imp",
+                    side_name = "improved",
+                    regulators_count = 2,
+                )
+                @test schema_hover_lines_texts(entities.hover_lines)[1] ==
+                      "improved cells in no module: 25.0%<br>improved cells in module with B: 40.0%"
+                return nothing
+            end
+
+            # A hovers fill writes only the hover line, so the values part of the sinks is left as it is.
+            nested_test("values") do
+                graph = points_graph()
+                gene_report_fill_module_regulators_hovers!(
+                    points_colors_vector_fields(graph),
+                    frame;
+                    prefix = "imp",
+                    side_name = "improved",
+                    regulators_count = 2,
+                )
+                @test graph.data.points.colors.vector === nothing
+                @test schema_hover_lines_texts(graph.data.points.entities.hover_lines) == [
+                    "improved cells in no module: 25.0%<br>improved cells in module with B: 40.0%",
+                    "improved cells in no module: 100.0%",
+                ]
+                return nothing
+            end
+
+            nested_test("!matrix") do
+                sinks = entries_matrix_fields(heatmap_graph())
+                @test_throws "into a matrix sink: MatrixTitledData" gene_report_fill_module_regulators_hovers!(
+                    sinks,
+                    frame;
+                    prefix = "imp",
+                    side_name = "improved",
+                    regulators_count = 2,
+                )
+                return nothing
+            end
         end
     end
 
