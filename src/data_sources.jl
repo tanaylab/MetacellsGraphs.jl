@@ -2844,9 +2844,9 @@ Base.@nospecializeinfer function daf_get_axis_vector(
     # `via_query` loops over the `via` and writes the `empty_value`, so it specializes on both.
     via_suffix = via === nothing ? "" : Core.invokelatest(via_query, via, empty_value)::AbstractString  # NOFLOSS
     query = "@ $(escape_value(axis))$(via_suffix) $(query_suffix)"
-    indices = query_indices(daf, axis, entries)
+    entries, indices = query_entries_or_indices(daf, axis, entries)
     return @barrier begin
-        daf_get_vector_query(daf; query, indices)
+        daf_get_vector_query(daf; query, entries, indices)
     end
 end
 
@@ -2925,10 +2925,10 @@ Base.@nospecializeinfer function daf_get_axes_matrix(
     @nospecialize(column_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing),
 )::AbstractMatrix{<:StorageScalarBase}
     query = "@ $(escape_value(rows_axis)) @ $(escape_value(columns_axis)) $(query_suffix)"
-    row_indices = query_indices(daf, rows_axis, row_entries)
-    column_indices = query_indices(daf, columns_axis, column_entries)
+    row_entries, row_indices = query_entries_or_indices(daf, rows_axis, row_entries)
+    column_entries, column_indices = query_entries_or_indices(daf, columns_axis, column_entries)
     return @barrier begin
-        daf_get_matrix_query(daf; query, row_indices, column_indices)
+        daf_get_matrix_query(daf; query, row_entries, column_entries, row_indices, column_indices)
     end
 end
 
@@ -3727,28 +3727,37 @@ end
     daf_get_vector_query(
         daf::DafReader;
         query::AbstractString,
+        entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{Bool}}} = nothing,
         indices::Maybe{AbstractVector{<:Integer}} = nothing,
     )::AbstractVector{<:StorageScalarBase}
 
-Execute a vector `query` on a `daf` repository and optionally access specific `indices` in it. This always returns a
-dense vector. With `indices`, or for a sparse result, this is a read-only copy of the data, not a view.
+Execute a vector `query` on a `daf` repository and optionally access specific `entries` of its result. The `entries`
+are names of the result's entries (for a grouped query, the group values), or a selection: one Boolean per entry, in
+order. The `indices` are the 1-based positions of the entries instead. Giving both is an error. This always returns a
+dense vector. With `entries` or `indices`, or for a sparse result, this is a read-only copy of the data, not a view.
+Entries which are all of the result, in order, give the result itself.
 
-The query is cached (see `get_query`). A repeated get with the same `indices` returns the same vector, until a write
-changes the data the query reads.
+The query is cached (see `get_query`). A repeated get with the same `entries` or `indices` returns the same vector,
+until a write changes the data the query reads.
 """
 Base.@nospecializeinfer function daf_get_vector_query(
     @nospecialize(daf::DafReader);
     @nospecialize(query::AbstractString),
+    @nospecialize(entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{Bool}}} = nothing),
     @nospecialize(indices::Maybe{AbstractVector{<:Integer}} = nothing),
 )::AbstractVector{<:StorageScalarBase}
+    if entries !== nothing && indices !== nothing
+        error("both entries and indices given for the query: $(query)")
+    end
     stored_data = get_query(daf, query)
     return @barrier begin
         data = stored_data.array
-        if indices === nothing && !issparse(data)
+        selected_indices = entries === nothing ? indices : result_indices(stored_data, 1, entries, query)
+        if selected_indices === nothing && !issparse(data)
             data
         else
-            memoized(daf_get_vector_query, (data,), (memoized_indices(indices),)) do
-                densify(indices === nothing ? data : data[indices])
+            memoized(daf_get_vector_query, (data,), (memoized_indices(selected_indices),)) do
+                densify(selected_indices === nothing ? data : data[selected_indices])
             end
         end
     end
@@ -3758,39 +3767,54 @@ end
     daf_get_matrix_query(
         daf::DafReader;
         query::AbstractString,
+        row_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{Bool}}} = nothing,
+        column_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{Bool}}} = nothing,
         row_indices::Maybe{AbstractVector{<:Integer}} = nothing,
         column_indices::Maybe{AbstractVector{<:Integer}} = nothing,
     )::AbstractMatrix{<:StorageScalarBase}
 
-Execute a matrix `query` on a `daf` repository and optionally access specific `row_indices` and/or `column_indices` in
-it. This always returns a dense matrix. With indices, or for a sparse result, this is a read-only copy of the data, not
-a view.
+Execute a matrix `query` on a `daf` repository and optionally access specific `row_entries` and/or `column_entries` of
+its result. Each is as the `entries` of [`daf_get_vector_query`](@ref), for the rows or the columns of the result, and
+`row_indices` and `column_indices` are their 1-based positions instead. Giving both for the same side is an error. This
+always returns a dense matrix. With entries or indices, or for a sparse result, this is a read-only copy of the data,
+not a view.
 
-The query is cached (see `get_query`). A repeated get with the same indices returns the same matrix, until a write
-changes the data the query reads.
+The query is cached (see `get_query`). A repeated get with the same entries or indices returns the same matrix, until a
+write changes the data the query reads.
 """
 Base.@nospecializeinfer function daf_get_matrix_query(
     @nospecialize(daf::DafReader);
     @nospecialize(query::AbstractString),
+    @nospecialize(row_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{Bool}}} = nothing),
+    @nospecialize(column_entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{Bool}}} = nothing),
     @nospecialize(row_indices::Maybe{AbstractVector{<:Integer}} = nothing),
     @nospecialize(column_indices::Maybe{AbstractVector{<:Integer}} = nothing),
 )::AbstractMatrix{<:StorageScalarBase}
+    if row_entries !== nothing && row_indices !== nothing
+        error("both row_entries and row_indices given for the query: $(query)")
+    end
+    if column_entries !== nothing && column_indices !== nothing
+        error("both column_entries and column_indices given for the query: $(query)")
+    end
     stored_data = get_query(daf, query)
     return @barrier begin
         data = stored_data.array
-        if row_indices === nothing && column_indices === nothing && !issparse(data)
+        selected_rows = row_entries === nothing ? row_indices : result_indices(stored_data, 1, row_entries, query)
+        selected_columns =
+            column_entries === nothing ? column_indices : result_indices(stored_data, 2, column_entries, query)
+        if selected_rows === nothing && selected_columns === nothing && !issparse(data)
             densify(data)
         else
-            arguments = (memoized_indices(row_indices), memoized_indices(column_indices))
+            arguments = (memoized_indices(selected_rows), memoized_indices(selected_columns))
             memoized(daf_get_matrix_query, (data,), arguments) do
                 selected_data = data
                 is_view = false
-                if column_indices !== nothing
-                    selected_data = @view selected_data[:, column_indices]
+                if selected_columns !== nothing
+                    selected_data = @view selected_data[:, selected_columns]
                     is_view = true
                 end
-                if row_indices !== nothing
-                    selected_data = @view selected_data[row_indices, :]
+                if selected_rows !== nothing
+                    selected_data = @view selected_data[selected_rows, :]
                     is_view = true
                 end
                 is_view ? Matrix(selected_data) : densify(selected_data)
@@ -3865,6 +3889,20 @@ Base.@nospecializeinfer function entries_indices(
     return axis_indices(daf, axis, entries)
 end
 
+# The `entries` of an `axis` as a query get takes them: names and selections as its `entries`, which it resolves against
+# the query's result, and indices as its `indices` (see `query_indices`).
+Base.@nospecializeinfer function query_entries_or_indices(
+    @nospecialize(daf::DafReader),
+    @nospecialize(axis::AbstractString),
+    @nospecialize(entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}}),
+)::Tuple{Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{Bool}}}, Maybe{AbstractVector{<:Integer}}}
+    if entries isa Union{AbstractVector{<:AbstractString}, AbstractVector{Bool}}
+        return (entries, nothing)
+    else
+        return (nothing, query_indices(daf, axis, entries))
+    end
+end
+
 # The indices a get takes for the `entries` of an `axis`. A `nothing` means all of them, in order, so the get returns
 # the query's own array instead of a copy.
 Base.@nospecializeinfer function query_indices(
@@ -3876,15 +3914,60 @@ Base.@nospecializeinfer function query_indices(
     if indices === nothing
         return nothing
     end
-    n_entries = axis_length(daf, axis)
-    is_whole_axis = @barrier begin
+    return unless_all_indices(indices, axis_length(daf, axis))
+end
+
+# The indices a query get takes for the `entries` of one `dimension` of the query's result, given by their names or a
+# selection. A `nothing` means all of them, in order, so the get returns the query's own array instead of a copy. It
+# specializes on the `stored_data`, the `NamedArray` of the query's result, whose names it reads.
+Base.@nospecializeinfer function result_indices(
+    stored_data::AbstractArray,
+    dimension::Integer,
+    @nospecialize(entries::Union{AbstractVector{<:AbstractString}, AbstractVector{Bool}}),
+    @nospecialize(query::AbstractString),
+)::Maybe{AbstractVector{<:Integer}}
+    n_entries = size(stored_data, dimension)
+    if entries isa AbstractVector{Bool}
+        if length(entries) != n_entries
+            error(
+                "the selection of: $(length(entries)) entries\n" *
+                "doesn't match the: $(n_entries) entries\n" *
+                "of the query: $(query)",
+            )
+        end
+        indices = entries
+    else
+        name_per_entry = names(stored_data, dimension)  # NOLINT
+        indices = @barrier begin
+            index_per_name = Dict(name => index for (index, name) in enumerate(name_per_entry))
+            Int[result_index(index_per_name, name, query) for name in entries]
+        end
+    end
+    return unless_all_indices(indices, n_entries)
+end
+
+# The index of the entry `name` of a query's result.
+function result_index(index_per_name::AbstractDict, name::AbstractString, query::AbstractString)::Int
+    index = get(index_per_name, name, nothing)
+    if index === nothing
+        error("the entry: $(name)\nisn't in the result of the query: $(query)")
+    end
+    return index
+end
+
+# The `indices`, or `nothing` if they are all the `n_entries`, in order.
+Base.@nospecializeinfer function unless_all_indices(
+    @nospecialize(indices::AbstractVector{<:Integer}),
+    n_entries::Integer,
+)::Maybe{AbstractVector{<:Integer}}
+    is_all = @barrier begin
         if eltype(indices) == Bool
             length(indices) == n_entries && all(indices)
         else
             length(indices) == n_entries && all(indices[position] == position for position in 1:n_entries)
         end
     end
-    if is_whole_axis
+    if is_all
         return nothing
     else
         return indices
