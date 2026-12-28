@@ -162,10 +162,10 @@ nested_test("data_sources") do
             query = "@ metacell : umap_x % Abs"
             vector = daf_get_vector_query(daf; query)
             @test daf_get_vector_query(daf; query) === vector
-            subset = daf_get_vector_query(daf; query, indices = [2, 3])
+            subset = daf_get_vector_query(daf; query, entries = [false, true, true, false])
             @test subset == Float32[1.0, 2.0]
             @test is_read_only_array(subset)
-            @test daf_get_vector_query(daf; query, indices = [2, 3]) === subset
+            @test daf_get_vector_query(daf; query, entries = [false, true, true, false]) === subset
             return nothing
         end
 
@@ -173,11 +173,11 @@ nested_test("data_sources") do
             query = "@ gene @ metacell :: linear_fraction % Abs"
             matrix = daf_get_matrix_query(daf; query)
             @test daf_get_matrix_query(daf; query) === matrix
-            subset = daf_get_matrix_query(daf; query, row_indices = [1], column_indices = [2])
+            subset = daf_get_matrix_query(daf; query, row_entries = ["A"], column_entries = ["M2"])
             @test subset == Float32[0.2;;]
             @test is_read_only_array(subset)
-            @test daf_get_matrix_query(daf; query, row_indices = [1], column_indices = [2]) === subset
-            @test daf_get_matrix_query(daf; query, row_indices = [1]) == Float32[0.1 0.2 0.3 0.4]
+            @test daf_get_matrix_query(daf; query, row_entries = ["A"], column_entries = ["M2"]) === subset
+            @test daf_get_matrix_query(daf; query, row_entries = ["A"]) == Float32[0.1 0.2 0.3 0.4]
             return nothing
         end
 
@@ -197,32 +197,16 @@ nested_test("data_sources") do
                     entries = ["M9"],
                 )
                 @test_throws "the selection of: 2 entries\n" daf_get_vector_query(daf; query, entries = [true, false])
-                @test_throws "both entries and indices given" daf_get_vector_query(
-                    daf;
-                    query,
-                    entries = ["M2"],
-                    indices = [2],
-                )
                 return nothing
             end
 
             nested_test("matrix") do
                 query = "@ gene @ metacell :: linear_fraction % Abs"
-                @test daf_get_matrix_query(daf; query, row_entries = ["A"], column_entries = ["M2"]) == Float32[0.2;;]
                 @test daf_get_matrix_query(daf; query, row_entries = [true, false, false]) == Float32[0.1 0.2 0.3 0.4]
-                @test daf_get_matrix_query(daf; query, row_entries = ["A"], column_indices = [2]) == Float32[0.2;;]
-                @test_throws "both row_entries and row_indices given" daf_get_matrix_query(
-                    daf;
-                    query,
-                    row_entries = ["A"],
-                    row_indices = [1],
-                )
-                @test_throws "both column_entries and column_indices given" daf_get_matrix_query(
-                    daf;
-                    query,
-                    column_entries = ["M2"],
-                    column_indices = [2],
-                )
+                @test daf_get_matrix_query(daf; query, column_entries = [false, true, false, false]) ==
+                      Float32[0.2; 0.3; 0.1;;]
+                @test daf_get_matrix_query(daf; query, row_entries = ["A", "B", "C"]) ===
+                      daf_get_matrix_query(daf; query)
                 return nothing
             end
         end
