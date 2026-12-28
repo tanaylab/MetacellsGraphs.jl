@@ -583,7 +583,7 @@ nested_test("data_sources") do
             return nothing
         end
 
-        # Every keyword of the category bucket passes through a generated data source.
+        # Every keyword of the type fill passes through to the category fill.
         nested_test("keywords") do
             graph = points_graph()
             daf_fill_type!(
@@ -592,6 +592,7 @@ nested_test("data_sources") do
                 axis = "metacell",
                 entries = ["M1", "M3"],
                 via = nothing,
+                type_property = "type",
                 title = "kind",
                 empty_value = "",
                 colors_axis = "type",
@@ -613,6 +614,58 @@ nested_test("data_sources") do
             @test Dict(palette_pairs(graph.configuration.points.colors.palette)) == daf_get_type_colors(daf)
             @test graph.configuration.points.colors.title == "type"
             return nothing
+        end
+
+        # The type data sources show the default type axis, which the `default_type` scalar names.
+        nested_test("default_type") do
+            add_axis!(daf, "manual", ["P", "Q"])
+            set_vector!(daf, "metacell", "manual", ["P", "Q", "Q", "P"])
+            set_vector!(daf, "manual", "color", ["green", "yellow"])
+
+            nested_test("()") do
+                @test daf_get_default_type(daf) == "type"
+                return nothing
+            end
+
+            nested_test("manual") do
+                set_scalar!(daf, "default_type", "manual")
+                @test daf_get_default_type(daf) == "manual"
+                @test daf_get_type_axes(daf; axis = "metacell") == ["manual"]
+                @test daf_get_type_vector(daf) == ["P", "Q", "Q", "P"]
+                @test daf_get_type_colors(daf; empty_color = nothing) == Dict("P" => "green", "Q" => "yellow")
+                graph = points_graph()
+                daf_fill_type!(points_colors_vector_fields(graph), daf)
+                @test graph.data.points.colors.vector == ["P", "Q", "Q", "P"]
+                @test Dict(palette_pairs(graph.configuration.points.colors.palette)) == daf_get_type_colors(daf)
+                @test graph.configuration.points.colors.title == "manual"
+                return nothing
+            end
+
+            # The `type` axis is still a type axis when its scalar says so.
+            nested_test("marked") do
+                set_scalar!(daf, "default_type", "manual")
+                set_scalar!(daf, "type_is_type", true)
+                @test daf_get_type_axes(daf; axis = "metacell") == ["manual", "type"]
+                return nothing
+            end
+
+            nested_test("type_property") do
+                set_scalar!(daf, "default_type", "manual")
+                graph = points_graph()
+                daf_fill_type!(points_colors_vector_fields(graph), daf; type_property = "type")
+                @test graph.data.points.colors.vector == ["X", "X", "Y", "Y"]
+                @test graph.configuration.points.colors.title == "type"
+                @test daf_get_type_vector(daf; type_property = "type") == ["X", "X", "Y", "Y"]
+                @test daf_get_type_colors(daf; type_property = "type", empty_color = nothing) ==
+                      Dict("X" => "red", "Y" => "blue")
+                return nothing
+            end
+
+            nested_test("!string") do
+                set_scalar!(daf, "default_type", 1)
+                @test_throws "the scalar: default_type is not a String: 1" daf_get_default_type(daf)
+                return nothing
+            end
         end
 
         nested_test("axes") do
@@ -803,11 +856,25 @@ nested_test("data_sources") do
         # as they are, since the groups are laid out in the order of their numbers.
         nested_test("global_flow_order") do
             set_vector!(daf, "type", "global_flow_order", UInt32[5, 9])
-            graph = heatmap_graph()
-            daf_fill_global_flow_order!(columns_groups_vector_data_fields(graph), daf)
-            @test graph.data.columns.arrangement.groups.vector == UInt32[9, 9, 5, 5]
-            @test graph.data.columns.entities.names == ["M1", "M2", "M3", "M4"]
-            return nothing
+
+            nested_test("()") do
+                graph = heatmap_graph()
+                daf_fill_global_flow_order!(columns_groups_vector_data_fields(graph), daf)
+                @test graph.data.columns.arrangement.groups.vector == UInt32[9, 9, 5, 5]
+                @test graph.data.columns.entities.names == ["M1", "M2", "M3", "M4"]
+                return nothing
+            end
+
+            # The order is of the default type axis.
+            nested_test("default_type") do
+                add_axis!(daf, "manual", ["P", "Q"])
+                set_vector!(daf, "metacell", "manual", ["P", "Q", "Q", "P"])
+                set_vector!(daf, "manual", "global_flow_order", UInt32[2, 1])
+                set_scalar!(daf, "default_type", "manual")
+                @test daf_get_global_flow_order_vector(daf) == UInt32[2, 1, 1, 2]
+                @test daf_get_global_flow_order_vector(daf; type_property = "type") == UInt32[9, 9, 5, 5]
+                return nothing
+            end
         end
     end
 

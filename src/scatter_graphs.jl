@@ -126,7 +126,7 @@ Base.@nospecializeinfer function add_gene_gene_default_colors!(
     @nospecialize(axis::AbstractString = "metacell"),
 )::Nothing
     if "type" in daf_get_type_axes(daf; axis)
-        daf_fill_type!(points_colors_vector_fields(graph), daf; axis)
+        daf_fill_type!(points_colors_vector_fields(graph), daf; axis, type_property = "type")
     end
     return nothing
 end

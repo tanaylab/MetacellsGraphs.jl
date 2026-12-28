@@ -187,6 +187,7 @@ MetacellsGraphs.DataSources.daf_get_global_flow_order_vector
 ## Types
 
 ```@docs
+MetacellsGraphs.DataSources.daf_get_default_type
 MetacellsGraphs.DataSources.daf_fill_type!
 MetacellsGraphs.DataSources.daf_get_type_vector
 MetacellsGraphs.DataSources.daf_get_type_colors

@@ -193,6 +193,7 @@ Base.@nospecializeinfer function add_genes_heatmap_default_columns_annotations!(
             columns_annotations_colors_vector_fields(graph; index = add_columns_annotation!(graph)),
             daf;
             axis,
+            type_property = "type",
         )
     end
     return nothing

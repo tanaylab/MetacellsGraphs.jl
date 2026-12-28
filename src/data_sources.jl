@@ -100,6 +100,7 @@ export gene_report_fill_module_regulators_hovers!
 export daf_fill_pooled_fraction!
 export daf_fill_pooled_UMIs!
 export daf_fill_size!
+export daf_fill_type!
 export daf_fill_umap!
 export FOLD_HOVER_FORMAT_FOR_GRAPHS
 export GENE_FRACTION_REGULARIZATION_FOR_GRAPHS
@@ -112,6 +113,7 @@ export daf_get_category_colors
 export daf_get_category_vector
 export gene_report_get_column_vector
 export daf_get_correlation_vector
+export daf_get_default_type
 export daf_get_differential_expression_report
 export get_differential_expression_report_of_UMIs
 export daf_get_focused_type_colors
@@ -145,7 +147,9 @@ export daf_get_skeleton_gene_names
 export daf_get_top_marker_gene_indices
 export daf_get_top_marker_gene_names
 export daf_get_type_axes
+export daf_get_type_colors
 export daf_get_type_group_axes
+export daf_get_type_vector
 export daf_get_umap_vector
 export daf_get_vector_query
 export MAX_FOLD_FOR_GRAPHS
@@ -1340,12 +1344,13 @@ end
         daf::DafReader;
         axis::AbstractString = "metacell",
         entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
-        type_property::AbstractString = "type",
+        type_property::AbstractString = daf_get_default_type(daf),
         empty_value::Real = 0,
     )::AbstractVector{<:Real}
 
-Get the global flow order of the type of each of the `entries` of the `daf` `axis`. An entry with no type gets the
-`empty_value`, so it forms a group of its own at that end of the order.
+Get the global flow order of the type of each of the `entries` of the `daf` `axis`. The type is the `type_property`, by
+default the default type axis (see [`daf_get_default_type`](@ref)), which has the `global_flow_order` vector. An entry
+with no type gets the `empty_value`, so it forms a group of its own at that end of the order.
 
 The order is a property of the type, so all the entries of a type get the same number. Grouping an axis by it
 therefore groups the entries by their type, and lays the groups out in the flow order, so that every graph shows the
@@ -1355,7 +1360,7 @@ Base.@nospecializeinfer function daf_get_global_flow_order_vector(
     @nospecialize(daf::DafReader);
     @nospecialize(axis::AbstractString = "metacell"),
     @nospecialize(entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing),
-    @nospecialize(type_property::AbstractString = "type"),
+    @nospecialize(type_property::AbstractString = daf_get_default_type(daf)),
     @nospecialize(empty_value::Real = 0),
 )::AbstractVector{<:Real}
     return daf_get_axis_vector(
@@ -1374,7 +1379,7 @@ end
         daf::DafReader;
         axis::AbstractString = "metacell",
         entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
-        type_property::AbstractString = "type",
+        type_property::AbstractString = daf_get_default_type(daf),
         empty_value::Real = 0,
     )::Nothing
 
@@ -1386,7 +1391,7 @@ Base.@nospecializeinfer function daf_fill_global_flow_order!(
     @nospecialize(daf::DafReader);
     @nospecialize(axis::AbstractString = "metacell"),
     @nospecialize(entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing),
-    @nospecialize(type_property::AbstractString = "type"),
+    @nospecialize(type_property::AbstractString = daf_get_default_type(daf)),
     @nospecialize(empty_value::Real = 0),
 )::Nothing
     entries = sinks_entries(sinks, entries)
@@ -3412,24 +3417,16 @@ Base.@nospecializeinfer function put_category_values!(
 end
 
 # The properties shown as categories.
-const CATEGORY_PROPERTIES = (
-    (;
-        property = "type",
-        axis = "metacell",
-        colors_axis = "type",
-        doc = "The type of each entry, shown in the `color` of each type.",
-    ),
-    (;
-        property = "block",
-        axis = "metacell",
-        colors_axis = "block",
-        show_legend = false,
-        doc = """
-              The block of each entry. Blocks are shown as a grouping of an axis, as colors, as a hover, or any of
-              these. There are too many blocks for a legend to help, so `show_legend` is off.
-              """,
-    ),
-)
+const CATEGORY_PROPERTIES = ((;
+    property = "block",
+    axis = "metacell",
+    colors_axis = "block",
+    show_legend = false,
+    doc = """
+          The block of each entry. Blocks are shown as a grouping of an axis, as colors, as a hover, or any of
+          these. There are too many blocks for a legend to help, so `show_legend` is off.
+          """,
+),)
 
 define_bucket_data_sources(;
     get_function = :daf_get_category_vector,
@@ -3444,23 +3441,138 @@ define_bucket_data_sources(;
 define_category_colors(CATEGORY_PROPERTIES)
 
 """
+    daf_get_default_type(daf::DafReader)::String
+
+Get the name of the default type axis of the `daf`. This is the `String` scalar `default_type`, or `type` if the `daf`
+doesn't have it. The type data sources show this axis unless told otherwise, and it is a type axis unless the `daf`
+says it isn't (see [`daf_get_type_axes`](@ref)).
+"""
+Base.@nospecializeinfer function daf_get_default_type(@nospecialize(daf::DafReader))::String
+    stored_value = get_scalar(daf, "default_type"; default = "type")
+    return (@barrier begin
+        if !(stored_value isa AbstractString)
+            throw(
+                ArgumentError(
+                    "the scalar: default_type is not a String: $(stored_value)\nof the daf data: $(daf.name)",
+                ),
+            )
+        end
+        String(stored_value)
+    end)::String
+end
+
+"""
+    daf_get_type_vector(
+        daf::DafReader;
+        axis::AbstractString = "metacell",
+        entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+        via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
+        type_property::AbstractString = daf_get_default_type(daf),
+        empty_value::AbstractString = "",
+    )::AbstractVector{<:AbstractString}
+
+Get the type of each of the `entries` of the `daf` `axis`, which is its `type_property`. By default this is the default
+type axis (see [`daf_get_default_type`](@ref)). This is directed at [`daf_get_category_vector`](@ref).
+"""
+Base.@nospecializeinfer function daf_get_type_vector(
+    @nospecialize(daf::DafReader);
+    @nospecialize(axis::AbstractString = "metacell"),
+    @nospecialize(entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing),
+    @nospecialize(via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing),
+    @nospecialize(type_property::AbstractString = daf_get_default_type(daf)),
+    @nospecialize(empty_value::AbstractString = ""),
+)::AbstractVector{<:AbstractString}
+    return daf_get_category_vector(daf; axis, property = type_property, entries, via, empty_value)
+end
+
+"""
+    daf_fill_type!(
+        sinks::VectorDataSinks,
+        daf::DafReader;
+        axis::AbstractString = "metacell",
+        entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+        via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing,
+        type_property::AbstractString = daf_get_default_type(daf),
+        empty_value::AbstractString = "",
+        colors_axis::AbstractString = type_property,
+        empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
+        title::Maybe{AbstractString} = type_property,
+        show_legend::Bool = true,
+    )::Nothing
+
+Fill the `sinks` with the type of each of the `entries` of the `daf` `axis` (see [`daf_get_type_vector`](@ref)), shown
+in the `color` of each type, and name the entities after the `entries`. This is directed at
+[`daf_fill_category!`](@ref).
+"""
+@documented Base.@nospecializeinfer function daf_fill_type!(
+    @nospecialize(sinks::VectorDataSinks),
+    @nospecialize(daf::DafReader);
+    @nospecialize(axis::AbstractString = "metacell"),
+    @nospecialize(entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing),
+    @nospecialize(via::Maybe{Union{Tuple{Vararg{AbstractString}}, AbstractVector{<:AbstractString}}} = nothing),
+    @nospecialize(type_property::AbstractString = daf_get_default_type(daf)),
+    @nospecialize(empty_value::AbstractString = ""),
+    @nospecialize(colors_axis::AbstractString = type_property),
+    @nospecialize(empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR),
+    @nospecialize(title::Maybe{AbstractString} = type_property),
+    show_legend::Bool = true,
+)::Nothing
+    daf_fill_category!(
+        sinks,
+        daf;
+        axis,
+        property = type_property,
+        entries,
+        via,
+        title,
+        empty_value,
+        colors_axis,
+        empty_color,
+        show_legend,
+    )
+    return nothing
+end
+
+"""
+    daf_get_type_colors(
+        daf::DafReader;
+        type_property::AbstractString = daf_get_default_type(daf),
+        empty_value::AbstractString = "",
+        empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
+    )::OrderedDict{AbstractString, AbstractString}
+
+The palette of the `type_property` axis, by default the default type axis (see [`daf_get_default_type`](@ref)). This is
+directed at [`daf_get_category_colors`](@ref).
+"""
+Base.@nospecializeinfer function daf_get_type_colors(
+    @nospecialize(daf::DafReader);
+    @nospecialize(type_property::AbstractString = daf_get_default_type(daf)),
+    @nospecialize(empty_value::AbstractString = ""),
+    @nospecialize(empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR),
+)::OrderedDict{AbstractString, AbstractString}
+    return daf_get_category_colors(daf; axis = type_property, empty_value, empty_color)
+end
+
+"""
     daf_get_type_axes(daf::DafReader; axis::AbstractString)::Vector{String}
 
 Get the names of the type axes of the entries of the `daf` `axis`, sorted by name. An axis `X` is a type axis if the
-`daf` has a `Bool` scalar `X_is_type` which is `true`. The `type` axis is a type axis without such a scalar, unless
-`type_is_type` is `false`. The entries have the types of a type axis `X` if the `axis` has a vector named `X`.
+`daf` has a `Bool` scalar `X_is_type` which is `true`. The default type axis (see [`daf_get_default_type`](@ref)) is a
+type axis without such a scalar, unless its scalar is `false`. The entries have the types of a type axis `X` if the
+`axis` has a vector named `X`.
 
-Showing the type `X` of each entry is [`daf_fill_category!`](@ref) with `property = X`. Its palette uses the `color`
+Showing the type `X` of each entry is [`daf_fill_type!`](@ref) with `type_property = X`. Its palette uses the `color`
 vector of the type axis, if it has one (see [`daf_get_category_colors`](@ref)).
 """
 Base.@nospecializeinfer function daf_get_type_axes(
     @nospecialize(daf::DafReader);
     @nospecialize(axis::AbstractString),
 )::Vector{String}
+    default_type = daf_get_default_type(daf)
     return sort!(
         String[
-            type_axis for
-            type_axis in axes_set(daf) if get_flag_scalar(daf, "$(type_axis)_is_type"; default = type_axis == "type") &&
+            type_axis for type_axis in axes_set(daf) if
+            get_flag_scalar(daf, "$(type_axis)_is_type"; default = type_axis == default_type) &&
                 has_vector(daf, axis, type_axis)
         ],
     )
@@ -4186,6 +4298,7 @@ export fill_module_regulators_hovers!
 export fill_pooled_fraction!
 export fill_pooled_UMIs!
 export fill_size!
+export fill_type!
 export fill_umap!
 export get_axes_matrix
 export get_axis_entries_vector
@@ -4223,7 +4336,9 @@ export get_size_vector
 export get_skeleton_gene_indices
 export get_top_marker_gene_indices
 export get_type_axes
+export get_type_colors
 export get_type_group_axes
+export get_type_vector
 export get_umap_vector
 export get_vector_query
 
@@ -4251,6 +4366,7 @@ const fill_module_regulators_hovers! = gene_report_fill_module_regulators_hovers
 const fill_pooled_fraction! = daf_fill_pooled_fraction!
 const fill_pooled_UMIs! = daf_fill_pooled_UMIs!
 const fill_size! = daf_fill_size!
+const fill_type! = daf_fill_type!
 const fill_umap! = daf_fill_umap!
 const get_axes_matrix = daf_get_axes_matrix
 const get_axis_entries_vector = daf_get_axis_entries_vector
@@ -4288,7 +4404,9 @@ const get_size_vector = daf_get_size_vector
 const get_skeleton_gene_indices = daf_get_skeleton_gene_indices
 const get_top_marker_gene_indices = daf_get_top_marker_gene_indices
 const get_type_axes = daf_get_type_axes
+const get_type_colors = daf_get_type_colors
 const get_type_group_axes = daf_get_type_group_axes
+const get_type_vector = daf_get_type_vector
 const get_umap_vector = daf_get_umap_vector
 const get_vector_query = daf_get_vector_query
 
