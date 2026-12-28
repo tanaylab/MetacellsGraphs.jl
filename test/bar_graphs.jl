@@ -138,6 +138,18 @@ nested_test("bar_graphs") do
         return nothing
     end
 
+    # The rows the graphs show, as a get.
+    nested_test("changed_genes_report") do
+        report = sharpened_get_changed_genes_report(; daf, base_daf, by_improved = true)
+        @test report[!, "gene"] == ["C", "D", "B", "A"]
+        @test report[!, "imp_f"] == [0.0, 0.0, 0.25, 0.75]
+        @test sharpened_get_changed_genes_report(; daf, base_daf, by_improved = false)[!, "gene"] ==
+              ["A", "D", "B", "C"]
+        @test sharpened_get_changed_genes_report(; daf, base_daf, genes_count = 2, by_improved = true)[!, "gene"] ==
+              ["B", "A"]
+        return nothing
+    end
+
     nested_test("figure_title") do
         @test improved_genes_graph(; daf, base_daf, figure_title = "improved").data.figure_title == "improved"
         @test degraded_genes_graph(; daf, base_daf, figure_title = "degraded").data.figure_title == "degraded"

@@ -20,6 +20,8 @@ using TanayLabUtilities
 
 using ..DataSources
 
+import ..DataSources.get_top_changed_genes_report
+
 """
     improved_genes_graph(;
         daf::DafReader,
@@ -164,19 +166,6 @@ Base.@nospecializeinfer function add_changed_genes_default_annotations!(
         end
     end
     return nothing
-end
-
-# The `genes_count` genes of the `report` which changed in the most base blocks, on the improved or the degraded side.
-# They are in ascending order, because the bars of a horizontal graph run from the bottom up, and the gene the graph is
-# named for belongs at its top. A stable sort of a report which arrives in marker rank order means genes which moved in
-# equally many base blocks are ranked by how good a marker they are, rather than by whatever the sort happens to do.
-Base.@nospecializeinfer function get_top_changed_genes_report(
-    report::DataFrame;
-    @nospecialize(genes_count::Integer),
-    by_improved::Bool,
-)::DataFrame
-    sorted_report = sort(report, by_improved ? "imp_f" : "deg_f"; alg = MergeSort)
-    return last(sorted_report, genes_count)
 end
 
 end  # module

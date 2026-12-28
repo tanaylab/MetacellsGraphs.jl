@@ -70,6 +70,7 @@ MetacellsGraphs.DataSources.daf_get_genes_expression_matrix
 ```@docs
 MetacellsGraphs.DataSources.daf_fill_genes_fold_matrix!
 MetacellsGraphs.DataSources.daf_get_genes_fold_matrix
+MetacellsGraphs.DataSources.daf_get_is_significant_gene_vector
 ```
 
 ### Pooled Gene Expression

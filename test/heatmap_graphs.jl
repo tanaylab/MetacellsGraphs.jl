@@ -107,6 +107,20 @@ nested_test("heatmap_graphs") do
             return nothing
         end
 
+        # The same mask, as a get. By default it covers all the genes, and `E`, whose folds are 0, has none.
+        nested_test("is_significant_gene_vector") do
+            @test daf_get_is_significant_gene_vector(daf) == [true, true, false, false, false]
+            @test daf_get_is_significant_gene_vector(daf; genes = ["B", "C"]) == [true, false]
+            @test daf_get_is_significant_gene_vector(daf; axis = "block", significant_fold = 0.5) ==
+                  [true, true, true, false, false]
+            @test daf_get_is_significant_gene_vector(daf) === daf_get_is_significant_gene_vector(daf)
+            @test_throws "no gene has a fold of at least the significant_fold: 1.5" daf_get_is_significant_gene_vector(
+                daf;
+                significant_fold = 1.5,
+            )
+            return nothing
+        end
+
         nested_test("markers_count") do
             genes = daf_get_top_marker_gene_indices(daf; markers_count = 2)
             graph = genes_heatmap_graph(daf; significant_fold = nothing, genes)

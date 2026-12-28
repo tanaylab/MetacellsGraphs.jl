@@ -111,6 +111,7 @@ export daf_get_axis_vector
 export daf_get_boolean_vector
 export daf_get_category_colors
 export daf_get_category_vector
+export sharpened_get_changed_genes_report
 export gene_report_get_column_vector
 export daf_get_correlation_vector
 export daf_get_default_type
@@ -130,6 +131,7 @@ export daf_get_is_in_categories_vector
 export daf_get_is_in_environment_vector
 export daf_get_is_in_neighborhood_vector
 export daf_get_is_pertinent_marker_vector
+export daf_get_is_significant_gene_vector
 export daf_get_matrix_query
 export daf_get_mean_cells_per_metacell_vector
 export daf_get_mean_total_UMIs_per_cell_vector
@@ -1766,6 +1768,50 @@ Base.@nospecializeinfer function daf_fill_gene_correlation!(
 end
 
 """
+    sharpened_get_changed_genes_report(;
+        daf::DafReader,
+        base_daf::DafReader,
+        regulators_count::Integer = 5,
+        genes_count::Integer = 30,
+        by_improved::Bool,
+    )::DataFrame
+
+Get the rows of the gene report (see
+[`compute_gene_report`](@extref Metacells Metacells.AnalyzeGenes.compute_gene_report)) of the `genes_count` genes whose
+correlation with their cells the `daf` metacells changed in the most of the base blocks of the `base_daf`. The change
+is improved if `by_improved`, and degraded otherwise. The report lists the `regulators_count` regulators each gene is
+most often in a module with.
+
+The rows are in ascending order of the change, so the most changed gene is the last. Genes which changed in equally
+many base blocks are in the order of the report, which is their marker rank.
+"""
+Base.@nospecializeinfer function sharpened_get_changed_genes_report(;
+    @nospecialize(daf::DafReader),
+    @nospecialize(base_daf::DafReader),
+    @nospecialize(regulators_count::Integer = 5),
+    @nospecialize(genes_count::Integer = 30),
+    by_improved::Bool,
+)::DataFrame
+    @assert genes_count > 0
+    @assert regulators_count >= 0
+    report = compute_gene_report(; daf, base_daf, regulators_count)  # NOJET
+    return get_top_changed_genes_report(report; genes_count, by_improved)
+end
+
+# The `genes_count` genes of the `report` which changed in the most base blocks, on the improved or the degraded side.
+# They are in ascending order, because the bars of a horizontal graph run from the bottom up, and the gene the graph is
+# named for belongs at its top. A stable sort of a report which arrives in marker rank order means genes which moved in
+# equally many base blocks are ranked by how good a marker they are, rather than by whatever the sort happens to do.
+Base.@nospecializeinfer function get_top_changed_genes_report(
+    report::DataFrame;
+    @nospecialize(genes_count::Integer),
+    by_improved::Bool,
+)::DataFrame
+    sorted_report = sort(report, by_improved ? "imp_f" : "deg_f"; alg = MergeSort)
+    return last(sorted_report, genes_count)
+end
+
+"""
     sharpened_get_gene_correlation_change_vector(;
         daf::DafReader,
         base_daf::DafReader,
@@ -2518,6 +2564,50 @@ function columns_folds(
     else
         return compute_eltwise(Significant(; high = significant_fold, low = minimal_fold), fold_per_row_per_column)
     end
+end
+
+"""
+    daf_get_is_significant_gene_vector(
+        daf::DafReader;
+        genes::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+        axis::AbstractString = "metacell",
+        entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
+        significant_fold::Real = SIGNIFICANT_FOLD_FOR_GRAPHS,
+        minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS,
+    )::AbstractVector{Bool}
+
+Get whether each of the `genes` has a fold (see [`daf_get_genes_fold_matrix`](@ref)) whose absolute value is at least
+the `significant_fold`, in any of the `entries` of the `daf` `axis`. This is a mask of the rows of the genes' fold
+matrix, which hides the genes with nothing to show. It is an error if no gene has such a fold, since the mask would then
+hide every row.
+
+The `minimal_fold` doesn't change the mask. It is given so the get asks for the same folds as a fill of the matrix
+with the same keywords, and so shares their cached query.
+"""
+Base.@nospecializeinfer function daf_get_is_significant_gene_vector(
+    @nospecialize(daf::DafReader);
+    @nospecialize(genes::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing),
+    @nospecialize(axis::AbstractString = "metacell"),
+    @nospecialize(entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing),
+    significant_fold::Real = SIGNIFICANT_FOLD_FOR_GRAPHS,
+    minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS,
+)::AbstractVector{Bool}
+    fold_per_gene_per_entry = daf_get_genes_fold_matrix(daf; genes, axis, entries, significant_fold, minimal_fold)
+    is_significant_per_gene = Core.invokelatest(is_nonzero_per_row, fold_per_gene_per_entry)::AbstractVector{Bool}
+    if !any(is_significant_per_gene)
+        throw(ArgumentError("no gene has a fold of at least the significant_fold: $(significant_fold)"))
+    end
+    return is_significant_per_gene
+end
+
+# Whether each row of a matrix of pruned folds has a fold other than 0. The pruning sets every fold of a gene with no
+# significant fold to 0, and keeps the significant folds of any other gene, so this is whether the gene has a
+# significant fold. The same matrix gives the same read-only mask.
+function is_nonzero_per_row(fold_per_row_per_column::AbstractMatrix)::AbstractVector{Bool}
+    is_nonzero_per_matrix_row = memoized(is_nonzero_per_row, (fold_per_row_per_column,), ()) do
+        return vec(any(!=(0), fold_per_row_per_column; dims = 2))
+    end
+    return is_nonzero_per_matrix_row::AbstractVector{Bool}
 end
 
 """

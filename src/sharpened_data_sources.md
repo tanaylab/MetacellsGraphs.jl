@@ -10,6 +10,12 @@ MetacellsGraphs.DataSources.sharpened_fill_gene_correlation_change!
 MetacellsGraphs.DataSources.sharpened_get_gene_correlation_change_vector
 ```
 
+## Changed Genes
+
+```@docs
+MetacellsGraphs.DataSources.sharpened_get_changed_genes_report
+```
+
 ## Index
 
 ```@index
