@@ -3993,8 +3993,9 @@ end
         empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
     )::CombinedCategoricalPalette
 
-Get the palette of the values of [`daf_get_focused_type_vector`](@ref). It is a `CombinedCategoricalPalette` of the
-other groups, then the types, then the `empty_value`. The other groups are grey (`SomeGraphs`' `EMPTY_CATEGORY_COLOR`),
+Get the palette of the values of [`daf_get_focused_type_vector`](@ref). It is a
+[`CombinedCategoricalPalette`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.CombinedCategoricalPalette) of the other
+groups, then the types, then the `empty_value`. The other groups are grey (`SomeGraphs`' `EMPTY_CATEGORY_COLOR`),
 unless `color_other_groups`, which gives each its color (see [`daf_get_category_colors`](@ref)). The types of the
 `group` get their colors. A type with the name of a group is placed among the types, with its color. The `empty_value`
 gets the `empty_color`, as in [`daf_get_category_colors`](@ref).
