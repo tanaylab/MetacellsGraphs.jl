@@ -1450,7 +1450,8 @@ end
     )::Nothing
 
 Fill the `sinks` with the global flow order of the type of each of the `entries` of the `daf` `axis`, and name the
-entities after the `entries`. The flow order only arranges the entries, so it adds no hover line.
+entities after the `entries`. If left out, the `entries` are the names the sinks hold, or else the whole axis. The flow
+order only arranges the entries, so it adds no hover line.
 """
 Base.@nospecializeinfer function daf_fill_global_flow_order!(
     @nospecialize(sinks::VectorDataSinks),
@@ -1561,7 +1562,7 @@ end
 
 Fill the `sinks` with the Boolean `property` of each of the `entries` of the `daf` `axis` (see
 [`daf_get_boolean_vector`](@ref)), shown by [`put_boolean_configuration!`](@ref), and name the entities after the
-`entries`.
+`entries`. If left out, the `entries` are the names the sinks hold, or else the whole axis.
 """
 @documented Base.@nospecializeinfer function daf_fill_boolean!(
     @nospecialize(sinks::VectorDataSinks),
@@ -2049,7 +2050,7 @@ end
 
 Fill the `sinks` with the correlation `property` of each of the `entries` of the `daf` `axis` (see
 [`daf_get_correlation_vector`](@ref)), shown by [`put_correlation_configuration!`](@ref), and name the entities after
-the `entries`.
+the `entries`. If left out, the `entries` are the names the sinks hold, or else the whole axis.
 """
 Base.@nospecializeinfer function daf_fill_correlation!(
     @nospecialize(sinks::VectorDataSinks),
@@ -3004,7 +3005,8 @@ end
         entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
     )::Nothing
 
-Name the entities of the `sinks` after each of the `entries` of the `daf` `axis`.
+Name the entities of the `sinks` after each of the `entries` of the `daf` `axis`. If left out, the `entries` are the
+names the sinks hold, or else the whole axis.
 
 This fetches the names with [`daf_get_axis_entries_vector`](@ref), then hands them to
 [`put_vector_names_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_vector_names_data!).
@@ -3228,7 +3230,8 @@ end
     )::Nothing
 
 Fill the `sinks` with the result of the query `@ axis via query_suffix` for each of the `entries` of the `daf` `axis`,
-and name the entities after the `entries`.
+and name the entities after the `entries`. If left out, the `entries` are the names the sinks hold, or else the whole
+axis.
 
 This fetches the data with [`daf_get_axis_vector`](@ref), then hands it to
 [`put_vector_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_vector_data!), with the `title` and the
@@ -3641,7 +3644,8 @@ end
 
 Fill the `sinks` with the category `property` of each of the `entries` of the `daf` `axis` (see
 [`daf_get_category_vector`](@ref)), shown by [`put_category_configuration!`](@ref), and name the entities after the
-`entries`. The palette covers the `colors_axis` (see [`daf_get_category_colors`](@ref)).
+`entries`. If left out, the `entries` are the names the sinks hold, or else the whole axis. The palette covers the
+`colors_axis` (see [`daf_get_category_colors`](@ref)).
 """
 @documented Base.@nospecializeinfer function daf_fill_category!(
     @nospecialize(sinks::VectorDataSinks),
@@ -3780,8 +3784,8 @@ end
     )::Nothing
 
 Fill the `sinks` with the type of each of the `entries` of the `daf` `axis` (see [`daf_get_type_vector`](@ref)), shown
-in the `color` of each type, and name the entities after the `entries`. This is directed at
-[`daf_fill_category!`](@ref).
+in the `color` of each type, and name the entities after the `entries`. If left out, the `entries` are the names the
+sinks hold, or else the whole axis. This is directed at [`daf_fill_category!`](@ref).
 """
 @documented Base.@nospecializeinfer function daf_fill_type!(
     @nospecialize(sinks::VectorDataSinks),
