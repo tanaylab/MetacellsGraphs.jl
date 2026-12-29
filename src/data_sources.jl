@@ -348,8 +348,8 @@ function define_bucket_data_sources(;  # NOT COMPILED
             palette_statement = :(nothing)
             palette_values = ()
         else
-            palette_statement = :(color_per_value = $palette_expression)
-            palette_values = (:color_per_value,)
+            palette_statement = :(palette = $palette_expression)
+            palette_values = (:palette,)
         end
         define_property_data_source(;
             line,
@@ -3465,17 +3465,16 @@ end
 """
     put_category_configuration!(
         sinks::Sinks,
-        color_per_value::CategoricalColors;
+        palette::Palette;
         title::Maybe{AbstractString} = nothing,
         show_legend::Bool = true,
     )::Nothing
 
-Show the values of a category (e.g. types or blocks) of the `sinks` using the `color_per_value` palette, named by the
-`title`. The values themselves are put in by
-[`put_vector_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_vector_data!).
+Show the values of a category (e.g. types or blocks) of the `sinks` using the `palette`, named by the `title`. The
+values themselves are put in by [`put_vector_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_vector_data!).
 
 The palette is required, and covers every value, including the empty one of entries with no value. Where it comes from
-is up to the data source. For example, [`daf_get_category_colors`](@ref) reads the colors given by the repository, or
+is up to the data source. For example, [`daf_get_category_colors`](@ref) uses the colors given by the repository, or
 computes them.
 
 A color says nothing without a legend to read it by, so `show_legend` is on. Turn it off for a category with too many
@@ -3483,12 +3482,12 @@ values to list, or for an annotation of a graph whose colors already name the sa
 """
 Base.@nospecializeinfer function put_category_configuration!(
     @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector}),
-    @nospecialize(color_per_value::CategoricalColors);
+    @nospecialize(palette::Palette);
     @nospecialize(title::Maybe{AbstractString} = nothing),
     show_legend::Bool = true,
 )::Nothing
     visit_configuration_sinks(sinks) do sink
-        return put_category_configuration!(sink, color_per_value; title, show_legend)
+        return put_category_configuration!(sink, palette; title, show_legend)
     end
     return nothing
 end
@@ -3496,7 +3495,7 @@ end
 # Categories are shown only as colors. This method ignores an axis, a scale and sizes.
 Base.@nospecializeinfer function put_category_configuration!(
     @nospecialize(_sink::Union{AxisConfiguration, ScaleConfiguration, SizesConfiguration}),  # NOLINT
-    @nospecialize(_color_per_value::CategoricalColors);  # NOLINT
+    @nospecialize(_palette::Palette);  # NOLINT
     @nospecialize(title::Maybe{AbstractString} = nothing),  # NOLINT
     show_legend::Bool = true,  # NOLINT
 )::Nothing
@@ -3505,11 +3504,11 @@ end
 
 function put_category_configuration!(
     colors::ColorsConfiguration,
-    color_per_value::CategoricalColors;
+    palette::Palette;
     title::Maybe{AbstractString} = nothing,
     show_legend::Bool = true,
 )::Nothing
-    colors.palette = color_per_value
+    colors.palette = palette
     colors.legend.show = show_legend
     if title !== nothing
         colors.title = title
@@ -3523,42 +3522,57 @@ end
         axis::AbstractString,
         empty_value::AbstractString = "",
         empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
-    )::OrderedDict{AbstractString, AbstractString}
+    )::Palette
 
-Get the palette mapping each entry of the `daf` `axis` of a category (e.g. the types or the blocks) to its color, with
-an additional `empty_color` for the `empty_value` of entries with no value. If the `axis` has a `color` vector (as the
-types usually do), the palette uses it, in the order of the axis. Otherwise, the colors spread the entries over the
-cyclical `HSV` palette. Either way, the palette covers all the entries of the axis, so each value has the same color in
-every graph, whichever entries the graph shows.
+Get the palette giving each entry of the `daf` `axis` of a category (e.g. the types or the blocks) its color, with an
+additional `empty_color` for the `empty_value` of entries with no value. If the `axis` has a `color` vector (as the
+types usually do), this is the [`CategoricalPalette`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.CategoricalPalette)
+of these colors, in the order of the axis. Otherwise, it is the
+[`categorical_palette`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.categorical_palette) of the entries, whose colors
+spread them over the cyclical `HSV` palette when the graph is drawn. Either way, the palette covers all the entries of
+the axis, so each value has the same color in every graph, whichever entries the graph shows.
 
 A `nothing` `empty_color` leaves the `empty_value` out of the palette, which says you expect every entry to have a
-value. An entry which doesn't is then rejected, because its value isn't a key of the palette.
+value. An entry which doesn't is then rejected, because its value isn't one of the palette's categories.
 """
 Base.@nospecializeinfer function daf_get_category_colors(
     @nospecialize(daf::DafReader);
     @nospecialize(axis::AbstractString),
     empty_value::AbstractString = "",
     empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
-)::OrderedDict{AbstractString, AbstractString}
+)::Palette
     if has_vector(daf, axis, "color")
         stored_color_per_entry = get_vector(daf, axis, "color")
-        color_palette = (@barrier begin
+        color_per_category = (@barrier begin
             OrderedDict{AbstractString, AbstractString}(
                 zip(names(stored_color_per_entry)[1], stored_color_per_entry),
             )
         end)::OrderedDict{AbstractString, AbstractString}
-    else
-        stored_names = axis_vector(daf, axis)
-        color_palette = (@barrier begin
-            OrderedDict{AbstractString, AbstractString}(
-                SomeGraphs.Common.julia_categorical_palette(stored_names),
+        if empty_color !== nothing
+            color_per_category[empty_value] = empty_color
+        end
+        return CategoricalPalette(;
+            categories = collect(keys(color_per_category)),
+            colors = collect(values(color_per_category)),
+        )
+    end
+
+    stored_names = axis_vector(daf, axis)
+    return (@barrier begin
+        if empty_color === nothing
+            categorical_palette(stored_names; empty_color = nothing)
+        elseif isempty(empty_value)
+            categorical_palette([stored_names; ""]; empty_color)
+        else
+            # The computed palette colors only the empty category `""` by its `empty_color`.
+            CombinedCategoricalPalette(;
+                palettes = SingleCategoricalPalette[
+                    categorical_palette(stored_names; empty_color = nothing),
+                    CategoricalPalette(; categories = [empty_value], colors = [empty_color]),
+                ],
             )
-        end)::OrderedDict{AbstractString, AbstractString}
-    end
-    if empty_color !== nothing
-        color_palette[empty_value] = empty_color
-    end
-    return color_palette
+        end
+    end)::Palette
 end
 
 # Define and export the `daf_get_<property>_colors` of each line of the category `table`, which gets the palette of the
@@ -3572,7 +3586,7 @@ function define_category_colors(table::Tuple)::Nothing  # NOT COMPILED
                             daf::DafReader;
                             empty_value::AbstractString = "",
                             empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
-                        )::OrderedDict{AbstractString, AbstractString}
+                        )::Palette
 
                     The palette of the `$(line.colors_axis)` axis, which shows the `$(line.property)`. This is directed
                     at [`daf_get_category_colors`](@ref).
@@ -3582,7 +3596,7 @@ function define_category_colors(table::Tuple)::Nothing  # NOT COMPILED
                 @nospecialize(daf::DafReader);
                 @nospecialize(empty_value::AbstractString = ""),
                 @nospecialize(empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR),
-            )::OrderedDict{AbstractString, AbstractString}
+            )::Palette
                 return daf_get_category_colors(daf; axis = $(line.colors_axis), empty_value, empty_color)
             end
             export $function_name
@@ -3664,9 +3678,9 @@ Fill the `sinks` with the category `property` of each of the `entries` of the `d
 )::Nothing
     value_per_entry = daf_get_category_vector(daf; axis, property, entries, via, empty_value)
     name_per_entry = daf_get_axis_entries_vector(daf; axis, entries)
-    color_per_value = daf_get_category_colors(daf; axis = colors_axis, empty_value, empty_color)
+    palette = daf_get_category_colors(daf; axis = colors_axis, empty_value, empty_color)
     @barrier begin
-        put_category_values!(sinks, value_per_entry, name_per_entry, color_per_value; title, show_legend)
+        put_category_values!(sinks, value_per_entry, name_per_entry, palette; title, show_legend)
     end
     return nothing
 end
@@ -3676,24 +3690,24 @@ end
         sinks::VectorDataSinks,
         value_per_entry::AbstractVector{<:AbstractString},
         name_per_entry::AbstractVector{<:AbstractString},
-        color_per_value::CategoricalColors;
+        palette::Palette;
         title::Maybe{AbstractString} = nothing,
         show_legend::Bool = true,
     )::Nothing
 
 Put the category `value_per_entry` into the `sinks`, shown by [`put_category_configuration!`](@ref) using the
-`color_per_value` palette, and name the entities after the `name_per_entry`. Every category data source ends with this.
+`palette`, and name the entities after the `name_per_entry`. Every category data source ends with this.
 """
 Base.@nospecializeinfer function put_category_values!(
     @nospecialize(sinks::VectorDataSinks),
     value_per_entry::AbstractVector{<:AbstractString},
     name_per_entry::AbstractVector{<:AbstractString},
-    color_per_value::CategoricalColors;
+    palette::Palette;
     title::Maybe{AbstractString} = nothing,
     show_legend::Bool = true,
 )::Nothing
     put_vector_data!(sinks, value_per_entry; title)
-    put_category_configuration!(sinks, color_per_value; title, show_legend)
+    put_category_configuration!(sinks, palette; title, show_legend)
     put_vector_names_data!(sinks, name_per_entry)
     return nothing
 end
@@ -3824,7 +3838,7 @@ end
         type_property::AbstractString = daf_get_default_type(daf),
         empty_value::AbstractString = "",
         empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
-    )::OrderedDict{AbstractString, AbstractString}
+    )::Palette
 
 The palette of the `type_property` axis, by default the default type axis (see [`daf_get_default_type`](@ref)). This is
 directed at [`daf_get_category_colors`](@ref).
@@ -3834,7 +3848,7 @@ Base.@nospecializeinfer function daf_get_type_colors(
     @nospecialize(type_property::AbstractString = daf_get_default_type(daf)),
     @nospecialize(empty_value::AbstractString = ""),
     @nospecialize(empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR),
-)::OrderedDict{AbstractString, AbstractString}
+)::Palette
     return daf_get_category_colors(daf; axis = type_property, empty_value, empty_color)
 end
 
@@ -3977,12 +3991,13 @@ end
         color_other_groups::Bool = false,
         empty_value::AbstractString = "",
         empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
-    )::OrderedDict{AbstractString, AbstractString}
+    )::CombinedCategoricalPalette
 
-Get the palette of the values of [`daf_get_focused_type_vector`](@ref). The types of the `group` get their colors (see
-[`daf_get_category_colors`](@ref)). The other groups are grey (`SomeGraphs`' `EMPTY_CATEGORY_COLOR`), unless
-`color_other_groups`, which gives each its own color. The `empty_value` gets the `empty_color`, as in
-[`daf_get_category_colors`](@ref).
+Get the palette of the values of [`daf_get_focused_type_vector`](@ref). It is a `CombinedCategoricalPalette` of the
+other groups, then the types, then the `empty_value`. The other groups are grey (`SomeGraphs`' `EMPTY_CATEGORY_COLOR`),
+unless `color_other_groups`, which gives each its color (see [`daf_get_category_colors`](@ref)). The types of the
+`group` get their colors. A type with the name of a group is placed among the types, with its color. The `empty_value`
+gets the `empty_color`, as in [`daf_get_category_colors`](@ref).
 """
 Base.@nospecializeinfer function daf_get_focused_type_colors(
     @nospecialize(daf::DafReader);
@@ -3992,25 +4007,31 @@ Base.@nospecializeinfer function daf_get_focused_type_colors(
     color_other_groups::Bool = false,
     empty_value::AbstractString = "",
     empty_color::Maybe{AbstractString} = EMPTY_CATEGORY_COLOR,
-)::OrderedDict{AbstractString, AbstractString}
-    type_names = focused_group_types(daf; type_axis, group_axis, group)
-    color_per_type = daf_get_category_colors(daf; axis = type_axis, empty_color = nothing)
-    color_per_group = daf_get_category_colors(daf; axis = group_axis, empty_color = nothing)
-    color_palette = OrderedDict{AbstractString, AbstractString}()
-    for type_name in type_names
-        color_palette[type_name] = color_per_type[type_name]
+)::CombinedCategoricalPalette
+    focused_group_types(daf; type_axis, group_axis, group)
+    if color_other_groups
+        groups_palette = daf_get_category_colors(daf; axis = group_axis, empty_color = nothing)
+    else
+        stored_group_names = axis_vector(daf, group_axis)
+        other_group_names = (@barrier begin
+            String[group_name for group_name in stored_group_names if group_name != group]
+        end)::Vector{String}
+        groups_palette = CategoricalPalette(;
+            categories = other_group_names,
+            colors = fill(EMPTY_CATEGORY_COLOR, length(other_group_names)),
+        )
     end
-    stored_group_names = axis_vector(daf, group_axis)
-    other_group_names = (@barrier begin
-        String[group_name for group_name in stored_group_names if group_name != group]
-    end)::Vector{String}
-    for group_name in other_group_names
-        color_palette[group_name] = color_other_groups ? color_per_group[group_name] : EMPTY_CATEGORY_COLOR
-    end
-    if empty_color !== nothing
-        color_palette[empty_value] = empty_color
-    end
-    return color_palette
+    types_palette = daf_get_category_colors(daf; axis = type_axis, empty_color = nothing)
+    return (@barrier begin
+        palettes = SingleCategoricalPalette[groups_palette, types_palette]
+        if empty_color !== nothing
+            push!(
+                palettes,
+                CategoricalPalette(; categories = [empty_value], colors = [empty_color]),
+            )
+        end
+        CombinedCategoricalPalette(; palettes)
+    end)::CombinedCategoricalPalette
 end
 
 """
@@ -4054,10 +4075,10 @@ names the sinks hold, or else the whole axis.
 )::Nothing
     value_per_entry = daf_get_focused_type_vector(daf; axis, type_axis, group_axis, group, entries, via, empty_value)
     name_per_entry = daf_get_axis_entries_vector(daf; axis, entries)
-    color_per_value =
+    palette =
         daf_get_focused_type_colors(daf; type_axis, group_axis, group, color_other_groups, empty_value, empty_color)
     @barrier begin
-        put_category_values!(sinks, value_per_entry, name_per_entry, color_per_value; title, show_legend)
+        put_category_values!(sinks, value_per_entry, name_per_entry, palette; title, show_legend)
     end
     return nothing
 end

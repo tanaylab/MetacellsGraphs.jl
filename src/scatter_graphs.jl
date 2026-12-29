@@ -27,7 +27,6 @@ export umap_graph
 using DataAxesFormats
 using DataFrames
 using Metacells
-using OrderedCollections
 using SomeGraphs
 using TanayLabUtilities
 
@@ -447,15 +446,16 @@ function put_differential_expression_columns!(
     )
 
     # SomeGraphs draws the categories in the order of the palette, so the last ones are drawn on top.
-    color_per_significance = OrderedDict{String, String}(insignificant => "grey")
     if has_laterals
-        color_per_significance[lateral] = "blue"
+        palette =
+            CategoricalPalette(; categories = [insignificant, lateral, pertinent], colors = ["grey", "blue", "red"])
+    else
+        palette = CategoricalPalette(; categories = [insignificant, pertinent], colors = ["grey", "red"])
     end
-    color_per_significance[pertinent] = "red"
 
     colors = points_colors_vector_fields(graph)
     put_vector_data!(colors, significance_per_gene; is_hovered = false)
-    put_category_configuration!(colors, color_per_significance; title = significance_rule)
+    put_category_configuration!(colors, palette; title = significance_rule)
 
     graph.data.points.label_directions = label_direction_per_gene
 

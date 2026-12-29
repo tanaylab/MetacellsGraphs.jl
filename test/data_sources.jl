@@ -3,6 +3,21 @@ function palette_pairs(palette::CategoricalPalette)::Vector{Pair{String, String}
     return palette.categories .=> palette.colors
 end
 
+# The parts of a combined categorical palette, each as `palette_part` describes it.
+function palette_parts(palette::CombinedCategoricalPalette)::Vector{Any}
+    return Any[palette_part(part) for part in palette.palettes]
+end
+
+# A categorical palette as its category => color pairs.
+function palette_part(palette::CategoricalPalette)::Vector{Pair{String, String}}
+    return palette_pairs(palette)
+end
+
+# A computed categorical palette as its categories, and the color of the empty one.
+function palette_part(palette::ComputedCategoricalPalette)::Tuple{Vector{String}, Union{String, Nothing}}
+    return (collect(String, palette.categories), palette.empty_color)
+end
+
 nested_test("data_sources") do
     is_read_only_array = MetacellsGraphs.DataSources.TanayLabUtilities.is_read_only_array
     daf = MemoryDaf(; name = "test!")
@@ -549,12 +564,11 @@ nested_test("data_sources") do
         # The types have a `color` vector, so the palette uses it, in the order of the type axis. An entry with no type
         # is given a color of its own, so that it is still drawn.
         nested_test("colors") do
-            @test daf_get_category_colors(daf; axis = "type") ==
-                  Dict("X" => "red", "Y" => "blue", "" => EMPTY_CATEGORY_COLOR)
-            @test daf_get_category_colors(daf; axis = "type", empty_color = nothing) ==
-                  Dict("X" => "red", "Y" => "blue")
-            @test collect(keys(daf_get_category_colors(daf; axis = "type"))) == ["Y", "X", ""]
-            @test daf_get_type_colors(daf; empty_color = nothing) == Dict("X" => "red", "Y" => "blue")
+            @test palette_pairs(daf_get_category_colors(daf; axis = "type")) ==
+                  ["Y" => "blue", "X" => "red", "" => EMPTY_CATEGORY_COLOR]
+            @test palette_pairs(daf_get_category_colors(daf; axis = "type", empty_color = nothing)) ==
+                  ["Y" => "blue", "X" => "red"]
+            @test palette_pairs(daf_get_type_colors(daf; empty_color = nothing)) == ["Y" => "blue", "X" => "red"]
             return nothing
         end
 
@@ -592,7 +606,7 @@ nested_test("data_sources") do
             graph = points_graph()
             daf_fill_category!(points_colors_vector_fields(graph), daf; axis = "metacell", property = "type")
             @test graph.data.points.colors.vector == ["X", "X", "Y", "Y"]
-            @test Dict(palette_pairs(graph.configuration.points.colors.palette)) == daf_get_type_colors(daf)
+            @test palette_pairs(graph.configuration.points.colors.palette) == palette_pairs(daf_get_type_colors(daf))
             @test graph.configuration.points.colors.title == "type"
             return nothing
         end
@@ -613,11 +627,13 @@ nested_test("data_sources") do
                 @test daf_get_default_type(daf) == "manual"
                 @test daf_get_type_axes(daf; axis = "metacell") == ["manual"]
                 @test daf_get_type_vector(daf) == ["P", "Q", "Q", "P"]
-                @test daf_get_type_colors(daf; empty_color = nothing) == Dict("P" => "green", "Q" => "yellow")
+                @test palette_pairs(daf_get_type_colors(daf; empty_color = nothing)) ==
+                      ["P" => "green", "Q" => "yellow"]
                 graph = points_graph()
                 daf_fill_type!(points_colors_vector_fields(graph), daf)
                 @test graph.data.points.colors.vector == ["P", "Q", "Q", "P"]
-                @test Dict(palette_pairs(graph.configuration.points.colors.palette)) == daf_get_type_colors(daf)
+                @test palette_pairs(graph.configuration.points.colors.palette) ==
+                      palette_pairs(daf_get_type_colors(daf))
                 @test graph.configuration.points.colors.title == "manual"
                 return nothing
             end
@@ -637,8 +653,8 @@ nested_test("data_sources") do
                 @test graph.data.points.colors.vector == ["X", "X", "Y", "Y"]
                 @test graph.configuration.points.colors.title == "type"
                 @test daf_get_type_vector(daf; type_property = "type") == ["X", "X", "Y", "Y"]
-                @test daf_get_type_colors(daf; type_property = "type", empty_color = nothing) ==
-                      Dict("X" => "red", "Y" => "blue")
+                @test palette_pairs(daf_get_type_colors(daf; type_property = "type", empty_color = nothing)) ==
+                      ["Y" => "blue", "X" => "red"]
                 return nothing
             end
 
@@ -753,21 +769,23 @@ nested_test("data_sources") do
                     group_axis = "system",
                     group = "S1",
                 )
-                colors = daf_get_focused_type_colors(daf; type_axis = "type", group_axis = "system", group = "S1")
-                @test collect(keys(colors)) == ["X", "S2", ""]
-                @test colors == Dict("X" => "red", "S2" => EMPTY_CATEGORY_COLOR, "" => EMPTY_CATEGORY_COLOR)
+                @test palette_parts(
+                    daf_get_focused_type_colors(daf; type_axis = "type", group_axis = "system", group = "S1"),
+                ) == [["S2" => EMPTY_CATEGORY_COLOR], ["Y" => "blue", "X" => "red"], ["" => EMPTY_CATEGORY_COLOR]]
                 return nothing
             end
 
             nested_test("color_other_groups") do
-                @test daf_get_focused_type_colors(
-                    daf;
-                    type_axis = "type",
-                    group_axis = "system",
-                    group = "S1",
-                    color_other_groups = true,
-                    empty_color = nothing,
-                ) == Dict("X" => "red", "S2" => "purple")
+                @test palette_parts(
+                    daf_get_focused_type_colors(
+                        daf;
+                        type_axis = "type",
+                        group_axis = "system",
+                        group = "S1",
+                        color_other_groups = true,
+                        empty_color = nothing,
+                    ),
+                ) == [["S1" => "green", "S2" => "purple"], ["Y" => "blue", "X" => "red"]]
                 return nothing
             end
 
@@ -795,8 +813,8 @@ nested_test("data_sources") do
                     color_other_groups = true,
                 )
                 @test graph.data.points.colors.vector == ["X", "X", "S2", "S2"]
-                @test Dict(palette_pairs(graph.configuration.points.colors.palette)) ==
-                      Dict("X" => "red", "S2" => "purple", "" => EMPTY_CATEGORY_COLOR)
+                @test palette_parts(graph.configuration.points.colors.palette) ==
+                      [["S1" => "green", "S2" => "purple"], ["Y" => "blue", "X" => "red"], ["" => EMPTY_CATEGORY_COLOR]]
                 @test graph.configuration.points.colors.title == "type"
                 @test hover_lines_texts(graph.data.points.entities.hover_lines) ==
                       ["type: X", "type: X", "type: S2", "type: S2"]
@@ -814,8 +832,8 @@ nested_test("data_sources") do
                 return nothing
             end
 
-            # The type `Y` of `L1` has the same name as the other group `Y`, so a value `Y` could be either. They share
-            # one color, but the graph still works.
+            # The type `Y` of `L1` has the same name as the other group `Y`, so a value `Y` could be either. It is drawn
+            # as the type, but the graph still works.
             nested_test("ambiguous") do
                 add_axis!(daf, "lineage", ["L1", "Y"])
                 set_vector!(daf, "type", "lineage", ["L1", "Y"])
@@ -826,9 +844,9 @@ nested_test("data_sources") do
                     group_axis = "lineage",
                     group = "L1",
                 ) == ["Y", "Y", "Y", "Y"]
-                @test collect(
-                    keys(daf_get_focused_type_colors(daf; type_axis = "type", group_axis = "lineage", group = "L1")),
-                ) == ["Y", ""]
+                @test palette_parts(
+                    daf_get_focused_type_colors(daf; type_axis = "type", group_axis = "lineage", group = "L1"),
+                ) == [["Y" => EMPTY_CATEGORY_COLOR], ["Y" => "blue", "X" => "red"], ["" => EMPTY_CATEGORY_COLOR]]
                 return nothing
             end
         end
@@ -875,23 +893,22 @@ nested_test("data_sources") do
             daf_fill_block!(columns_annotations_colors_vector_fields(graph; index), daf)
             annotation = graph.data.columns.annotations[1]
             @test annotation.values.vector == ["B1", "B1", "B2", "B2"]
-            @test Dict(palette_pairs(annotation.colors.palette)) == daf_get_category_colors(daf; axis = "block")
+            @test palette_part(annotation.colors.palette) == palette_part(daf_get_category_colors(daf; axis = "block"))
             @test annotation.colors.title == "block"
             @test !annotation.colors.legend.show
             return nothing
         end
 
-        # The blocks have no `color` vector, so each block is given a computed color of its own, and an entry with no
-        # block is given a color which is not one of them.
+        # The blocks have no `color` vector, so each block is given a color computed when the graph is drawn, and an
+        # entry with no block is given a color which is not one of them. A computed palette colors only the empty value
+        # `""` this way, so another empty value is given its color by a palette of its own.
         nested_test("colors") do
-            color_per_block = daf_get_category_colors(daf; axis = "block")
-            @test collect(keys(color_per_block)) == ["B1", "B2", ""]
-            @test color_per_block["B1"] != color_per_block["B2"]
-            @test color_per_block[""] == EMPTY_CATEGORY_COLOR
-            @test collect(keys(daf_get_category_colors(daf; axis = "block", empty_color = nothing))) == ["B1", "B2"]
-            @test collect(keys(daf_get_category_colors(daf; axis = "block", empty_value = "none"))) ==
-                  ["B1", "B2", "none"]
-            @test daf_get_block_colors(daf) == color_per_block
+            @test palette_part(daf_get_category_colors(daf; axis = "block")) == (["B1", "B2", ""], EMPTY_CATEGORY_COLOR)
+            @test palette_part(daf_get_category_colors(daf; axis = "block", empty_color = nothing)) ==
+                  (["B1", "B2"], nothing)
+            @test palette_parts(daf_get_category_colors(daf; axis = "block", empty_value = "none")) ==
+                  [(["B1", "B2"], nothing), ["none" => EMPTY_CATEGORY_COLOR]]
+            @test palette_part(daf_get_block_colors(daf)) == (["B1", "B2", ""], EMPTY_CATEGORY_COLOR)
             return nothing
         end
     end
@@ -1769,14 +1786,13 @@ nested_test("data_sources") do
             rows_annotations_colors_vector_fields(graph; index = add_rows_annotation!(graph)),
             ["X", ""],
             ["a", "b"],
-            Dict("X" => "red", "" => EMPTY_CATEGORY_COLOR),
+            CategoricalPalette(; categories = ["X", ""], colors = ["red", EMPTY_CATEGORY_COLOR]),
         )
         @test graph.data.rows.entities.names == ["a", "b"]
         @test graph.data.rows.annotations[1].values.vector == [1, 2]
         @test graph.data.rows.annotations[2].values.vector == ["true", "false"]
         @test graph.data.rows.annotations[3].colors.scale.minimum == -0.5
-        @test Dict(palette_pairs(graph.data.rows.annotations[4].colors.palette)) ==
-              Dict("X" => "red", "" => EMPTY_CATEGORY_COLOR)
+        @test palette_pairs(graph.data.rows.annotations[4].colors.palette) == ["X" => "red", "" => EMPTY_CATEGORY_COLOR]
         return nothing
     end
 
@@ -1795,7 +1811,7 @@ nested_test("data_sources") do
             before = string(points.configuration)
 
             put_boolean_configuration!(axis)
-            put_category_configuration!(axis, Dict("X" => "red"))
+            put_category_configuration!(axis, CategoricalPalette(; categories = ["X"], colors = ["red"]))
             put_coordinates_configuration!(colors)
             put_expression_level_configuration!(sizes)
             put_correlation_configuration!(sizes, [0.5, -0.5])
