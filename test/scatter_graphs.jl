@@ -46,7 +46,7 @@ nested_test("scatter_graphs") do
             @test graph.configuration.x_axis.scale.percent
             @test graph.configuration.y_axis.scale.percent
             @test graph.data.points.entities.names == ["M1", "M2", "M3", "M4"]
-            @test schema_hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
+            @test hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
                   "A percent: 10.0% (<sub>10</sub>1.00)<br>B percent: 40.0% (<sub>10</sub>1.60)"
 
             # The graph says nothing about the colors of the points; the caller does.
@@ -59,7 +59,7 @@ nested_test("scatter_graphs") do
             @test graph.data.x.vector == Float32[0.15, 0.35]
             @test graph.data.y.vector == Float32[0.05, 0.05]
             @test graph.data.points.entities.names == ["B1", "B2"]
-            @test schema_hover_lines_texts(graph.data.points.entities.hover_lines)[2] ==
+            @test hover_lines_texts(graph.data.points.entities.hover_lines)[2] ==
                   "A percent: 35.0% (<sub>10</sub>1.54)<br>C percent: 5.00% (<sub>10</sub>0.70)"
             return nothing
         end
@@ -69,7 +69,7 @@ nested_test("scatter_graphs") do
             @test graph.configuration.x_axis.title == "A fraction"
             @test !graph.configuration.x_axis.scale.percent
             @test !graph.configuration.y_axis.scale.percent
-            @test schema_hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
+            @test hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
                   "A fraction: 0.100 (<sub>10</sub>-1.00)<br>B fraction: 0.400 (<sub>10</sub>-0.40)"
             compile_graph(graph)
             return nothing
@@ -267,7 +267,7 @@ nested_test("scatter_graphs") do
             @test Dict(palette_pairs(graph.configuration.points.colors.palette)) ==
                   Dict("X" => "red", "Y" => "blue", "" => EMPTY_CATEGORY_COLOR)
             @test graph.configuration.points.colors.legend.show
-            @test schema_hover_lines_texts(graph.data.points.entities.hover_lines) ==
+            @test hover_lines_texts(graph.data.points.entities.hover_lines) ==
                   ["type: X", "type: X", "type: Y", "type: Y"]
             return nothing
         end
@@ -430,7 +430,7 @@ nested_test("scatter_graphs") do
             @test diagonal_bands.high.offset == 8
             @test diagonal_bands.high.line.style == DashLine
 
-            @test schema_hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
+            @test hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
                   "X UMIs: 800 (<sub>10</sub>2.90)<br>Y UMIs: 80 (<sub>10</sub>1.90)<br>" *
                   "X percent: 4.00% (<sub>10</sub>0.60)<br>Y percent: 0.400% (<sub>10</sub>-0.40)<br>" *
                   "fold: 0.100 (<sub>2</sub>-3.32)<br>q value: 0.00e+00<br>is_lateral: false"
@@ -507,7 +507,7 @@ nested_test("scatter_graphs") do
             @test graph.configuration.y_axis.title == "Down fraction"
             @test !graph.configuration.x_axis.scale.percent
             @test startswith(
-                schema_hover_lines_texts(graph.data.points.entities.hover_lines)[1],
+                hover_lines_texts(graph.data.points.entities.hover_lines)[1],
                 "Up UMIs: 800 (<sub>10</sub>2.90)<br>Down UMIs: 80 (<sub>10</sub>1.90)<br>Up fraction: ",
             )
             return nothing

@@ -435,11 +435,14 @@ function axis_cases(axis::AbstractString)::Vector{WorkloadCase}  # NOT COMPILED
                 daf -> differential_expression_report_of_UMIs(daf, axis),
             ),
         ],
+        # The graph is SomeGraphs.jl's empty points graph, whose build compiles nothing of its own, so it is no case of
+        # its own.
         graph_cases(
             "differential_expression_points.$(axis)",
             "dense_UMIs",
             _ -> Core.invokelatest(points_graph)::PointsGraph,
-            differential_expression_points_fills(axis),
+            differential_expression_points_fills(axis);
+            has_build_case = false,
         ),
         # A notebook combines these masks in Python, and passes the result.
         [
