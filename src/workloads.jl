@@ -14,7 +14,7 @@ using ..HeatmapGraphs
 using ..MetacellsGraphsSchema
 using ..ScatterGraphs
 
-import SomeGraphs.Images.page_message
+import SomeGraphs.Images.graph_page_message
 
 # A case of the workload: its `name`, the `variant` of the repository it reads (a key of
 # `ARE_UMIS_SPARSE_PER_VARIANT`), and the `call` to make on that repository.
@@ -157,7 +157,7 @@ Base.@nospecializeinfer function filled_graph_wire(
     for (_, fill) in fills
         fill(graph, daf)
     end
-    Core.invokelatest(page_message, graph)
+    Core.invokelatest(graph_page_message, graph)
     return nothing
 end
 
