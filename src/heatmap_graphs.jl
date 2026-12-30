@@ -46,9 +46,9 @@ import ..DataSources.memoized
         entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
         rows_axis_title::Maybe{AbstractString} = "gene",
         columns_axis_title::Maybe{AbstractString} = axis,
-        max_fold::Real = $(MAX_FOLD_FOR_GRAPHS),
-        significant_fold::Maybe{Real} = $(SIGNIFICANT_FOLD_FOR_GRAPHS),
-        minimal_fold::Real = $(MINIMAL_FOLD_FOR_GRAPHS),
+        max_fold::Real = $(MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS),
+        significant_fold::Maybe{Real} = $(SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS),
+        minimal_fold::Real = $(MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS),
         figure_title::Maybe{AbstractString} = nothing,
     )::HeatmapGraph
 
@@ -76,9 +76,9 @@ There are too many columns to label, so they are named in the hover of each cell
     @nospecialize(entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing),
     @nospecialize(rows_axis_title::Maybe{AbstractString} = "gene"),
     @nospecialize(columns_axis_title::Maybe{AbstractString} = axis),
-    @nospecialize(max_fold::Real = MAX_FOLD_FOR_GRAPHS),
-    @nospecialize(significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FOR_GRAPHS),
-    @nospecialize(minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS),
+    @nospecialize(max_fold::Real = MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS),
+    @nospecialize(significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS),
+    @nospecialize(minimal_fold::Real = MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS),
     @nospecialize(figure_title::Maybe{AbstractString} = nothing),
 )::HeatmapGraph
     if genes === nothing

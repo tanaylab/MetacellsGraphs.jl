@@ -441,8 +441,8 @@ nested_test("data_sources") do
             @test graph.configuration.entries.colors.palette.name == "BuWtRd"
             @test graph.configuration.entries.colors.legend.show
             @test graph.configuration.entries.colors.scale.log_base == Log2Base
-            @test graph.configuration.entries.colors.scale.minimum == 2.0^-MAX_FOLD_FOR_GRAPHS
-            @test graph.configuration.entries.colors.scale.maximum == 2.0^MAX_FOLD_FOR_GRAPHS
+            @test graph.configuration.entries.colors.scale.minimum == 2.0^-MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS
+            @test graph.configuration.entries.colors.scale.maximum == 2.0^MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS
             return nothing
         end
 

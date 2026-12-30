@@ -154,11 +154,11 @@ export daf_get_type_group_axes
 export daf_get_type_vector
 export daf_get_umap_vector
 export daf_get_vector_query
-export MAX_FOLD_FOR_GRAPHS
+export MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS
 export MAXIMUM_GENE_FRACTION_FOR_GRAPHS
 export MEAN_SIZE_HOVER_FORMAT_FOR_GRAPHS
 export METACELL_POINT_SIZE_FOR_GRAPHS
-export MINIMAL_FOLD_FOR_GRAPHS
+export MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS
 export MOST_CORRELATED_GENES_COUNT_FOR_GRAPHS
 export put_boolean_configuration!
 export put_boolean_values!
@@ -173,7 +173,8 @@ export put_fold_configuration!
 export put_size_configuration!
 export put_size_values!
 export put_umap_data!
-export SIGNIFICANT_FOLD_FOR_GRAPHS
+export SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS
+export SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS
 export SIZE_HOVER_FORMAT_FOR_GRAPHS
 export TOP_MARKERS_COUNT_FOR_GRAPHS
 
@@ -202,20 +203,27 @@ MAXIMUM_GENE_FRACTION_FOR_GRAPHS::Float64 = 0.01
 """
 The extreme of the color scale of the log-base-2 fold factors between gene expression and median gene expression.
 """
-MAX_FOLD_FOR_GRAPHS::Float64 = 3
+MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS::Float64 = 3
 
 """
-A gene's log-base-2 fold factor (see [`daf_get_genes_fold_matrix`](@ref)) is significant if its absolute value is at
-least this. A gene with no significant fold is hidden from a
+A gene's log-base-2 fold factor from its median (see [`daf_get_genes_fold_matrix`](@ref)) is significant if its
+absolute value is at least this. A gene with no significant fold is hidden from a
 [`genes_heatmap_graph`](@ref MetacellsGraphs.HeatmapGraphs.genes_heatmap_graph).
 """
-SIGNIFICANT_FOLD_FOR_GRAPHS::Float64 = 1
+SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS::Float64 = 1
 
 """
-The log-base-2 fold factors of a gene with a significant fold (see [`SIGNIFICANT_FOLD_FOR_GRAPHS`](@ref)) whose
-absolute value is below this are shown as 0.
+The log-base-2 fold factors from the median of a gene with a significant fold (see
+[`SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS`](@ref)) whose absolute value is below this are shown as 0.
 """
-MINIMAL_FOLD_FOR_GRAPHS::Float64 = 0.1
+MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS::Float64 = 0.1
+
+"""
+A gene's log-base-2 fold factor between two groups of cells is significant if its absolute value is at least this. A
+[`differential_expression_graph`](@ref MetacellsGraphs.ScatterGraphs.differential_expression_graph) draws its bands
+at this fold.
+"""
+SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS::Float64 = 3
 
 """
 The number of the strongest marker genes a graph shows when it isn't told which genes to show (see
@@ -2515,9 +2523,9 @@ end
         genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
         axis::AbstractString = "metacell",
         entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
-        max_fold::Real = MAX_FOLD_FOR_GRAPHS,
-        significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FOR_GRAPHS,
-        minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS,
+        max_fold::Real = MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS,
+        significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS,
+        minimal_fold::Real = MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS,
         title::Maybe{AbstractString} = "fold from median",
         show_legend::Bool = true,
         hover_format::Maybe{HoverFormat} = FOLD_HOVER_FORMAT_FOR_GRAPHS,
@@ -2550,9 +2558,9 @@ Base.@nospecializeinfer function daf_fill_genes_fold_matrix!(
             axis,
         )
     ),
-    @nospecialize(max_fold::Real = MAX_FOLD_FOR_GRAPHS),
-    @nospecialize(significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FOR_GRAPHS),
-    @nospecialize(minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS),
+    @nospecialize(max_fold::Real = MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS),
+    @nospecialize(significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS),
+    @nospecialize(minimal_fold::Real = MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS),
     @nospecialize(title::Maybe{AbstractString} = "fold from median"),
     show_legend::Bool = true,
     hover_format::Maybe{HoverFormat} = FOLD_HOVER_FORMAT_FOR_GRAPHS,
@@ -2592,8 +2600,8 @@ end
         genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = axis_vector(daf, "gene"),
         axis::AbstractString = "metacell",
         entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = axis_vector(daf, axis),
-        significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FOR_GRAPHS,
-        minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS,
+        significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS,
+        minimal_fold::Real = MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS,
     )::AbstractMatrix{<:AbstractFloat}
 
 Get the matrix of the `genes` fold (log base-2 minus the median) per each of the `entries` of some `daf` `axis`. The
@@ -2613,8 +2621,8 @@ Base.@nospecializeinfer function daf_get_genes_fold_matrix(
     @nospecialize(genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = axis_vector(daf, "gene")),
     @nospecialize(axis::AbstractString = "metacell"),
     @nospecialize(entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = axis_vector(daf, axis)),
-    significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FOR_GRAPHS,
-    minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS,
+    significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS,
+    minimal_fold::Real = MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS,
 )::AbstractMatrix{<:AbstractFloat}
     if significant_fold !== nothing && minimal_fold > significant_fold
         throw(ArgumentError("minimal_fold: $(minimal_fold) is above the significant_fold: $(significant_fold)"))
@@ -2673,8 +2681,8 @@ end
         genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = axis_vector(daf, "gene"),
         axis::AbstractString = "metacell",
         entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = axis_vector(daf, axis),
-        significant_fold::Real = SIGNIFICANT_FOLD_FOR_GRAPHS,
-        minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS,
+        significant_fold::Real = SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS,
+        minimal_fold::Real = MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS,
     )::AbstractVector{Bool}
 
 Get whether each of the `genes` has a fold (see [`daf_get_genes_fold_matrix`](@ref)) whose absolute value is at least
@@ -2691,8 +2699,8 @@ Base.@nospecializeinfer function daf_get_is_significant_gene_vector(
     @nospecialize(genes::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = axis_vector(daf, "gene")),
     @nospecialize(axis::AbstractString = "metacell"),
     @nospecialize(entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}} = axis_vector(daf, axis)),
-    significant_fold::Real = SIGNIFICANT_FOLD_FOR_GRAPHS,
-    minimal_fold::Real = MINIMAL_FOLD_FOR_GRAPHS,
+    significant_fold::Real = SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS,
+    minimal_fold::Real = MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS,
 )::AbstractVector{Bool}
     fold_per_gene_per_entry = daf_get_genes_fold_matrix(daf; genes, axis, entries, significant_fold, minimal_fold)
     return (@barrier begin
@@ -2719,7 +2727,7 @@ end
 """
     put_fold_configuration!(
         sinks::Sinks;
-        max_fold::Real = MAX_FOLD_FOR_GRAPHS,
+        max_fold::Real = MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS,
         title::Maybe{AbstractString} = "fold from median",
         show_legend::Bool = true,
     )::Nothing
@@ -2732,7 +2740,7 @@ by [`put_vector_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_vecto
 """
 Base.@nospecializeinfer function put_fold_configuration!(
     @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector});
-    max_fold::Real = MAX_FOLD_FOR_GRAPHS,
+    max_fold::Real = MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS,
     @nospecialize(title::Maybe{AbstractString} = "fold from median"),
     show_legend::Bool = true,
 )::Nothing
@@ -2746,7 +2754,7 @@ end
 # Folds are shown only as colors. This method ignores an axis, a scale and sizes.
 Base.@nospecializeinfer function put_fold_configuration!(
     @nospecialize(_sink::Union{AxisConfiguration, ScaleConfiguration, SizesConfiguration});  # NOLINT
-    @nospecialize(max_fold::Real = MAX_FOLD_FOR_GRAPHS),  # NOLINT
+    @nospecialize(max_fold::Real = MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS),  # NOLINT
     @nospecialize(title::Maybe{AbstractString} = "fold from median"),  # NOLINT
     show_legend::Bool = true,  # NOLINT
 )::Nothing
@@ -2755,7 +2763,7 @@ end
 
 function put_fold_configuration!(
     colors::ColorsConfiguration;
-    max_fold::Real = MAX_FOLD_FOR_GRAPHS,
+    max_fold::Real = MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS,
     title::Maybe{AbstractString} = "fold from median",
     show_legend::Bool = true,
 )::Nothing

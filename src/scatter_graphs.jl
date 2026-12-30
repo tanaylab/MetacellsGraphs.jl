@@ -232,7 +232,7 @@ end
         percent::Bool = true,
         same_scale::Bool = true,
         maximum_fraction::Maybe{Real} = $(MAXIMUM_GENE_FRACTION_FOR_GRAPHS),
-        band_fold::Maybe{Real} = $(MAX_FOLD_FOR_GRAPHS),
+        band_fold::Maybe{Real} = $(SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS),
         min_significant_gene_UMIs::Integer = $(MIN_SIGNIFICANT_GENE_UMIS),
         max_q_value::Real = 0.05,
         labels_count::Integer = 10,
@@ -273,7 +273,7 @@ part of what the graph is about.
     percent::Bool = true,
     same_scale::Bool = true,
     @nospecialize(maximum_fraction::Maybe{Real} = MAXIMUM_GENE_FRACTION_FOR_GRAPHS),
-    @nospecialize(band_fold::Maybe{Real} = MAX_FOLD_FOR_GRAPHS),
+    @nospecialize(band_fold::Maybe{Real} = SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS),
     @nospecialize(min_significant_gene_UMIs::Integer = MIN_SIGNIFICANT_GENE_UMIS),
     @nospecialize(max_q_value::Real = 0.05),
     @nospecialize(labels_count::Integer = 10),
@@ -347,7 +347,7 @@ end
         graph::PointsGraph,
         report::DataFrame;
         max_q_value::Real = 0.05,
-        band_fold::Maybe{Real} = $(MAX_FOLD_FOR_GRAPHS),
+        band_fold::Maybe{Real} = $(SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS),
         labels_count::Integer = 10,
     )::Nothing
 
@@ -376,7 +376,7 @@ function put_differential_expression_values!(
     graph::PointsGraph,
     report::DataFrame;
     max_q_value::Real = 0.05,
-    band_fold::Maybe{Real} = MAX_FOLD_FOR_GRAPHS,
+    band_fold::Maybe{Real} = SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS,
     labels_count::Integer = 10,
 )::Nothing
     @assert max_q_value > 0
@@ -517,7 +517,7 @@ end
         percent::Bool = true,
         same_scale::Bool = true,
         maximum_fraction::Maybe{Real} = $(MAXIMUM_GENE_FRACTION_FOR_GRAPHS),
-        band_fold::Maybe{Real} = $(MAX_FOLD_FOR_GRAPHS),
+        band_fold::Maybe{Real} = $(SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS),
     )::Nothing
 
 Show the genes put by [`put_differential_expression_values!`](@ref): their fractions in the X group on the `x` axis,
@@ -539,7 +539,7 @@ Base.@nospecializeinfer function put_differential_expression_configuration!(
     percent::Bool = true,
     same_scale::Bool = true,
     maximum_fraction::Maybe{Real} = MAXIMUM_GENE_FRACTION_FOR_GRAPHS,
-    band_fold::Maybe{Real} = MAX_FOLD_FOR_GRAPHS,
+    band_fold::Maybe{Real} = SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS,
 )::Nothing
     configuration.points_title = "gene"
     configuration.same_scale = same_scale
