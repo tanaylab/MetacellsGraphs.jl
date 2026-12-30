@@ -1,0 +1,662 @@
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="referrer" content="no-referrer"/>
+<title>Data Sources · MetacellsGraphs.jl v0.1.0
+</title>
+<meta name="title" content="Data Sources · MetacellsGraphs.jl v0.1.0"/>
+<meta property="og:title" content="Data Sources · MetacellsGraphs.jl v0.1.0"/>
+<meta property="twitter:title" content="Data Sources · MetacellsGraphs.jl v0.1.0"/>
+<meta name="description" content="Documentation for MetacellsGraphs.jl v0.1.0."/>
+<meta property="og:description" content="Documentation for MetacellsGraphs.jl v0.1.0."/>
+<meta property="twitter:description" content="Documentation for MetacellsGraphs.jl v0.1.0."/>
+<script data-outdated-warner src="assets/warner.js">
+</script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/>
+<script>documenterBaseURL="."
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="assets/documenter.js">
+</script>
+<script src="search_index.js">
+</script>
+<script src="siteinfo.js">
+</script>
+<script src="../versions.js">
+</script>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/>
+<script src="assets/themeswap.js">
+</script>
+</head>
+<body>
+<div id="documenter">
+<nav class="docs-sidebar">
+<div class="docs-package-name">
+<span class="docs-autofit">
+<a href="index.html">MetacellsGraphs.jl v0.1.0
+</a>
+</span>
+</div>
+<button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)
+</button>
+<ul class="docs-menu">
+<li>
+<a class="tocitem" href="index.html">MetacellsGraphs
+</a>
+</li>
+<li>
+<a class="tocitem" href="template.html">The Template
+</a>
+</li>
+<li class="is-active">
+<a class="tocitem" href="data_sources.html">Data Sources
+</a>
+<ul class="internal">
+<li>
+<a class="tocitem" href="#Differential-Expression">
+<span>Differential Expression
+</span>
+</a>
+</li>
+<li>
+<a class="tocitem" href="#Index">
+<span>Index
+</span>
+</a>
+</li>
+</ul>
+</li>
+<li>
+<a class="tocitem" href="daf_data_sources.html">Daf Data Sources
+</a>
+</li>
+<li>
+<a class="tocitem" href="sharpened_data_sources.html">Sharpened Data Sources
+</a>
+</li>
+<li>
+<a class="tocitem" href="gene_report_data_sources.html">Gene Report Data Sources
+</a>
+</li>
+<li>
+<a class="tocitem" href="scatter_graphs.html">Scatter Graphs
+</a>
+</li>
+<li>
+<a class="tocitem" href="heatmap_graphs.html">Heatmap Graphs
+</a>
+</li>
+<li>
+<a class="tocitem" href="bar_graphs.html">Bar Graphs
+</a>
+</li>
+</ul>
+<div class="docs-version-selector field has-addons">
+<div class="control">
+<span class="docs-label button is-static is-size-7">Version
+</span>
+</div>
+<div class="docs-selector control is-expanded">
+<div class="select is-fullwidth is-size-7">
+<select id="documenter-version-selector">
+</select>
+</div>
+</div>
+</div>
+</nav>
+<div class="docs-main">
+<header class="docs-navbar">
+<a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#">
+</a>
+<nav class="breadcrumb">
+<ul class="is-hidden-mobile">
+<li class="is-active">
+<a href="data_sources.html">Data Sources
+</a>
+</li>
+</ul>
+<ul class="is-hidden-tablet">
+<li class="is-active">
+<a href="data_sources.html">Data Sources
+</a>
+</li>
+</ul>
+</nav>
+<div class="docs-right">
+<a class="docs-navbar-link" href="https://github.com/tanaylab/MetacellsGraphs.jl/blob/main{path}?plain=1#L{line}" title="View the repository on GitHub">
+<span class="docs-icon fa-brands">
+</span>
+<span class="docs-label is-hidden-touch">GitHub
+</span>
+</a>
+<a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings">
+</a>
+<a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings">
+</a>
+</div>
+</header>
+<article class="content" id="documenter-page">
+<h1 id="Data-Sources">
+<a class="docs-heading-anchor" href="#Data-Sources">Data Sources
+</a>
+<a id="Data-Sources-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#Data-Sources" title="Permalink">
+</a>
+</h1>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources">
+<code>MetacellsGraphs.DataSources
+</code>
+</a> — 
+<span class="docstring-category">Module
+</span>
+</summary>
+<section>
+<div>
+<p>Data sources for the graphs of a metacells repository.
+</p>
+<p>A data source is a function extracting data from 
+<code>Daf
+</code> metacells repositories and inserting it into a 
+<code>SomeGraphs
+</code> graph. This uses the data source views (e.g. 
+<code>VectorDataFields
+</code>, 
+<code>MatrixDataFields
+</code>) provided for this purpose. These allow using the data for any graph role (coordinates, bar sizes, colors, annotations, etc.).
+</p>
+<p>A data source view has two halves: the 
+<code>data
+</code> (what to show) and the 
+<code>configuration
+</code> (how to show it). A 
+<code>get_
+</code> fetches the data from 
+<code>daf
+</code>, a 
+<code>put_
+</code> writes it into a 
+<code>graph
+</code>, and a 
+<code>fill_
+</code> composes them:
+</p>
+<table>
+<tr>
+<th style="text-align: left">function
+</th>
+<th style="text-align: left">takes
+</th>
+<th style="text-align: left">does
+</th>
+</tr>
+<tr>
+<td style="text-align: left">
+<code>get_&lt;something&gt;_vector
+</code>, 
+<code>..._matrix
+</code>
+</td>
+<td style="text-align: left">
+<code>daf
+</code> and what to query
+</td>
+<td style="text-align: left">returns the data
+</td>
+</tr>
+<tr>
+<td style="text-align: left">
+<code>get_&lt;something&gt;_colors
+</code>, ...
+</td>
+<td style="text-align: left">
+<code>daf
+</code> and what to query
+</td>
+<td style="text-align: left">returns what the configuration needs
+</td>
+</tr>
+<tr>
+<td style="text-align: left">
+<code>fill_&lt;something&gt;_data!
+</code>
+</td>
+<td style="text-align: left">sinks, 
+<code>daf
+</code>, what to query
+</td>
+<td style="text-align: left">
+<code>get_
+</code> then a generic put of the data
+</td>
+</tr>
+<tr>
+<td style="text-align: left">
+<code>fill_&lt;something&gt;!
+</code>
+</td>
+<td style="text-align: left">sinks, 
+<code>daf
+</code>, everything
+</td>
+<td style="text-align: left">
+<code>get_
+</code> then the values put of its bucket
+</td>
+</tr>
+</table>
+<p>Generic functions (e.g., 
+<code>axis_names
+</code>, 
+<code>axis_vector
+</code>, 
+<code>axes_matrix
+</code>) only deal with data. The generic puts they use depend on nothing but the graph, so they are in 
+<a href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/schema.html#SomeGraphs.SomeGraphsSchema">
+<code>SomeGraphs.SomeGraphsSchema
+</code>
+</a> (e.g., 
+<code>put_vector_data!
+</code>, 
+<code>put_matrix_names_data!
+</code>). Specific data (e.g., 
+<code>gene_expression
+</code>, 
+<code>type
+</code>) is shown by the puts of its display bucket (e.g., 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_values!">
+<code>put_expression_level_values!
+</code>
+</a> and 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration!">
+<code>put_expression_level_configuration!
+</code>
+</a>), which are on 
+<a href="template.html">The Template
+</a>. A values put writes the data and the configuration of its bucket, and a configuration put only the configuration.
+</p>
+<p>A 
+<code>get_
+</code> and a 
+<code>fill_
+</code> are named after where the data comes from, so a generic one says which 
+<code>daf
+</code> axes it queries (
+<code>axis_vector
+</code> for one, 
+<code>axes_matrix
+</code> for two). A generic put is named after the shape of sink it writes, and a bucket&#39;s put after how it shows the data. Neither names a source, so the same one serves a 
+<code>daf
+</code>, a 
+<code>DataFrame
+</code> or any other source of the data.
+</p>
+<p>The fill and put functions take 
+<a href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.SomeGraphsSchema.Sinks">
+<code>Sinks
+</code>
+</a>: a single graph struct, or a tuple or vector of them. This allows easily reusing the same data in multiple places in the graph (e.g., values, labels, hovers). A data function writes only the sinks which are a 
+<a href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.SomeGraphsSchema.DataSink">
+<code>DataSink
+</code>
+</a>, and a configuration function only those which are a 
+<a href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.SomeGraphsSchema.ConfigurationSink">
+<code>ConfigurationSink
+</code>
+</a>, so a mixed collection is fine and either may match nothing at all.
+</p>
+<p>A 
+<code>fill_
+</code> takes the 
+<code>entries
+</code> of the axis to fill (and a matrix one also the 
+<code>genes
+</code> or 
+<code>row_entries
+</code> of its rows). When these aren&#39;t given, it uses the entries the 
+<code>sinks
+</code> are already named after (see 
+<a href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.SomeGraphsSchema.get_vector_names_data">
+<code>get_vector_names_data
+</code>
+</a>). Only when the 
+<code>sinks
+</code> have no names does it use the whole axis. So when the first data source of a graph picks some entries, the rest follow it without being told which they are. Sinks named after different entries are an error, and so are given 
+<code>entries
+</code> other than those the 
+<code>sinks
+</code> are already named after.
+</p>
+<p>The 
+<code>entries
+</code> (and 
+<code>genes
+</code> and 
+<code>row_entries
+</code>) can be given by their names, by their 1-based indices, or by a Boolean mask over the axis. In particular, any Boolean get can serve as the mask (e.g., 
+<code>entries = daf_get_is_marker_vector(daf)
+</code>).
+</p>
+<p>A put leaves alone the leaves it doesn&#39;t write (e.g., a colors-only configuration ignores an axis). A matrix sink handed to a put of a value per entry is an error.
+</p>
+<p>The 
+<code>title
+</code> of a fill is data: it is written with the values, as the title of their axis or legend and in their hovers.
+</p>
+<p>A repeated get returns the same array, until a write to the 
+<code>daf
+</code> changes the data it read. So a graph object built again after a change of looks only shares the old one&#39;s arrays (see &quot;The same arrays for the same data&quot; in 
+<a href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources">
+<code>SomeGraphs.Sources
+</code>
+</a>). The gets which compute their results (e.g., the mean ratios, or the differential expression report) keep the 128 most recently used results between them. An older result is computed again, as a new array. The values a put computes (e.g., the strings of a Boolean) are kept the same way.
+</p>
+<p>The arrays a get returns are read-only, since every caller shares them. To change one, change a copy.
+</p>
+</div>
+</section>
+</details>
+</article>
+<p>The gets and fills of each kind are on its own page: 
+<a href="daf_data_sources.html">Daf Data Sources
+</a>, 
+<a href="sharpened_data_sources.html">Sharpened Data Sources
+</a> and 
+<a href="gene_report_data_sources.html">Gene Report Data Sources
+</a>. The puts which show the values, and the constants which every kind shares, are on 
+<a href="template.html">The Template
+</a>.
+</p>
+<p>Each kind has generic data sources of the display buckets, taking the name of a property: a get, which fetches it, and a fill, which fetches and shows it (e.g. 
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_size!">
+<code>daf_fill_size!
+</code>
+</a>). The data sources of the stored properties of each bucket (e.g. 
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_n_cells!">
+<code>daf_fill_n_cells!
+</code>
+</a>) are generated from a table. Each fetches with its own get, and shows the values with the put of its bucket.
+</p>
+<h2 id="Differential-Expression">
+<a class="docs-heading-anchor" href="#Differential-Expression">Differential Expression
+</a>
+<a id="Differential-Expression-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#Differential-Expression" title="Permalink">
+</a>
+</h2>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.get_differential_expression_report_of_UMIs">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.get_differential_expression_report_of_UMIs">
+<code>MetacellsGraphs.DataSources.get_differential_expression_report_of_UMIs
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">get_differential_expression_report_of_UMIs(;
+    gene_names::AbstractVector{&lt;:AbstractString},
+    x_UMIs_per_gene::AbstractVector{&lt;:Real},
+    y_UMIs_per_gene::AbstractVector{&lt;:Real},
+    x_total_UMIs::Real,
+    y_total_UMIs::Real,
+    is_lateral_per_gene::AbstractVector{Bool},
+    is_marker_per_gene::AbstractVector{Bool},
+    genes::Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}} = is_marker_per_gene,
+    gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
+    min_significant_gene_UMIs::Integer = MIN_SIGNIFICANT_GENE_UMIS,
+)::DataFrame
+</code>
+</pre>
+<p>Compare the expression of the 
+<code>genes
+</code> between two groups, given the UMIs each group holds. The 
+<code>x_UMIs_per_gene
+</code> and the 
+<code>y_UMIs_per_gene
+</code> are the UMIs of each of the 
+<code>gene_names
+</code> in each group. The 
+<code>x_total_UMIs
+</code> and the 
+<code>y_total_UMIs
+</code> are the total UMIs of each group. The 
+<code>is_lateral_per_gene
+</code> says which of the genes are lateral, and the 
+<code>is_marker_per_gene
+</code> says which are markers. The 
+<code>genes
+</code> are given by names, indices or a mask. If left out, the 
+<code>genes
+</code> are the marker genes (
+<code>is_marker_per_gene
+</code>).
+</p>
+<p>This computes the report described in 
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_differential_expression_report">
+<code>daf_get_differential_expression_report
+</code>
+</a>, which calls it after pooling the UMIs of two groups of entries of a 
+<code>daf
+</code>. The q values are corrected over all the 
+<code>gene_names
+</code>, so the vectors cover all the genes, not only the 
+<code>genes
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.de_report_get_significance_vector">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.de_report_get_significance_vector">
+<code>MetacellsGraphs.DataSources.de_report_get_significance_vector
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">de_report_get_significance_vector(
+    report::DataFrame;
+    max_q_value::Real = 0.05,
+    significant_fold::Maybe{Real} = 3.0,
+)::AbstractVector{&lt;:AbstractString}
+</code>
+</pre>
+<p>Get the significance of each gene of a differential expression 
+<code>report
+</code> (see 
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_differential_expression_report">
+<code>daf_get_differential_expression_report
+</code>
+</a>). A gene is significant if its q value is below the 
+<code>max_q_value
+</code> and the absolute value of its fold is at least the 
+<code>significant_fold
+</code> (log base 2), or by its q value alone if the 
+<code>significant_fold
+</code> is 
+<code>nothing
+</code>. A gene which isn&#39;t significant is 
+<code>not significant
+</code>. A significant gene is 
+<code>significant (lateral)
+</code> if it is lateral, and 
+<code>significant (pertinent)
+</code> otherwise. If none of the genes is lateral, the significant genes are just 
+<code>significant
+</code>.
+</p>
+<p>It is an error if the 
+<code>max_q_value
+</code> isn&#39;t positive, or if the 
+<code>significant_fold
+</code> is negative.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.de_report_get_fold_rank_vector">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.de_report_get_fold_rank_vector">
+<code>MetacellsGraphs.DataSources.de_report_get_fold_rank_vector
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">de_report_get_fold_rank_vector(
+    report::DataFrame;
+    max_q_value::Real = 0.05,
+    significant_fold::Maybe{Real} = 3.0,
+)::AbstractVector{&lt;:Integer}
+</code>
+</pre>
+<p>Get the fold rank of each gene of a differential expression 
+<code>report
+</code> (see 
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_differential_expression_report">
+<code>daf_get_differential_expression_report
+</code>
+</a>): its position among the significant genes sorted by their folds, counted from the nearer end, so the genes with the lowest and the highest folds are both 1. A gene which isn&#39;t significant (see 
+<a href="data_sources.html#MetacellsGraphs.DataSources.de_report_get_significance_vector">
+<code>de_report_get_significance_vector
+</code>
+</a>) is 0. Genes of equal folds keep their order in the report.
+</p>
+<p>It is an error if the 
+<code>max_q_value
+</code> isn&#39;t positive, or if the 
+<code>significant_fold
+</code> is negative.
+</p>
+</div>
+</section>
+</details>
+</article>
+<h2 id="Index">
+<a class="docs-heading-anchor" href="#Index">Index
+</a>
+<a id="Index-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#Index" title="Permalink">
+</a>
+</h2>
+<ul>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources">
+<code>MetacellsGraphs.DataSources
+</code>
+</a>
+</li>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.de_report_get_fold_rank_vector">
+<code>MetacellsGraphs.DataSources.de_report_get_fold_rank_vector
+</code>
+</a>
+</li>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.de_report_get_significance_vector">
+<code>MetacellsGraphs.DataSources.de_report_get_significance_vector
+</code>
+</a>
+</li>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_differential_expression_report_of_UMIs">
+<code>MetacellsGraphs.DataSources.get_differential_expression_report_of_UMIs
+</code>
+</a>
+</li>
+</ul>
+</article>
+<nav class="docs-footer">
+<a class="docs-footer-prevpage" href="template.html">« The Template
+</a>
+<a class="docs-footer-nextpage" href="daf_data_sources.html">Daf Data Sources »
+</a>
+<div class="flexbox-break">
+</div>
+<p class="footer-message">Powered by 
+<a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl
+</a> and the 
+<a href="https://julialang.org/">Julia Programming Language
+</a>.
+</p>
+</nav>
+</div>
+<div class="modal" id="documenter-settings">
+<div class="modal-background">
+</div>
+<div class="modal-card">
+<header class="modal-card-head">
+<p class="modal-card-title">Settings
+</p>
+<button class="delete">
+</button>
+</header>
+<section class="modal-card-body">
+<p>
+<label class="label">Theme
+</label>
+<div class="select">
+<select id="documenter-themepicker">
+<option value="auto">Automatic (OS)
+</option>
+<option value="documenter-light">documenter-light
+</option>
+<option value="documenter-dark">documenter-dark
+</option>
+<option value="catppuccin-latte">catppuccin-latte
+</option>
+<option value="catppuccin-frappe">catppuccin-frappe
+</option>
+<option value="catppuccin-macchiato">catppuccin-macchiato
+</option>
+<option value="catppuccin-mocha">catppuccin-mocha
+</option>
+</select>
+</div>
+</p>
+<hr/>
+<p>This document was generated with 
+<a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl
+</a> version 1.20.0. Using Julia version 1.12.6.
+</p>
+</section>
+<footer class="modal-card-foot">
+</footer>
+</div>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,534 @@
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="referrer" content="no-referrer"/>
+<title>Gene Report Data Sources · MetacellsGraphs.jl v0.1.0
+</title>
+<meta name="title" content="Gene Report Data Sources · MetacellsGraphs.jl v0.1.0"/>
+<meta property="og:title" content="Gene Report Data Sources · MetacellsGraphs.jl v0.1.0"/>
+<meta property="twitter:title" content="Gene Report Data Sources · MetacellsGraphs.jl v0.1.0"/>
+<meta name="description" content="Documentation for MetacellsGraphs.jl v0.1.0."/>
+<meta property="og:description" content="Documentation for MetacellsGraphs.jl v0.1.0."/>
+<meta property="twitter:description" content="Documentation for MetacellsGraphs.jl v0.1.0."/>
+<script data-outdated-warner src="assets/warner.js">
+</script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/>
+<script>documenterBaseURL="."
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="assets/documenter.js">
+</script>
+<script src="search_index.js">
+</script>
+<script src="siteinfo.js">
+</script>
+<script src="../versions.js">
+</script>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/>
+<script src="assets/themeswap.js">
+</script>
+</head>
+<body>
+<div id="documenter">
+<nav class="docs-sidebar">
+<div class="docs-package-name">
+<span class="docs-autofit">
+<a href="index.html">MetacellsGraphs.jl v0.1.0
+</a>
+</span>
+</div>
+<button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)
+</button>
+<ul class="docs-menu">
+<li>
+<a class="tocitem" href="index.html">MetacellsGraphs
+</a>
+</li>
+<li>
+<a class="tocitem" href="template.html">The Template
+</a>
+</li>
+<li>
+<a class="tocitem" href="data_sources.html">Data Sources
+</a>
+</li>
+<li>
+<a class="tocitem" href="daf_data_sources.html">Daf Data Sources
+</a>
+</li>
+<li>
+<a class="tocitem" href="sharpened_data_sources.html">Sharpened Data Sources
+</a>
+</li>
+<li class="is-active">
+<a class="tocitem" href="gene_report_data_sources.html">Gene Report Data Sources
+</a>
+<ul class="internal">
+<li>
+<a class="tocitem" href="#Frame-Columns">
+<span>Frame Columns
+</span>
+</a>
+</li>
+<li>
+<a class="tocitem" href="#Module-Regulators">
+<span>Module Regulators
+</span>
+</a>
+</li>
+<li>
+<a class="tocitem" href="#Index">
+<span>Index
+</span>
+</a>
+</li>
+</ul>
+</li>
+<li>
+<a class="tocitem" href="scatter_graphs.html">Scatter Graphs
+</a>
+</li>
+<li>
+<a class="tocitem" href="heatmap_graphs.html">Heatmap Graphs
+</a>
+</li>
+<li>
+<a class="tocitem" href="bar_graphs.html">Bar Graphs
+</a>
+</li>
+</ul>
+<div class="docs-version-selector field has-addons">
+<div class="control">
+<span class="docs-label button is-static is-size-7">Version
+</span>
+</div>
+<div class="docs-selector control is-expanded">
+<div class="select is-fullwidth is-size-7">
+<select id="documenter-version-selector">
+</select>
+</div>
+</div>
+</div>
+</nav>
+<div class="docs-main">
+<header class="docs-navbar">
+<a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#">
+</a>
+<nav class="breadcrumb">
+<ul class="is-hidden-mobile">
+<li class="is-active">
+<a href="gene_report_data_sources.html">Gene Report Data Sources
+</a>
+</li>
+</ul>
+<ul class="is-hidden-tablet">
+<li class="is-active">
+<a href="gene_report_data_sources.html">Gene Report Data Sources
+</a>
+</li>
+</ul>
+</nav>
+<div class="docs-right">
+<a class="docs-navbar-link" href="https://github.com/tanaylab/MetacellsGraphs.jl/blob/main{path}?plain=1#L{line}" title="View the repository on GitHub">
+<span class="docs-icon fa-brands">
+</span>
+<span class="docs-label is-hidden-touch">GitHub
+</span>
+</a>
+<a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings">
+</a>
+<a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings">
+</a>
+</div>
+</header>
+<article class="content" id="documenter-page">
+<h1 id="Gene-Report-Data-Sources">
+<a class="docs-heading-anchor" href="#Gene-Report-Data-Sources">Gene Report Data Sources
+</a>
+<a id="Gene-Report-Data-Sources-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#Gene-Report-Data-Sources" title="Permalink">
+</a>
+</h1>
+<p>Some graphs show a report computed by 
+<code>Metacells
+</code>, which is a 
+<code>DataFrame
+</code> rather than a property of a 
+<code>daf
+</code> repository. These fetch from a frame instead, and hand the result to the puts of 
+<a href="data_sources.html">Data Sources
+</a>.
+</p>
+<h2 id="Frame-Columns">
+<a class="docs-heading-anchor" href="#Frame-Columns">Frame Columns
+</a>
+<a id="Frame-Columns-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#Frame-Columns" title="Permalink">
+</a>
+</h2>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.gene_report_fill_column_vector_data!">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.gene_report_fill_column_vector_data!">
+<code>MetacellsGraphs.DataSources.gene_report_fill_column_vector_data!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">gene_report_fill_column_vector_data!(
+    sinks::VectorDataSinks,
+    frame::DataFrame;
+    column::AbstractString,
+    title::Maybe{AbstractString} = nothing,
+    hover_format::Maybe{HoverFormat} = nothing,
+)::Nothing
+</code>
+</pre>
+<p>Fill the 
+<code>sinks
+</code> with the 
+<code>column
+</code> of a 
+<code>frame
+</code>, one value per row, with the 
+<code>title
+</code> and the 
+<code>hover_format
+</code> of 
+<a href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.SomeGraphsSchema.put_vector_data%21">
+<code>put_vector_data!
+</code>
+</a>.
+</p>
+<p>The entities are not named here, unlike 
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_axis_vector_data!">
+<code>daf_fill_axis_vector_data!
+</code>
+</a>; a frame has no one column which identifies its rows, so say which one does with 
+<a href="gene_report_data_sources.html#MetacellsGraphs.DataSources.gene_report_fill_column_names_data!">
+<code>gene_report_fill_column_names_data!
+</code>
+</a>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.gene_report_fill_column_names_data!">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.gene_report_fill_column_names_data!">
+<code>MetacellsGraphs.DataSources.gene_report_fill_column_names_data!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">gene_report_fill_column_names_data!(sinks::VectorDataSinks, frame::DataFrame; column::AbstractString)::Nothing
+</code>
+</pre>
+<p>Name the entities of the 
+<code>sinks
+</code> after the 
+<code>column
+</code> of a 
+<code>frame
+</code>, one name per row.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.gene_report_fill_column_boolean_annotation!">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.gene_report_fill_column_boolean_annotation!">
+<code>MetacellsGraphs.DataSources.gene_report_fill_column_boolean_annotation!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">gene_report_fill_column_boolean_annotation!(
+    sinks::VectorDataSinks,
+    frame::DataFrame;
+    column::AbstractString,
+    title::Maybe{AbstractString} = column,
+    show_legend::Bool = false,
+)::Nothing
+</code>
+</pre>
+<p>Fill the 
+<code>sinks
+</code> with the Boolean 
+<code>column
+</code> of a 
+<code>frame
+</code>, shown as 
+<code>true
+</code> in black and 
+<code>false
+</code> in light grey. The 
+<code>DataFrame
+</code> twin of 
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_boolean!">
+<code>daf_fill_boolean!
+</code>
+</a>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.gene_report_get_column_vector">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.gene_report_get_column_vector">
+<code>MetacellsGraphs.DataSources.gene_report_get_column_vector
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">gene_report_get_column_vector(frame::DataFrame; column::AbstractString)::AbstractVector{&lt;:StorageScalarBase}
+</code>
+</pre>
+<p>Get the 
+<code>column
+</code> of a 
+<code>frame
+</code>, one value per row. This is the 
+<code>DataFrame
+</code> twin of 
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_axis_vector">
+<code>daf_get_axis_vector
+</code>
+</a>, for the graphs whose data is a report computed by 
+<code>Metacells
+</code> rather than a property of a 
+<code>daf
+</code> repository.
+</p>
+</div>
+</section>
+</details>
+</article>
+<h2 id="Module-Regulators">
+<a class="docs-heading-anchor" href="#Module-Regulators">Module Regulators
+</a>
+<a id="Module-Regulators-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#Module-Regulators" title="Permalink">
+</a>
+</h2>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.gene_report_fill_module_regulators_hovers!">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.gene_report_fill_module_regulators_hovers!">
+<code>MetacellsGraphs.DataSources.gene_report_fill_module_regulators_hovers!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">gene_report_fill_module_regulators_hovers!(
+    sinks::VectorDataSinks,
+    frame::DataFrame;
+    prefix::AbstractString,
+    side_name::AbstractString,
+    regulators_count::Integer,
+)::Nothing
+</code>
+</pre>
+<p>Add a hover per row of a gene report 
+<code>frame
+</code> to the 
+<code>sinks
+</code>, saying which regulators the gene is in a module with in the base blocks of one side. The lines carry their own labels, so nothing is prefixed to them. This writes only a line of the hover of the entities: a part of the 
+<code>sinks
+</code> which holds values is left as it is.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.DataSources.gene_report_get_module_regulators_hovers">
+<a class="docstring-binding" href="#MetacellsGraphs.DataSources.gene_report_get_module_regulators_hovers">
+<code>MetacellsGraphs.DataSources.gene_report_get_module_regulators_hovers
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">gene_report_get_module_regulators_hovers(
+    frame::DataFrame;
+    prefix::AbstractString,
+    side_name::AbstractString,
+    regulators_count::Integer,
+)::AbstractVector{&lt;:AbstractString}
+</code>
+</pre>
+<p>Get a hover per row of a gene report 
+<code>frame
+</code>, saying how often the gene is in no module at all in the base blocks of one side, and which regulators it is most often in a module with there. The 
+<code>prefix
+</code> picks that side&#39;s columns (
+<code>imp
+</code> or 
+<code>deg
+</code>), and the 
+<code>side_name
+</code> names it in the text.
+</p>
+<p>The report pads a side which gives a gene fewer regulators than the 
+<code>regulators_count
+</code> asked for with empty names, which are the regulators there is nothing to say about, and which are left out.
+</p>
+</div>
+</section>
+</details>
+</article>
+<h2 id="Index">
+<a class="docs-heading-anchor" href="#Index">Index
+</a>
+<a id="Index-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#Index" title="Permalink">
+</a>
+</h2>
+<ul>
+<li>
+<a href="gene_report_data_sources.html#MetacellsGraphs.DataSources.gene_report_fill_column_boolean_annotation!">
+<code>MetacellsGraphs.DataSources.gene_report_fill_column_boolean_annotation!
+</code>
+</a>
+</li>
+<li>
+<a href="gene_report_data_sources.html#MetacellsGraphs.DataSources.gene_report_fill_column_names_data!">
+<code>MetacellsGraphs.DataSources.gene_report_fill_column_names_data!
+</code>
+</a>
+</li>
+<li>
+<a href="gene_report_data_sources.html#MetacellsGraphs.DataSources.gene_report_fill_column_vector_data!">
+<code>MetacellsGraphs.DataSources.gene_report_fill_column_vector_data!
+</code>
+</a>
+</li>
+<li>
+<a href="gene_report_data_sources.html#MetacellsGraphs.DataSources.gene_report_fill_module_regulators_hovers!">
+<code>MetacellsGraphs.DataSources.gene_report_fill_module_regulators_hovers!
+</code>
+</a>
+</li>
+<li>
+<a href="gene_report_data_sources.html#MetacellsGraphs.DataSources.gene_report_get_column_vector">
+<code>MetacellsGraphs.DataSources.gene_report_get_column_vector
+</code>
+</a>
+</li>
+<li>
+<a href="gene_report_data_sources.html#MetacellsGraphs.DataSources.gene_report_get_module_regulators_hovers">
+<code>MetacellsGraphs.DataSources.gene_report_get_module_regulators_hovers
+</code>
+</a>
+</li>
+</ul>
+</article>
+<nav class="docs-footer">
+<a class="docs-footer-prevpage" href="sharpened_data_sources.html">« Sharpened Data Sources
+</a>
+<a class="docs-footer-nextpage" href="scatter_graphs.html">Scatter Graphs »
+</a>
+<div class="flexbox-break">
+</div>
+<p class="footer-message">Powered by 
+<a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl
+</a> and the 
+<a href="https://julialang.org/">Julia Programming Language
+</a>.
+</p>
+</nav>
+</div>
+<div class="modal" id="documenter-settings">
+<div class="modal-background">
+</div>
+<div class="modal-card">
+<header class="modal-card-head">
+<p class="modal-card-title">Settings
+</p>
+<button class="delete">
+</button>
+</header>
+<section class="modal-card-body">
+<p>
+<label class="label">Theme
+</label>
+<div class="select">
+<select id="documenter-themepicker">
+<option value="auto">Automatic (OS)
+</option>
+<option value="documenter-light">documenter-light
+</option>
+<option value="documenter-dark">documenter-dark
+</option>
+<option value="catppuccin-latte">catppuccin-latte
+</option>
+<option value="catppuccin-frappe">catppuccin-frappe
+</option>
+<option value="catppuccin-macchiato">catppuccin-macchiato
+</option>
+<option value="catppuccin-mocha">catppuccin-mocha
+</option>
+</select>
+</div>
+</p>
+<hr/>
+<p>This document was generated with 
+<a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl
+</a> version 1.20.0. Using Julia version 1.12.6.
+</p>
+</section>
+<footer class="modal-card-foot">
+</footer>
+</div>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,3788 @@
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="referrer" content="no-referrer"/>
+<title>The Template · MetacellsGraphs.jl v0.1.0
+</title>
+<meta name="title" content="The Template · MetacellsGraphs.jl v0.1.0"/>
+<meta property="og:title" content="The Template · MetacellsGraphs.jl v0.1.0"/>
+<meta property="twitter:title" content="The Template · MetacellsGraphs.jl v0.1.0"/>
+<meta name="description" content="Documentation for MetacellsGraphs.jl v0.1.0."/>
+<meta property="og:description" content="Documentation for MetacellsGraphs.jl v0.1.0."/>
+<meta property="twitter:description" content="Documentation for MetacellsGraphs.jl v0.1.0."/>
+<script data-outdated-warner src="assets/warner.js">
+</script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/>
+<script>documenterBaseURL="."
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="assets/documenter.js">
+</script>
+<script src="search_index.js">
+</script>
+<script src="siteinfo.js">
+</script>
+<script src="../versions.js">
+</script>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/>
+<script src="assets/themeswap.js">
+</script>
+</head>
+<body>
+<div id="documenter">
+<nav class="docs-sidebar">
+<div class="docs-package-name">
+<span class="docs-autofit">
+<a href="index.html">MetacellsGraphs.jl v0.1.0
+</a>
+</span>
+</div>
+<button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)
+</button>
+<ul class="docs-menu">
+<li>
+<a class="tocitem" href="index.html">MetacellsGraphs
+</a>
+</li>
+<li class="is-active">
+<a class="tocitem" href="template.html">The Template
+</a>
+<ul class="internal">
+<li>
+<a class="tocitem" href="#Display-Buckets">
+<span>Display Buckets
+</span>
+</a>
+</li>
+<li>
+<a class="tocitem" href="#Analysis-Graphs">
+<span>Analysis Graphs
+</span>
+</a>
+</li>
+<li>
+<a class="tocitem" href="#Gene-Selection">
+<span>Gene Selection
+</span>
+</a>
+</li>
+<li>
+<a class="tocitem" href="#Index">
+<span>Index
+</span>
+</a>
+</li>
+</ul>
+</li>
+<li>
+<a class="tocitem" href="data_sources.html">Data Sources
+</a>
+</li>
+<li>
+<a class="tocitem" href="daf_data_sources.html">Daf Data Sources
+</a>
+</li>
+<li>
+<a class="tocitem" href="sharpened_data_sources.html">Sharpened Data Sources
+</a>
+</li>
+<li>
+<a class="tocitem" href="gene_report_data_sources.html">Gene Report Data Sources
+</a>
+</li>
+<li>
+<a class="tocitem" href="scatter_graphs.html">Scatter Graphs
+</a>
+</li>
+<li>
+<a class="tocitem" href="heatmap_graphs.html">Heatmap Graphs
+</a>
+</li>
+<li>
+<a class="tocitem" href="bar_graphs.html">Bar Graphs
+</a>
+</li>
+</ul>
+<div class="docs-version-selector field has-addons">
+<div class="control">
+<span class="docs-label button is-static is-size-7">Version
+</span>
+</div>
+<div class="docs-selector control is-expanded">
+<div class="select is-fullwidth is-size-7">
+<select id="documenter-version-selector">
+</select>
+</div>
+</div>
+</div>
+</nav>
+<div class="docs-main">
+<header class="docs-navbar">
+<a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#">
+</a>
+<nav class="breadcrumb">
+<ul class="is-hidden-mobile">
+<li class="is-active">
+<a href="template.html">The Template
+</a>
+</li>
+</ul>
+<ul class="is-hidden-tablet">
+<li class="is-active">
+<a href="template.html">The Template
+</a>
+</li>
+</ul>
+</nav>
+<div class="docs-right">
+<a class="docs-navbar-link" href="https://github.com/tanaylab/MetacellsGraphs.jl/blob/main{path}?plain=1#L{line}" title="View the repository on GitHub">
+<span class="docs-icon fa-brands">
+</span>
+<span class="docs-label is-hidden-touch">GitHub
+</span>
+</a>
+<a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings">
+</a>
+<a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings">
+</a>
+</div>
+</header>
+<article class="content" id="documenter-page">
+<h1 id="The-Template">
+<a class="docs-heading-anchor" href="#The-Template">The Template
+</a>
+<a id="The-Template-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#The-Template" title="Permalink">
+</a>
+</h1>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema">
+<code>MetacellsGraphs.MetacellsGraphsSchema
+</code>
+</a> — 
+<span class="docstring-category">Module
+</span>
+</summary>
+<section>
+<div>
+<p>The fronts of the functions of this package, generated from its functions file.
+</p>
+</div>
+</section>
+</details>
+</article>
+<p>The functions on this page take only data already in hand, wherever it came from. The data sources (see 
+<a href="data_sources.html">Data Sources
+</a>) get the data from a repository, then call them.
+</p>
+<h2 id="Display-Buckets">
+<a class="docs-heading-anchor" href="#Display-Buckets">Display Buckets
+</a>
+<a id="Display-Buckets-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#Display-Buckets" title="Permalink">
+</a>
+</h2>
+<p>Properties fall into a few buckets by how they are shown. Each bucket has one configuration put, and most also have a values put, which shows values together with their configuration.
+</p>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_size_configuration!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_size_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_size_configuration!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function put_size_configuration!(
+    sinks::Sinks;
+    show_legend::Bool = true,
+    log_base::Maybe{LogBase} = Log10Base,
+)::Nothing
+</code>
+</pre>
+<p>Show a size (a count) on a log scale of the 
+<code>log_base
+</code>, regularized by 1, in the 
+<code>YlOrRd_r
+</code> color scale (light yellow for low counts, dark red for high ones). This is how every count-like quantity is shown: how many cells, how many metacells, how many UMIs, and the means of these. They all span orders of magnitude, which is what the log scale is for. The regularization gives a zero count, which is rare, a place on the scale. If the 
+<code>log_base
+</code> is 
+<code>nothing
+</code>, the scale is linear, and isn&#39;t regularized.
+</p>
+<ul>
+<li>
+<code>sinks
+</code>: The sinks.
+</li>
+<li>
+<code>show_legend
+</code>: Whether to show the legend, where the sizes are the colors or the sizes. The default is 
+<code>true
+</code>.
+</li>
+<li>
+<code>log_base
+</code>: The base of the log scale, or 
+<code>nothing
+</code> for a linear scale. The default is 
+<code>Log10Base
+</code>.
+</li>
+</ul>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_size_configuration_body!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_size_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_size_configuration_body!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_size_configuration!">
+<code>put_size_configuration!
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_size_values!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_size_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_size_values!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function put_size_values!(
+    sinks::VectorDataSinks,
+    value_per_entry::AbstractVector{&lt;:Real};
+    name_per_entry::Maybe{AbstractVector{&lt;:AbstractString}} = nothing,
+    title::Maybe{AbstractString} = nothing,
+    show_legend::Bool = true,
+    log_base::Maybe{LogBase} = Log10Base,
+    hover_format::Maybe{HoverFormat} = &lt;computed&gt;,
+)::Nothing
+</code>
+</pre>
+<p>Put the size (count) 
+<code>value_per_entry
+</code> into the 
+<code>sinks
+</code>, shown by 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_size_configuration!">
+<code>put_size_configuration!
+</code>
+</a>, and name the entities after the 
+<code>name_per_entry
+</code> (if given). Every size data source ends with this. The hovers show each value by the 
+<code>hover_format
+</code>, followed by its exponent in the 
+<code>log_base
+</code> (if any).
+</p>
+<ul>
+<li>
+<code>sinks
+</code>: The sinks.
+</li>
+<li>
+<code>value_per_entry
+</code>: The size of each entry.
+</li>
+<li>
+<code>name_per_entry
+</code>: The name of each entry, or 
+<code>nothing
+</code> to keep the names the entities have. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>title
+</code>: The title of the values (of the axis or the legend, and of the hovers), if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>show_legend
+</code>: Whether to show the legend, where the sizes are the colors or the sizes. The default is 
+<code>true
+</code>.
+</li>
+<li>
+<code>log_base
+</code>: The base of the log scale, or 
+<code>nothing
+</code> for a linear scale. The default is 
+<code>Log10Base
+</code>.
+</li>
+<li>
+<code>hover_format
+</code>: The format of the values in the hovers, or 
+<code>nothing
+</code> for somegraphsts&#39; 
+<code>DEFAULT_HOVER_FORMAT
+</code>. The default is 
+<code>SIZE_HOVER_FORMAT_FOR_GRAPHS
+</code>.
+</li>
+</ul>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_size_values_body!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_size_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_size_values_body!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_size_values!">
+<code>put_size_values!
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.SIZE_HOVER_FORMAT_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.SIZE_HOVER_FORMAT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.SIZE_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The 
+<code>hover_format
+</code> of a size (a count): a whole number.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.MEAN_SIZE_HOVER_FORMAT_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.MEAN_SIZE_HOVER_FORMAT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.MEAN_SIZE_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The 
+<code>hover_format
+</code> of a mean of sizes (e.g., the mean cells per metacell): one digit after the decimal point.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_fixed_size_configuration!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_fixed_size_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fixed_size_configuration!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function put_fixed_size_configuration!(sinks::Sinks; size::Real)::Nothing
+</code>
+</pre>
+<p>Show every entity in the 
+<code>sinks
+</code> with the same 
+<code>size
+</code> (in pixels), instead of sizing each by its data. Only sizes can be fixed; any other sink is an error.
+</p>
+<ul>
+<li>
+<code>sinks
+</code>: The sinks.
+</li>
+<li>
+<code>size
+</code>: The size of every entity, in pixels.
+</li>
+</ul>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_fixed_size_configuration_body!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_fixed_size_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fixed_size_configuration_body!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fixed_size_configuration!">
+<code>put_fixed_size_configuration!
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.GENE_POINT_SIZE_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.GENE_POINT_SIZE_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.GENE_POINT_SIZE_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The default size (in pixels) of the points of a graph with a point per gene, when it isn&#39;t sized by data (e.g. a 
+<code>differential_expression_graph
+</code>). Such graphs have many points, so they are small.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.METACELL_POINT_SIZE_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.METACELL_POINT_SIZE_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.METACELL_POINT_SIZE_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The default size (in pixels) of the points of a graph with a point per metacell, when it isn&#39;t sized by data (e.g. a 
+<code>gene_gene_graph
+</code> of a data set without numbers of cells).
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.BLOCK_POINT_SIZE_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.BLOCK_POINT_SIZE_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.BLOCK_POINT_SIZE_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The default size (in pixels) of the points of a graph with a point per block, when it isn&#39;t sized by data (e.g. a 
+<code>gene_gene_graph
+</code> of the blocks of a data set without numbers of cells).
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function put_expression_level_configuration!(
+    sinks::Sinks;
+    gene_fraction_regularization::Real = 0.00001,
+    percent::Bool = true,
+    show_legend::Bool = true,
+    log_base::Maybe{LogBase} = Log10Base,
+)::Nothing
+</code>
+</pre>
+<p>Show an expression level (the fraction of the UMIs of a gene, or of a gene module) on a log scale of the 
+<code>log_base
+</code>, regularized by the 
+<code>gene_fraction_regularization
+</code>. If the 
+<code>log_base
+</code> is 
+<code>nothing
+</code>, the scale is linear, and isn&#39;t regularized. If 
+<code>percent
+</code>, the fractions are shown as percents; the regularization still applies to the fractions. Unless the 
+<code>log_base
+</code> is 
+<code>Log2Base
+</code>, the tick labels then have 3 digits after the decimal point. As colors, the expression levels are shown in the 
+<code>WtYlOrRdDm
+</code> color scale, which starts at zero: zero expression is common, and is white, so any expression above it shows a color.
+</p>
+<ul>
+<li>
+<code>sinks
+</code>: The sinks.
+</li>
+<li>
+<code>gene_fraction_regularization
+</code>: The regularization of the log scale (
+<code>GENE_FRACTION_REGULARIZATION_FOR_GRAPHS
+</code>). The default is 
+<code>0.00001
+</code>.
+</li>
+<li>
+<code>percent
+</code>: Whether to show the fractions as percents. The default is 
+<code>true
+</code>.
+</li>
+<li>
+<code>show_legend
+</code>: Whether to show the legend, where the expression levels are the colors. An axis is read off its own ticks and ignores it. The default is 
+<code>true
+</code>.
+</li>
+<li>
+<code>log_base
+</code>: The base of the log scale, or 
+<code>nothing
+</code> for a linear scale. The default is 
+<code>Log10Base
+</code>.
+</li>
+</ul>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration_body!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration_body!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration!">
+<code>put_expression_level_configuration!
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_values!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_values!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function put_expression_level_values!(
+    sinks::VectorDataSinks,
+    value_per_entry::AbstractVector{&lt;:Real};
+    name_per_entry::Maybe{AbstractVector{&lt;:AbstractString}} = nothing,
+    title::Maybe{AbstractString} = nothing,
+    gene_fraction_regularization::Real = 0.00001,
+    percent::Bool = true,
+    show_legend::Bool = true,
+    log_base::Maybe{LogBase} = Log10Base,
+    hover_format::Maybe{HoverFormat} = &lt;computed&gt;,
+)::Nothing
+</code>
+</pre>
+<p>Put the expression level 
+<code>value_per_entry
+</code> into the 
+<code>sinks
+</code>, shown by 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration!">
+<code>put_expression_level_configuration!
+</code>
+</a>, and name the entities after the 
+<code>name_per_entry
+</code> (if given). Every expression level data source of a vector ends with this. The hovers show each value by the 
+<code>hover_format
+</code> (as a percent if 
+<code>percent
+</code>), followed by its exponent in the 
+<code>log_base
+</code> (if any).
+</p>
+<ul>
+<li>
+<code>sinks
+</code>: The sinks.
+</li>
+<li>
+<code>value_per_entry
+</code>: The expression level (fraction) of each entry.
+</li>
+<li>
+<code>name_per_entry
+</code>: The name of each entry, or 
+<code>nothing
+</code> to keep the names the entities have. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>title
+</code>: The title of the values (of the axis or the legend, and of the hovers), if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>gene_fraction_regularization
+</code>: The regularization of the log scale (
+<code>GENE_FRACTION_REGULARIZATION_FOR_GRAPHS
+</code>). The default is 
+<code>0.00001
+</code>.
+</li>
+<li>
+<code>percent
+</code>: Whether to show the fractions as percents. The default is 
+<code>true
+</code>.
+</li>
+<li>
+<code>show_legend
+</code>: Whether to show the legend, where the expression levels are the colors. An axis is read off its own ticks and ignores it. The default is 
+<code>true
+</code>.
+</li>
+<li>
+<code>log_base
+</code>: The base of the log scale, or 
+<code>nothing
+</code> for a linear scale. The default is 
+<code>Log10Base
+</code>.
+</li>
+<li>
+<code>hover_format
+</code>: The format of the values in the hovers, or 
+<code>nothing
+</code> for somegraphsts&#39; 
+<code>DEFAULT_HOVER_FORMAT
+</code>. The default is 
+<code>EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS
+</code> if 
+<code>percent
+</code>, or else 
+<code>EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS
+</code>.
+</li>
+</ul>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_values_body!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_values_body!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_values!">
+<code>put_expression_level_values!
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_matrix_values!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_matrix_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_matrix_values!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function put_expression_level_matrix_values!(
+    sinks::MatrixDataSinks,
+    value_per_row_per_column::AbstractMatrix{&lt;:Real};
+    name_per_row::Maybe{AbstractVector{&lt;:AbstractString}} = nothing,
+    name_per_column::Maybe{AbstractVector{&lt;:AbstractString}} = nothing,
+    title::Maybe{AbstractString} = nothing,
+    gene_fraction_regularization::Real = 0.00001,
+    percent::Bool = true,
+    show_legend::Bool = true,
+    log_base::Maybe{LogBase} = Log10Base,
+    hover_format::Maybe{HoverFormat} = &lt;computed&gt;,
+)::Nothing
+</code>
+</pre>
+<p>Put the expression level 
+<code>value_per_row_per_column
+</code> into the 
+<code>sinks
+</code>, shown by 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration!">
+<code>put_expression_level_configuration!
+</code>
+</a>, and name the rows and the columns after the 
+<code>name_per_row
+</code> and the 
+<code>name_per_column
+</code> (if given). Every expression level data source of a matrix ends with this. The hovers show each value by the 
+<code>hover_format
+</code> (as a percent if 
+<code>percent
+</code>), followed by its exponent in the 
+<code>log_base
+</code> (if any).
+</p>
+<ul>
+<li>
+<code>sinks
+</code>: The sinks.
+</li>
+<li>
+<code>value_per_row_per_column
+</code>: The expression level (fraction) of each entry of each row and column.
+</li>
+<li>
+<code>name_per_row
+</code>: The name of each row, or 
+<code>nothing
+</code> to keep the names the rows have. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>name_per_column
+</code>: The name of each column, or 
+<code>nothing
+</code> to keep the names the columns have. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>title
+</code>: The title of the values (of the legend, and of the hovers), if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>gene_fraction_regularization
+</code>: The regularization of the log scale (
+<code>GENE_FRACTION_REGULARIZATION_FOR_GRAPHS
+</code>). The default is 
+<code>0.00001
+</code>.
+</li>
+<li>
+<code>percent
+</code>: Whether to show the fractions as percents. The default is 
+<code>true
+</code>.
+</li>
+<li>
+<code>show_legend
+</code>: Whether to show the legend. The default is 
+<code>true
+</code>.
+</li>
+<li>
+<code>log_base
+</code>: The base of the log scale, or 
+<code>nothing
+</code> for a linear scale. The default is 
+<code>Log10Base
+</code>.
+</li>
+<li>
+<code>hover_format
+</code>: The format of the values in the hovers, or 
+<code>nothing
+</code> for somegraphsts&#39; 
+<code>DEFAULT_HOVER_FORMAT
+</code>. The default is 
+<code>EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS
+</code> if 
+<code>percent
+</code>, or else 
+<code>EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS
+</code>.
+</li>
+</ul>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_matrix_values_body!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_matrix_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_matrix_values_body!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_matrix_values!">
+<code>put_expression_level_matrix_values!
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.GENE_FRACTION_REGULARIZATION_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.GENE_FRACTION_REGULARIZATION_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.GENE_FRACTION_REGULARIZATION_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The regularization added to a gene fraction before taking its log.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.MAXIMUM_GENE_FRACTION_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.MAXIMUM_GENE_FRACTION_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.MAXIMUM_GENE_FRACTION_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The top of both axes of a 
+<code>gene_gene_graph
+</code>, as a gene fraction. It is the same for every pair of genes, so the axes don&#39;t move when switching genes.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The 
+<code>hover_format
+</code> of an expression level shown as a fraction: 3 significant digits.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The 
+<code>hover_format
+</code> of an expression level shown as a percent: 3 significant digits.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function put_fold_configuration!(sinks::Sinks; max_fold::Real = 3, show_legend::Bool = true)::Nothing
+</code>
+</pre>
+<p>Show a fold (the log base 2 of a ratio, e.g. of a gene&#39;s expression to its median) in the range -
+<code>max_fold
+</code> (blue) to 0 (white) to +
+<code>max_fold
+</code> (red). The values are the ratios (2 to the power of the folds), on a log base 2 scale, so it labels them as log2 scales are. They are put in by 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_values!">
+<code>put_fold_values!
+</code>
+</a> or 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_matrix_values!">
+<code>put_fold_matrix_values!
+</code>
+</a>, which take the folds.
+</p>
+<ul>
+<li>
+<code>sinks
+</code>: The sinks.
+</li>
+<li>
+<code>max_fold
+</code>: The fold at either end of the colors (
+<code>MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS
+</code>). The default is 
+<code>3
+</code>.
+</li>
+<li>
+<code>show_legend
+</code>: Whether to show the legend. The default is 
+<code>true
+</code>.
+</li>
+</ul>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration_body!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration_body!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration!">
+<code>put_fold_configuration!
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_fold_values!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_fold_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fold_values!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function put_fold_values!(
+    sinks::VectorDataSinks,
+    fold_per_entry::AbstractVector{&lt;:Real};
+    name_per_entry::Maybe{AbstractVector{&lt;:AbstractString}} = nothing,
+    title::Maybe{AbstractString} = nothing,
+    max_fold::Real = 3,
+    show_legend::Bool = true,
+    hover_format::Maybe{HoverFormat} = &lt;computed&gt;,
+)::Nothing
+</code>
+</pre>
+<p>Put the 
+<code>fold_per_entry
+</code> into the 
+<code>sinks
+</code> as ratios (2 to the power of each fold), shown by 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration!">
+<code>put_fold_configuration!
+</code>
+</a>, and name the entities after the 
+<code>name_per_entry
+</code> (if given). Every fold data source of a vector ends with this. The hovers show each ratio by the 
+<code>hover_format
+</code>, followed by its fold.
+</p>
+<ul>
+<li>
+<code>sinks
+</code>: The sinks.
+</li>
+<li>
+<code>fold_per_entry
+</code>: The fold of each entry.
+</li>
+<li>
+<code>name_per_entry
+</code>: The name of each entry, or 
+<code>nothing
+</code> to keep the names the entities have. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>title
+</code>: The title of the values (of the axis or the legend, and of the hovers), if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>max_fold
+</code>: The fold at either end of the colors (
+<code>MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS
+</code>). The default is 
+<code>3
+</code>.
+</li>
+<li>
+<code>show_legend
+</code>: Whether to show the legend. The default is 
+<code>true
+</code>.
+</li>
+<li>
+<code>hover_format
+</code>: The format of the ratios in the hovers, or 
+<code>nothing
+</code> for somegraphsts&#39; 
+<code>DEFAULT_HOVER_FORMAT
+</code>. The default is 
+<code>FOLD_HOVER_FORMAT_FOR_GRAPHS
+</code>.
+</li>
+</ul>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_fold_values_body!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_fold_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fold_values_body!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_values!">
+<code>put_fold_values!
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_fold_matrix_values!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_fold_matrix_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fold_matrix_values!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function put_fold_matrix_values!(
+    sinks::MatrixDataSinks,
+    fold_per_row_per_column::AbstractMatrix{&lt;:Real};
+    name_per_row::Maybe{AbstractVector{&lt;:AbstractString}} = nothing,
+    name_per_column::Maybe{AbstractVector{&lt;:AbstractString}} = nothing,
+    title::Maybe{AbstractString} = nothing,
+    max_fold::Real = 3,
+    show_legend::Bool = true,
+    hover_format::Maybe{HoverFormat} = &lt;computed&gt;,
+)::Nothing
+</code>
+</pre>
+<p>Put the 
+<code>fold_per_row_per_column
+</code> into the 
+<code>sinks
+</code> as ratios (2 to the power of each fold), shown by 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration!">
+<code>put_fold_configuration!
+</code>
+</a>, and name the rows and the columns after the 
+<code>name_per_row
+</code> and the 
+<code>name_per_column
+</code> (if given). Every fold data source of a matrix ends with this. The hovers show each ratio by the 
+<code>hover_format
+</code>, followed by its fold.
+</p>
+<ul>
+<li>
+<code>sinks
+</code>: The sinks.
+</li>
+<li>
+<code>fold_per_row_per_column
+</code>: The fold of each entry of each row and column.
+</li>
+<li>
+<code>name_per_row
+</code>: The name of each row, or 
+<code>nothing
+</code> to keep the names the rows have. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>name_per_column
+</code>: The name of each column, or 
+<code>nothing
+</code> to keep the names the columns have. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>title
+</code>: The title of the values (of the legend, and of the hovers), if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>max_fold
+</code>: The fold at either end of the colors (
+<code>MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS
+</code>). The default is 
+<code>3
+</code>.
+</li>
+<li>
+<code>show_legend
+</code>: Whether to show the legend. The default is 
+<code>true
+</code>.
+</li>
+<li>
+<code>hover_format
+</code>: The format of the ratios in the hovers, or 
+<code>nothing
+</code> for somegraphsts&#39; 
+<code>DEFAULT_HOVER_FORMAT
+</code>. The default is 
+<code>FOLD_HOVER_FORMAT_FOR_GRAPHS
+</code>.
+</li>
+</ul>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_fold_matrix_values_body!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_fold_matrix_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fold_matrix_values_body!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_matrix_values!">
+<code>put_fold_matrix_values!
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The extreme of the color scale of the log-base-2 fold factors between gene expression and median gene expression.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>A gene&#39;s log-base-2 fold factor between its expression and its median expression is significant if its absolute value is at least this. A gene with no significant fold is hidden from a 
+<code>genes_heatmap_graph
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The log-base-2 fold factors between gene expression and median gene expression of a gene with a significant fold (see 
+<code>SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS
+</code>) whose absolute value is below this are shown as 0.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>A gene&#39;s log-base-2 fold factor between the expression of 2 groups, in a differential expression report, is significant if its absolute value is at least this (and its q value is small enough). The differential expression graph draws its bands at this fold.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.FOLD_HOVER_FORMAT_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.FOLD_HOVER_FORMAT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.FOLD_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The 
+<code>hover_format
+</code> of a fold factor, shown as the ratio it stands for: 3 significant digits.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function put_correlation_configuration!(
+    sinks::Sinks;
+    values::Union{AbstractVector{&lt;:Real}, AbstractMatrix{&lt;:Real}},
+    show_legend::Bool = true,
+)::Nothing
+</code>
+</pre>
+<p>Show a correlation (or a difference of correlations) on a linear scale. The 
+<code>values
+</code> are the ones put in by 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_values!">
+<code>put_correlation_values!
+</code>
+</a> or 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_matrix_values!">
+<code>put_correlation_matrix_values!
+</code>
+</a> (or somegraphsts&#39; 
+<a href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.SomeGraphsSchema.put_vector_data%21">
+<code>put_vector_data!
+</code>
+</a> or 
+<a href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.SomeGraphsSchema.put_matrix_data%21">
+<code>put_matrix_data!
+</code>
+</a>), and the colors follow their range. As colors, zero is white, negative values go towards blue and positive values towards red, each side as far as the values go. The range always includes zero, even when all the values are positive (or all negative), so white always means zero. If all the values are zero, the range is -1 to 1.
+</p>
+<ul>
+<li>
+<code>sinks
+</code>: The sinks.
+</li>
+<li>
+<code>values
+</code>: The values whose range the colors follow.
+</li>
+<li>
+<code>show_legend
+</code>: Whether to show the legend, where the correlations are the colors. The default is 
+<code>true
+</code>.
+</li>
+</ul>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration_body!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration_body!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration!">
+<code>put_correlation_configuration!
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_correlation_values!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_correlation_values!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function put_correlation_values!(
+    sinks::VectorDataSinks,
+    value_per_entry::AbstractVector{&lt;:Real};
+    name_per_entry::Maybe{AbstractVector{&lt;:AbstractString}} = nothing,
+    title::Maybe{AbstractString} = nothing,
+    show_legend::Bool = true,
+    hover_format::Maybe{HoverFormat} = &lt;computed&gt;,
+)::Nothing
+</code>
+</pre>
+<p>Put the correlation 
+<code>value_per_entry
+</code> into the 
+<code>sinks
+</code>, shown by 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration!">
+<code>put_correlation_configuration!
+</code>
+</a>, and name the entities after the 
+<code>name_per_entry
+</code> (if given). Every correlation data source of a vector ends with this. The hovers show each value by the 
+<code>hover_format
+</code>.
+</p>
+<ul>
+<li>
+<code>sinks
+</code>: The sinks.
+</li>
+<li>
+<code>value_per_entry
+</code>: The correlation of each entry.
+</li>
+<li>
+<code>name_per_entry
+</code>: The name of each entry, or 
+<code>nothing
+</code> to keep the names the entities have. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>title
+</code>: The title of the values (of the axis or the legend, and of the hovers), if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>show_legend
+</code>: Whether to show the legend, where the correlations are the colors. The default is 
+<code>true
+</code>.
+</li>
+<li>
+<code>hover_format
+</code>: The format of the values in the hovers, or 
+<code>nothing
+</code> for somegraphsts&#39; 
+<code>DEFAULT_HOVER_FORMAT
+</code>. The default is 
+<code>CORRELATION_HOVER_FORMAT_FOR_GRAPHS
+</code>.
+</li>
+</ul>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_correlation_values_body!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_correlation_values_body!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_values!">
+<code>put_correlation_values!
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_correlation_matrix_values!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_matrix_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_correlation_matrix_values!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function put_correlation_matrix_values!(
+    sinks::MatrixDataSinks,
+    value_per_row_per_column::AbstractMatrix{&lt;:Real};
+    name_per_row::Maybe{AbstractVector{&lt;:AbstractString}} = nothing,
+    name_per_column::Maybe{AbstractVector{&lt;:AbstractString}} = nothing,
+    title::Maybe{AbstractString} = nothing,
+    show_legend::Bool = true,
+    hover_format::Maybe{HoverFormat} = &lt;computed&gt;,
+)::Nothing
+</code>
+</pre>
+<p>Put the correlation 
+<code>value_per_row_per_column
+</code> into the 
+<code>sinks
+</code>, shown by 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration!">
+<code>put_correlation_configuration!
+</code>
+</a>, and name the rows and the columns after the 
+<code>name_per_row
+</code> and the 
+<code>name_per_column
+</code> (if given). Every correlation data source of a matrix ends with this. The hovers show each value by the 
+<code>hover_format
+</code>.
+</p>
+<ul>
+<li>
+<code>sinks
+</code>: The sinks.
+</li>
+<li>
+<code>value_per_row_per_column
+</code>: The correlation of each entry of each row and column.
+</li>
+<li>
+<code>name_per_row
+</code>: The name of each row, or 
+<code>nothing
+</code> to keep the names the rows have. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>name_per_column
+</code>: The name of each column, or 
+<code>nothing
+</code> to keep the names the columns have. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>title
+</code>: The title of the values (of the legend, and of the hovers), if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>show_legend
+</code>: Whether to show the legend. The default is 
+<code>true
+</code>.
+</li>
+<li>
+<code>hover_format
+</code>: The format of the values in the hovers, or 
+<code>nothing
+</code> for somegraphsts&#39; 
+<code>DEFAULT_HOVER_FORMAT
+</code>. The default is 
+<code>CORRELATION_HOVER_FORMAT_FOR_GRAPHS
+</code>.
+</li>
+</ul>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_correlation_matrix_values_body!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_matrix_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_correlation_matrix_values_body!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_matrix_values!">
+<code>put_correlation_matrix_values!
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.CORRELATION_HOVER_FORMAT_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.CORRELATION_HOVER_FORMAT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.CORRELATION_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The 
+<code>hover_format
+</code> of a correlation: three digits after the decimal point, since small correlations are common.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_boolean_configuration!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_boolean_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_boolean_configuration!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function put_boolean_configuration!(sinks::Sinks; show_legend::Bool = false)::Nothing
+</code>
+</pre>
+<p>Show Boolean 
+<em>string
+</em> values: 
+<code>true
+</code> in black and 
+<code>false
+</code> in light grey. The values themselves are put in by 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_boolean_values!">
+<code>put_boolean_values!
+</code>
+</a> (or somegraphsts&#39; 
+<a href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.SomeGraphsSchema.put_vector_data%21">
+<code>put_vector_data!
+</code>
+</a>). Black against light grey has only two values and is named by its title, so 
+<code>show_legend
+</code> is off by default.
+</p>
+<ul>
+<li>
+<code>sinks
+</code>: The sinks.
+</li>
+<li>
+<code>show_legend
+</code>: Whether to show the legend. The default is 
+<code>false
+</code>.
+</li>
+</ul>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_boolean_configuration_body!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_boolean_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_boolean_configuration_body!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_boolean_configuration!">
+<code>put_boolean_configuration!
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_boolean_values!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_boolean_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_boolean_values!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function put_boolean_values!(
+    sinks::VectorDataSinks,
+    value_per_entry::AbstractVector{&lt;:Bool};
+    name_per_entry::Maybe{AbstractVector{&lt;:AbstractString}} = nothing,
+    title::Maybe{AbstractString} = nothing,
+    show_legend::Bool = false,
+)::Nothing
+</code>
+</pre>
+<p>Put the Boolean 
+<code>value_per_entry
+</code> into the 
+<code>sinks
+</code>, shown by 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_boolean_configuration!">
+<code>put_boolean_configuration!
+</code>
+</a>, and name the entities after the 
+<code>name_per_entry
+</code> (if given). Every Boolean data source ends with this. The values are put as the 
+<em>strings
+</em> 
+<code>&quot;true&quot;
+</code> and 
+<code>&quot;false&quot;
+</code>, since coloring by a Boolean is coloring by two categories, and a categorical palette is keyed by strings.
+</p>
+<ul>
+<li>
+<code>sinks
+</code>: The sinks.
+</li>
+<li>
+<code>value_per_entry
+</code>: The Boolean of each entry.
+</li>
+<li>
+<code>name_per_entry
+</code>: The name of each entry, or 
+<code>nothing
+</code> to keep the names the entities have. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>title
+</code>: The title of the values (of the axis or the legend, and of the hovers), if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>show_legend
+</code>: Whether to show the legend. The default is 
+<code>false
+</code>.
+</li>
+</ul>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_boolean_values_body!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_boolean_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_boolean_values_body!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_boolean_values!">
+<code>put_boolean_values!
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_category_configuration!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_category_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_category_configuration!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function put_category_configuration!(sinks::Sinks, palette::Palette; show_legend::Bool = true)::Nothing
+</code>
+</pre>
+<p>Show the values of a category (e.g. types or blocks) using the 
+<code>palette
+</code>. The values themselves are put in by 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_category_values!">
+<code>put_category_values!
+</code>
+</a> (or somegraphsts&#39; 
+<a href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.SomeGraphsSchema.put_vector_data%21">
+<code>put_vector_data!
+</code>
+</a>). The palette is required, and covers every value, including the empty one of entries with no value. Where it comes from is up to the data source: the colors given by the repository, or computed ones.
+</p>
+<ul>
+<li>
+<code>sinks
+</code>: The sinks.
+</li>
+<li>
+<code>palette
+</code>: The palette of the values of the category.
+</li>
+<li>
+<code>show_legend
+</code>: Whether to show the legend. The default is 
+<code>true
+</code>.
+</li>
+</ul>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_category_configuration_body!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_category_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_category_configuration_body!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_category_configuration!">
+<code>put_category_configuration!
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_category_values!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_category_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_category_values!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function put_category_values!(
+    sinks::VectorDataSinks,
+    value_per_entry::AbstractVector{&lt;:AbstractString};
+    palette::Palette,
+    name_per_entry::Maybe{AbstractVector{&lt;:AbstractString}} = nothing,
+    title::Maybe{AbstractString} = nothing,
+    show_legend::Bool = true,
+)::Nothing
+</code>
+</pre>
+<p>Put the category 
+<code>value_per_entry
+</code> into the 
+<code>sinks
+</code>, shown by 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_category_configuration!">
+<code>put_category_configuration!
+</code>
+</a> using the 
+<code>palette
+</code>, and name the entities after the 
+<code>name_per_entry
+</code> (if given). Every category data source ends with this.
+</p>
+<ul>
+<li>
+<code>sinks
+</code>: The sinks.
+</li>
+<li>
+<code>value_per_entry
+</code>: The category value of each entry.
+</li>
+<li>
+<code>palette
+</code>: The palette of the values of the category.
+</li>
+<li>
+<code>name_per_entry
+</code>: The name of each entry, or 
+<code>nothing
+</code> to keep the names the entities have. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>title
+</code>: The title of the values (of the legend, and of the hovers), if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>show_legend
+</code>: Whether to show the legend. The default is 
+<code>true
+</code>.
+</li>
+</ul>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_category_values_body!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_category_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_category_values_body!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_category_values!">
+<code>put_category_values!
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_configuration!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_configuration!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function put_coordinates_configuration!(sinks::Sinks)::Nothing
+</code>
+</pre>
+<p>Show coordinates (e.g. of a UMAP): the axis at its edge, with no ticks and no grid, since a coordinate means nothing on its own.
+</p>
+<ul>
+<li>
+<code>sinks
+</code>: The sinks.
+</li>
+</ul>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_configuration_body!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_configuration_body!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_configuration!">
+<code>put_coordinates_configuration!
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_values!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_values!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function put_coordinates_values!(
+    sinks::VectorDataSinks,
+    coordinate_per_entry::AbstractVector{&lt;:Real};
+    name_per_entry::Maybe{AbstractVector{&lt;:AbstractString}} = nothing,
+    title::Maybe{AbstractString} = nothing,
+)::Nothing
+</code>
+</pre>
+<p>Put the 
+<code>coordinate_per_entry
+</code> (e.g. of a UMAP) into the 
+<code>sinks
+</code>, with no hovers (a coordinate means nothing on its own), shown by 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_configuration!">
+<code>put_coordinates_configuration!
+</code>
+</a>, and name the entities after the 
+<code>name_per_entry
+</code> (if given). Every coordinates data source ends with this.
+</p>
+<ul>
+<li>
+<code>sinks
+</code>: The sinks.
+</li>
+<li>
+<code>coordinate_per_entry
+</code>: The coordinate of each entry.
+</li>
+<li>
+<code>name_per_entry
+</code>: The name of each entry, or 
+<code>nothing
+</code> to keep the names the entities have. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>title
+</code>: The title of the coordinates (of the axis), if any. The default is 
+<code>nothing
+</code>.
+</li>
+</ul>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_values_body!">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_values_body!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_values!">
+<code>put_coordinates_values!
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<h2 id="Analysis-Graphs">
+<a class="docs-heading-anchor" href="#Analysis-Graphs">Analysis Graphs
+</a>
+<a id="Analysis-Graphs-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#Analysis-Graphs" title="Permalink">
+</a>
+</h2>
+<p>Each analysis graph has a constructor, which takes the data of the graph and lays it out. It computes nothing: the builder of the graph (e.g., 
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.daf_gene_gene_graph">
+<code>daf_gene_gene_graph
+</code>
+</a>) gets the data from a repository, then calls the constructor.
+</p>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.gene_gene_graph">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.gene_gene_graph">
+<code>MetacellsGraphs.MetacellsGraphsSchema.gene_gene_graph
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function gene_gene_graph(;
+    name_per_entry::AbstractVector{&lt;:AbstractString},
+    x_value_per_entry::AbstractVector{&lt;:Real},
+    y_value_per_entry::AbstractVector{&lt;:Real},
+    points_title::Maybe{AbstractString} = nothing,
+    x_title::Maybe{AbstractString} = nothing,
+    y_title::Maybe{AbstractString} = nothing,
+    figure_title::Maybe{AbstractString} = nothing,
+    gene_fraction_regularization::Real = 0.00001,
+    log_base::Maybe{LogBase} = Log10Base,
+    percent::Bool = true,
+    same_scale::Bool = true,
+    maximum_fraction::Maybe{Real} = 0.01,
+)::PointsGraph
+</code>
+</pre>
+<p>The expression of one gene against another, a point per entry, on log scales. Both axes use the same 
+<code>log_base
+</code>, and if 
+<code>percent
+</code>, show the fractions as percents. If 
+<code>same_scale
+</code>, one unit has the same length on both axes. Both axes go from a fraction of 0 to the 
+<code>maximum_fraction
+</code>, and a point above it is drawn at the edge, as an arrow pointing toward its real place. The hover of each point names its entry and gives both fractions. It computes nothing: an analysis graph builder gets the data, then calls it.
+</p>
+<ul>
+<li>
+<code>name_per_entry
+</code>: The name of each entry (point).
+</li>
+<li>
+<code>x_value_per_entry
+</code>: The fraction of the X gene in each entry.
+</li>
+<li>
+<code>y_value_per_entry
+</code>: The fraction of the Y gene in each entry.
+</li>
+<li>
+<code>points_title
+</code>: The title of the points (e.g. the axis of the entries), if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>x_title
+</code>: The title of the X axis and of its hover, if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>y_title
+</code>: The title of the Y axis and of its hover, if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>figure_title
+</code>: The title of the whole graph, if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>gene_fraction_regularization
+</code>: The regularization of the log scales (
+<code>GENE_FRACTION_REGULARIZATION_FOR_GRAPHS
+</code>). The default is 
+<code>0.00001
+</code>.
+</li>
+<li>
+<code>log_base
+</code>: The base of the log scales, or 
+<code>nothing
+</code> for linear scales. The default is 
+<code>Log10Base
+</code>.
+</li>
+<li>
+<code>percent
+</code>: Whether to show the fractions as percents. The default is 
+<code>true
+</code>.
+</li>
+<li>
+<code>same_scale
+</code>: Whether one unit has the same length on both axes. The default is 
+<code>true
+</code>.
+</li>
+<li>
+<code>maximum_fraction
+</code>: The top of both axes, as a fraction (
+<code>MAXIMUM_GENE_FRACTION_FOR_GRAPHS
+</code>), or 
+<code>nothing
+</code> for axes which cover the data. The default is 
+<code>0.01
+</code>.
+</li>
+</ul>
+<p>Returns the graph.
+</p>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.gene_gene_graph_body">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.gene_gene_graph_body">
+<code>MetacellsGraphs.MetacellsGraphsSchema.gene_gene_graph_body
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.gene_gene_graph">
+<code>gene_gene_graph
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.umap_graph">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.umap_graph">
+<code>MetacellsGraphs.MetacellsGraphsSchema.umap_graph
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function umap_graph(;
+    name_per_entry::AbstractVector{&lt;:AbstractString},
+    x_coordinate_per_entry::AbstractVector{&lt;:Real},
+    y_coordinate_per_entry::AbstractVector{&lt;:Real},
+    points_title::Maybe{AbstractString} = nothing,
+    x_title::Maybe{AbstractString} = nothing,
+    y_title::Maybe{AbstractString} = nothing,
+    figure_title::Maybe{AbstractString} = nothing,
+)::PointsGraph
+</code>
+</pre>
+<p>A 2D projection (e.g. a UMAP) of some entries, a point per entry, at its coordinates. The axes are at the edges, with no ticks and no grid, since a coordinate means nothing on its own, and the hovers name the entries only. It computes nothing: an analysis graph builder gets the data, then calls it.
+</p>
+<ul>
+<li>
+<code>name_per_entry
+</code>: The name of each entry (point).
+</li>
+<li>
+<code>x_coordinate_per_entry
+</code>: The X coordinate of each entry.
+</li>
+<li>
+<code>y_coordinate_per_entry
+</code>: The Y coordinate of each entry.
+</li>
+<li>
+<code>points_title
+</code>: The title of the points (e.g. the axis of the entries), if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>x_title
+</code>: The title of the X axis, if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>y_title
+</code>: The title of the Y axis, if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>figure_title
+</code>: The title of the whole graph, if any. The default is 
+<code>nothing
+</code>.
+</li>
+</ul>
+<p>Returns the graph.
+</p>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.umap_graph_body">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.umap_graph_body">
+<code>MetacellsGraphs.MetacellsGraphsSchema.umap_graph_body
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.umap_graph">
+<code>umap_graph
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.differential_expression_graph">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.differential_expression_graph">
+<code>MetacellsGraphs.MetacellsGraphsSchema.differential_expression_graph
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function differential_expression_graph(;
+    name_per_entry::AbstractVector{&lt;:AbstractString},
+    x_value_per_entry::AbstractVector{&lt;:Real},
+    y_value_per_entry::AbstractVector{&lt;:Real},
+    x_UMIs_per_entry::AbstractVector{&lt;:Real},
+    y_UMIs_per_entry::AbstractVector{&lt;:Real},
+    fold_per_entry::AbstractVector{&lt;:Real},
+    q_value_per_entry::AbstractVector{&lt;:Real},
+    is_lateral_per_entry::AbstractVector{&lt;:Bool},
+    significance_per_entry::AbstractVector{&lt;:AbstractString},
+    fold_rank_per_entry::AbstractVector{&lt;:Integer},
+    x_title::Maybe{AbstractString} = nothing,
+    y_title::Maybe{AbstractString} = nothing,
+    x_UMIs_title::Maybe{AbstractString} = nothing,
+    y_UMIs_title::Maybe{AbstractString} = nothing,
+    figure_title::Maybe{AbstractString} = nothing,
+    gene_fraction_regularization::Real = 0.00001,
+    log_base::LogBase = Log10Base,
+    percent::Bool = true,
+    same_scale::Bool = true,
+    maximum_fraction::Maybe{Real} = 0.01,
+    band_fold::Maybe{Real} = 3,
+    labels_count::Integer = 10,
+    max_q_value::Real = 0.05,
+    significant_fold::Maybe{Real} = 3,
+    colors_title::Maybe{AbstractString} = &lt;computed&gt;,
+)::PointsGraph
+</code>
+</pre>
+<p>The expression of some genes in 2 groups of entries, a point per gene: its fraction in the X group against its fraction in the Y group, on log scales, with the columns of a differential expression report. Both axes use the same 
+<code>log_base
+</code>, and if 
+<code>percent
+</code>, show the fractions as percents. If 
+<code>same_scale
+</code>, one unit has the same length on both axes, and if the 
+<code>maximum_fraction
+</code> isn&#39;t 
+<code>nothing
+</code>, both axes go from 0 to it. Diagonal bands show the 
+<code>band_fold
+</code>: a solid line where the 2 fractions are equal, and dashed lines where Y is 
+<code>2^band_fold
+</code> times X and 
+<code>2^-band_fold
+</code> times X. The hover of each gene gives its UMIs in each group, its fractions, its fold (as the ratio of Y to X followed by its exponent in base 2), its q value and whether it is lateral. The colors are each gene&#39;s significance: grey if it isn&#39;t significant, blue if it is and is lateral, and red otherwise (drawn on top), in a legend titled by the 
+<code>colors_title
+</code>. If no gene is lateral, the red genes are just 
+<code>significant
+</code>. Each gene whose fold rank is from 1 to the 
+<code>labels_count
+</code> is labeled by its name, pointing away from the rising diagonal. It computes nothing: an analysis graph builder gets the report and its significance and fold ranks, then calls it. It refuses a 
+<code>band_fold
+</code> which isn&#39;t positive, a negative 
+<code>labels_count
+</code>, a 
+<code>max_q_value
+</code> which isn&#39;t positive, a negative 
+<code>significant_fold
+</code>, and a significance which isn&#39;t one of the legend&#39;s.
+</p>
+<ul>
+<li>
+<code>name_per_entry
+</code>: The name of each gene (point): the report&#39;s 
+<code>gene
+</code>.
+</li>
+<li>
+<code>x_value_per_entry
+</code>: The fraction of each gene in the X group: the report&#39;s 
+<code>x_fraction
+</code>.
+</li>
+<li>
+<code>y_value_per_entry
+</code>: The fraction of each gene in the Y group: the report&#39;s 
+<code>y_fraction
+</code>.
+</li>
+<li>
+<code>x_UMIs_per_entry
+</code>: The UMIs of each gene in the X group: the report&#39;s 
+<code>x_UMIs
+</code>.
+</li>
+<li>
+<code>y_UMIs_per_entry
+</code>: The UMIs of each gene in the Y group: the report&#39;s 
+<code>y_UMIs
+</code>.
+</li>
+<li>
+<code>fold_per_entry
+</code>: The fold of each gene, of Y over X, in log base 2: the report&#39;s 
+<code>fold
+</code>.
+</li>
+<li>
+<code>q_value_per_entry
+</code>: The q value of each gene: the report&#39;s 
+<code>q_value
+</code>.
+</li>
+<li>
+<code>is_lateral_per_entry
+</code>: Whether each gene is lateral: the report&#39;s 
+<code>is_lateral
+</code>.
+</li>
+<li>
+<code>significance_per_entry
+</code>: The significance of each gene: 
+<code>not significant
+</code>, 
+<code>significant (lateral)
+</code> or 
+<code>significant (pertinent)
+</code>, or 
+<code>significant
+</code> if no gene is lateral (
+<code>de_report_get_significance_vector
+</code>).
+</li>
+<li>
+<code>fold_rank_per_entry
+</code>: The fold rank of each gene: its position among the significant genes sorted by fold, counted from the nearer end, or 0 if it isn&#39;t significant (
+<code>de_report_get_fold_rank_vector
+</code>).
+</li>
+<li>
+<code>x_title
+</code>: The title of the X axis and of its hover, if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>y_title
+</code>: The title of the Y axis and of its hover, if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>x_UMIs_title
+</code>: The title of the hover of the X group&#39;s UMIs, if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>y_UMIs_title
+</code>: The title of the hover of the Y group&#39;s UMIs, if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>figure_title
+</code>: The title of the whole graph, if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>gene_fraction_regularization
+</code>: The regularization of the log scales (
+<code>GENE_FRACTION_REGULARIZATION_FOR_GRAPHS
+</code>). The default is 
+<code>0.00001
+</code>.
+</li>
+<li>
+<code>log_base
+</code>: The base of the log scales. The bands need log scales, so there is no linear one. The default is 
+<code>Log10Base
+</code>.
+</li>
+<li>
+<code>percent
+</code>: Whether to show the fractions as percents. The default is 
+<code>true
+</code>.
+</li>
+<li>
+<code>same_scale
+</code>: Whether one unit has the same length on both axes. The default is 
+<code>true
+</code>.
+</li>
+<li>
+<code>maximum_fraction
+</code>: The top of both axes, as a fraction (
+<code>MAXIMUM_GENE_FRACTION_FOR_GRAPHS
+</code>), or 
+<code>nothing
+</code> for axes which cover the data. The default is 
+<code>0.01
+</code>.
+</li>
+<li>
+<code>band_fold
+</code>: The fold of the dashed bands, in log base 2 (
+<code>SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS
+</code>), or 
+<code>nothing
+</code> for no bands. The default is 
+<code>3
+</code>.
+</li>
+<li>
+<code>labels_count
+</code>: How many of the significant genes with the highest folds, and of those with the lowest folds, are labeled. The default is 
+<code>10
+</code>.
+</li>
+<li>
+<code>max_q_value
+</code>: The q value below which a gene is significant, for the default 
+<code>colors_title
+</code> only: the significance is given. The default is 
+<code>0.05
+</code>.
+</li>
+<li>
+<code>significant_fold
+</code>: The absolute fold (log base 2) a significant gene reaches (
+<code>SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS
+</code>), or 
+<code>nothing
+</code> for the q value alone, for the default 
+<code>colors_title
+</code> only: the significance is given. The default is 
+<code>3
+</code>.
+</li>
+<li>
+<code>colors_title
+</code>: The title of the legend of the colors, or 
+<code>nothing
+</code> for none. The default is the significance rule, such as 
+<code>q &lt; 0.05, fold &gt;= 8x
+</code>: the 
+<code>max_q_value
+</code>, and the ratio 
+<code>2^significant_fold
+</code> with up to 3 significant digits (only 
+<code>q &lt; 0.05
+</code> if the 
+<code>significant_fold
+</code> is 
+<code>nothing
+</code>).
+</li>
+</ul>
+<p>Returns the graph.
+</p>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.differential_expression_graph_body">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.differential_expression_graph_body">
+<code>MetacellsGraphs.MetacellsGraphsSchema.differential_expression_graph_body
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.differential_expression_graph">
+<code>differential_expression_graph
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.gene_base_delta_correlations_graph">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.gene_base_delta_correlations_graph">
+<code>MetacellsGraphs.MetacellsGraphsSchema.gene_base_delta_correlations_graph
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function gene_base_delta_correlations_graph(;
+    name_per_entry::AbstractVector{&lt;:AbstractString},
+    x_value_per_entry::AbstractVector{&lt;:Real},
+    y_value_per_entry::AbstractVector{&lt;:Real},
+    base_correlation_per_entry::AbstractVector{&lt;:Real},
+    new_correlation_per_entry::AbstractVector{&lt;:Real},
+    is_correlated_per_entry::AbstractVector{&lt;:Bool},
+    points_title::Maybe{AbstractString} = nothing,
+    x_title::Maybe{AbstractString} = nothing,
+    y_title::Maybe{AbstractString} = nothing,
+    figure_title::Maybe{AbstractString} = nothing,
+    gene_fraction_regularization::Real = 0.00001,
+)::PointsGraph
+</code>
+</pre>
+<p>What the metacells did to one gene, a point per entry: how much its correlation changed from the base (on the X axis) against its fraction in the base (on the Y axis, as a percent, on a log scale of base 10). The hover of each entry gives its base correlation, its new correlation, the change and the fraction. Only the entries of the 
+<code>is_correlated_per_entry
+</code> are shown, and the axes&#39; ranges cover only them. It computes nothing: an analysis graph builder gets the data, then calls it.
+</p>
+<ul>
+<li>
+<code>name_per_entry
+</code>: The name of each entry (point).
+</li>
+<li>
+<code>x_value_per_entry
+</code>: The change of the correlation of each entry (the new minus the base).
+</li>
+<li>
+<code>y_value_per_entry
+</code>: The fraction of the gene in each entry of the base.
+</li>
+<li>
+<code>base_correlation_per_entry
+</code>: The correlation of each entry in the base, for its hover.
+</li>
+<li>
+<code>new_correlation_per_entry
+</code>: The new correlation of each entry, for its hover.
+</li>
+<li>
+<code>is_correlated_per_entry
+</code>: Whether each entry is shown.
+</li>
+<li>
+<code>points_title
+</code>: The title of the points (e.g. the axis of the entries), if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>x_title
+</code>: The title of the X axis and of its hover, if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>y_title
+</code>: The title of the Y axis and of its hover, if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>figure_title
+</code>: The title of the whole graph, if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>gene_fraction_regularization
+</code>: The regularization of the log scale of the Y axis (
+<code>GENE_FRACTION_REGULARIZATION_FOR_GRAPHS
+</code>). The default is 
+<code>0.00001
+</code>.
+</li>
+</ul>
+<p>Returns the graph.
+</p>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.gene_base_delta_correlations_graph_body">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.gene_base_delta_correlations_graph_body">
+<code>MetacellsGraphs.MetacellsGraphsSchema.gene_base_delta_correlations_graph_body
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.gene_base_delta_correlations_graph">
+<code>gene_base_delta_correlations_graph
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.genes_heatmap_graph">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.genes_heatmap_graph">
+<code>MetacellsGraphs.MetacellsGraphsSchema.genes_heatmap_graph
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function genes_heatmap_graph(;
+    name_per_row::AbstractVector{&lt;:AbstractString},
+    name_per_column::AbstractVector{&lt;:AbstractString},
+    fold_per_row_per_column::AbstractMatrix{&lt;:Real},
+    is_significant_per_row::Maybe{AbstractVector{&lt;:Bool}} = nothing,
+    rows_axis_title::Maybe{AbstractString} = nothing,
+    columns_axis_title::Maybe{AbstractString} = nothing,
+    colors_title::Maybe{AbstractString} = nothing,
+    figure_title::Maybe{AbstractString} = nothing,
+    max_fold::Real = 3,
+)::HeatmapGraph
+</code>
+</pre>
+<p>The folds of some genes (the rows) in some entries (the columns), each from the gene&#39;s median, as colors from blue to red. The origin is at the top left. The rows are labeled by their names, and the columns, which are too many to label, only in the hover of each cell. Each side with more than one entry is clustered. Only the rows of the 
+<code>is_significant_per_row
+</code> (if given) are shown. It computes nothing: an analysis graph builder gets the data, then calls it.
+</p>
+<ul>
+<li>
+<code>name_per_row
+</code>: The name of each gene (row).
+</li>
+<li>
+<code>name_per_column
+</code>: The name of each entry (column).
+</li>
+<li>
+<code>fold_per_row_per_column
+</code>: The fold of each gene in each entry from the gene&#39;s median, in log base 2.
+</li>
+<li>
+<code>is_significant_per_row
+</code>: Whether each gene is shown, or 
+<code>nothing
+</code> to show them all. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>rows_axis_title
+</code>: The title of the rows, if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>columns_axis_title
+</code>: The title of the columns, if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>colors_title
+</code>: The title of the folds (of the legend and of the hovers), if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>figure_title
+</code>: The title of the whole graph, if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>max_fold
+</code>: The fold of the ends of the colors, in log base 2 (
+<code>MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS
+</code>). The default is 
+<code>3
+</code>.
+</li>
+</ul>
+<p>Returns the graph.
+</p>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.genes_heatmap_graph_body">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.genes_heatmap_graph_body">
+<code>MetacellsGraphs.MetacellsGraphsSchema.genes_heatmap_graph_body
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.genes_heatmap_graph">
+<code>genes_heatmap_graph
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.changed_genes_graph">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.changed_genes_graph">
+<code>MetacellsGraphs.MetacellsGraphsSchema.changed_genes_graph
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">function changed_genes_graph(;
+    name_per_entry::AbstractVector{&lt;:AbstractString},
+    degraded_value_per_entry::AbstractVector{&lt;:Real},
+    improved_value_per_entry::AbstractVector{&lt;:Real},
+    degraded_regulators_hover_per_entry::AbstractVector{&lt;:AbstractString},
+    improved_regulators_hover_per_entry::AbstractVector{&lt;:AbstractString},
+    value_axis_title::Maybe{AbstractString} = nothing,
+    bar_axis_title::Maybe{AbstractString} = nothing,
+    figure_title::Maybe{AbstractString} = nothing,
+)::SeriesBarsGraph
+</code>
+</pre>
+<p>What the sharpening changed for some genes, a horizontal bar per gene in the given order, with 2 series mirrored around the bars: 
+<code>degraded
+</code> (dark red), then 
+<code>improved
+</code> (dark blue). The value of each bar is a fraction of the base neighborhoods, shown as a percent. The hover of each bar of a series gives its value as a percent, and that series&#39; regulators hover. It computes nothing: an analysis graph builder gets the data, then calls it.
+</p>
+<ul>
+<li>
+<code>name_per_entry
+</code>: The name of each gene (bar), in the order of the bars.
+</li>
+<li>
+<code>degraded_value_per_entry
+</code>: The degraded fraction of the base neighborhoods of each gene: the gene report&#39;s 
+<code>deg_f
+</code>.
+</li>
+<li>
+<code>improved_value_per_entry
+</code>: The improved fraction of the base neighborhoods of each gene: the gene report&#39;s 
+<code>imp_f
+</code>.
+</li>
+<li>
+<code>degraded_regulators_hover_per_entry
+</code>: The hover of the regulators of each gene on the degraded side (
+<code>gene_report_get_module_regulators_hovers
+</code>).
+</li>
+<li>
+<code>improved_regulators_hover_per_entry
+</code>: The hover of the regulators of each gene on the improved side (
+<code>gene_report_get_module_regulators_hovers
+</code>).
+</li>
+<li>
+<code>value_axis_title
+</code>: The title of the value axis, if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>bar_axis_title
+</code>: The title of the bar axis, if any. The default is 
+<code>nothing
+</code>.
+</li>
+<li>
+<code>figure_title
+</code>: The title of the whole graph, if any. The default is 
+<code>nothing
+</code>.
+</li>
+</ul>
+<p>Returns the graph.
+</p>
+<p>Throws an 
+<code>ArgumentError
+</code> if an argument has an invalid value, or as the body refuses it. An argument of a wrong type throws Julia&#39;s own 
+<code>MethodError
+</code> or 
+<code>TypeError
+</code>.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.changed_genes_graph_body">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.changed_genes_graph_body">
+<code>MetacellsGraphs.MetacellsGraphsSchema.changed_genes_graph_body
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<p>The body of 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.changed_genes_graph">
+<code>changed_genes_graph
+</code>
+</a>, which the package of the language adds its method to. The front calls it with its checked arguments, and with a computed default only when it is given.
+</p>
+</div>
+</section>
+</details>
+</article>
+<h2 id="Gene-Selection">
+<a class="docs-heading-anchor" href="#Gene-Selection">Gene Selection
+</a>
+<a id="Gene-Selection-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#Gene-Selection" title="Permalink">
+</a>
+</h2>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.TOP_MARKERS_COUNT_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.TOP_MARKERS_COUNT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.TOP_MARKERS_COUNT_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The number of the strongest marker genes a graph shows when it isn&#39;t told which genes to show.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.MetacellsGraphsSchema.MOST_CORRELATED_GENES_COUNT_FOR_GRAPHS">
+<a class="docstring-binding" href="#MetacellsGraphs.MetacellsGraphsSchema.MOST_CORRELATED_GENES_COUNT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.MOST_CORRELATED_GENES_COUNT_FOR_GRAPHS
+</code>
+</a> — 
+<span class="docstring-category">Constant
+</span>
+</summary>
+<section>
+<div>
+<p>The number of the genes most correlated with a gene which are offered to pick from.
+</p>
+</div>
+</section>
+</details>
+</article>
+<h2 id="Index">
+<a class="docs-heading-anchor" href="#Index">Index
+</a>
+<a id="Index-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#Index" title="Permalink">
+</a>
+</h2>
+<ul>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema">
+<code>MetacellsGraphs.MetacellsGraphsSchema
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.BLOCK_POINT_SIZE_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.BLOCK_POINT_SIZE_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.CORRELATION_HOVER_FORMAT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.CORRELATION_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.FOLD_HOVER_FORMAT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.FOLD_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.GENE_FRACTION_REGULARIZATION_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.GENE_FRACTION_REGULARIZATION_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.GENE_POINT_SIZE_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.GENE_POINT_SIZE_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.MAXIMUM_GENE_FRACTION_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.MAXIMUM_GENE_FRACTION_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.MEAN_SIZE_HOVER_FORMAT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.MEAN_SIZE_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.METACELL_POINT_SIZE_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.METACELL_POINT_SIZE_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.MOST_CORRELATED_GENES_COUNT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.MOST_CORRELATED_GENES_COUNT_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.SIZE_HOVER_FORMAT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.SIZE_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.TOP_MARKERS_COUNT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.TOP_MARKERS_COUNT_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.changed_genes_graph">
+<code>MetacellsGraphs.MetacellsGraphsSchema.changed_genes_graph
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.changed_genes_graph_body">
+<code>MetacellsGraphs.MetacellsGraphsSchema.changed_genes_graph_body
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.differential_expression_graph">
+<code>MetacellsGraphs.MetacellsGraphsSchema.differential_expression_graph
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.differential_expression_graph_body">
+<code>MetacellsGraphs.MetacellsGraphsSchema.differential_expression_graph_body
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.gene_base_delta_correlations_graph">
+<code>MetacellsGraphs.MetacellsGraphsSchema.gene_base_delta_correlations_graph
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.gene_base_delta_correlations_graph_body">
+<code>MetacellsGraphs.MetacellsGraphsSchema.gene_base_delta_correlations_graph_body
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.gene_gene_graph">
+<code>MetacellsGraphs.MetacellsGraphsSchema.gene_gene_graph
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.gene_gene_graph_body">
+<code>MetacellsGraphs.MetacellsGraphsSchema.gene_gene_graph_body
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.genes_heatmap_graph">
+<code>MetacellsGraphs.MetacellsGraphsSchema.genes_heatmap_graph
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.genes_heatmap_graph_body">
+<code>MetacellsGraphs.MetacellsGraphsSchema.genes_heatmap_graph_body
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_boolean_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_boolean_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_boolean_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_boolean_configuration_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_boolean_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_boolean_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_boolean_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_boolean_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_category_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_category_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_category_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_category_configuration_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_category_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_category_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_category_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_category_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_configuration_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_matrix_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_correlation_matrix_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_matrix_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_correlation_matrix_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_correlation_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_correlation_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_matrix_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_matrix_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_matrix_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_matrix_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fixed_size_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fixed_size_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fixed_size_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fixed_size_configuration_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_matrix_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fold_matrix_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_matrix_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fold_matrix_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fold_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fold_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_size_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_size_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_size_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_size_configuration_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_size_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_size_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_size_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_size_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.umap_graph">
+<code>MetacellsGraphs.MetacellsGraphsSchema.umap_graph
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.umap_graph_body">
+<code>MetacellsGraphs.MetacellsGraphsSchema.umap_graph_body
+</code>
+</a>
+</li>
+</ul>
+</article>
+<nav class="docs-footer">
+<a class="docs-footer-prevpage" href="index.html">« MetacellsGraphs
+</a>
+<a class="docs-footer-nextpage" href="data_sources.html">Data Sources »
+</a>
+<div class="flexbox-break">
+</div>
+<p class="footer-message">Powered by 
+<a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl
+</a> and the 
+<a href="https://julialang.org/">Julia Programming Language
+</a>.
+</p>
+</nav>
+</div>
+<div class="modal" id="documenter-settings">
+<div class="modal-background">
+</div>
+<div class="modal-card">
+<header class="modal-card-head">
+<p class="modal-card-title">Settings
+</p>
+<button class="delete">
+</button>
+</header>
+<section class="modal-card-body">
+<p>
+<label class="label">Theme
+</label>
+<div class="select">
+<select id="documenter-themepicker">
+<option value="auto">Automatic (OS)
+</option>
+<option value="documenter-light">documenter-light
+</option>
+<option value="documenter-dark">documenter-dark
+</option>
+<option value="catppuccin-latte">catppuccin-latte
+</option>
+<option value="catppuccin-frappe">catppuccin-frappe
+</option>
+<option value="catppuccin-macchiato">catppuccin-macchiato
+</option>
+<option value="catppuccin-mocha">catppuccin-mocha
+</option>
+</select>
+</div>
+</p>
+<hr/>
+<p>This document was generated with 
+<a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl
+</a> version 1.20.0. Using Julia version 1.12.6.
+</p>
+</section>
+<footer class="modal-card-foot">
+</footer>
+</div>
+</div>
+</div>
+</body>
+</html>

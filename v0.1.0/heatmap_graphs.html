@@ -1,0 +1,503 @@
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="referrer" content="no-referrer"/>
+<title>Heatmap Graphs · MetacellsGraphs.jl v0.1.0
+</title>
+<meta name="title" content="Heatmap Graphs · MetacellsGraphs.jl v0.1.0"/>
+<meta property="og:title" content="Heatmap Graphs · MetacellsGraphs.jl v0.1.0"/>
+<meta property="twitter:title" content="Heatmap Graphs · MetacellsGraphs.jl v0.1.0"/>
+<meta name="description" content="Documentation for MetacellsGraphs.jl v0.1.0."/>
+<meta property="og:description" content="Documentation for MetacellsGraphs.jl v0.1.0."/>
+<meta property="twitter:description" content="Documentation for MetacellsGraphs.jl v0.1.0."/>
+<script data-outdated-warner src="assets/warner.js">
+</script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/>
+<script>documenterBaseURL="."
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="assets/documenter.js">
+</script>
+<script src="search_index.js">
+</script>
+<script src="siteinfo.js">
+</script>
+<script src="../versions.js">
+</script>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/>
+<script src="assets/themeswap.js">
+</script>
+</head>
+<body>
+<div id="documenter">
+<nav class="docs-sidebar">
+<div class="docs-package-name">
+<span class="docs-autofit">
+<a href="index.html">MetacellsGraphs.jl v0.1.0
+</a>
+</span>
+</div>
+<button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)
+</button>
+<ul class="docs-menu">
+<li>
+<a class="tocitem" href="index.html">MetacellsGraphs
+</a>
+</li>
+<li>
+<a class="tocitem" href="template.html">The Template
+</a>
+</li>
+<li>
+<a class="tocitem" href="data_sources.html">Data Sources
+</a>
+</li>
+<li>
+<a class="tocitem" href="daf_data_sources.html">Daf Data Sources
+</a>
+</li>
+<li>
+<a class="tocitem" href="sharpened_data_sources.html">Sharpened Data Sources
+</a>
+</li>
+<li>
+<a class="tocitem" href="gene_report_data_sources.html">Gene Report Data Sources
+</a>
+</li>
+<li>
+<a class="tocitem" href="scatter_graphs.html">Scatter Graphs
+</a>
+</li>
+<li class="is-active">
+<a class="tocitem" href="heatmap_graphs.html">Heatmap Graphs
+</a>
+<ul class="internal">
+<li>
+<a class="tocitem" href="#Index">
+<span>Index
+</span>
+</a>
+</li>
+</ul>
+</li>
+<li>
+<a class="tocitem" href="bar_graphs.html">Bar Graphs
+</a>
+</li>
+</ul>
+<div class="docs-version-selector field has-addons">
+<div class="control">
+<span class="docs-label button is-static is-size-7">Version
+</span>
+</div>
+<div class="docs-selector control is-expanded">
+<div class="select is-fullwidth is-size-7">
+<select id="documenter-version-selector">
+</select>
+</div>
+</div>
+</div>
+</nav>
+<div class="docs-main">
+<header class="docs-navbar">
+<a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#">
+</a>
+<nav class="breadcrumb">
+<ul class="is-hidden-mobile">
+<li class="is-active">
+<a href="heatmap_graphs.html">Heatmap Graphs
+</a>
+</li>
+</ul>
+<ul class="is-hidden-tablet">
+<li class="is-active">
+<a href="heatmap_graphs.html">Heatmap Graphs
+</a>
+</li>
+</ul>
+</nav>
+<div class="docs-right">
+<a class="docs-navbar-link" href="https://github.com/tanaylab/MetacellsGraphs.jl/blob/main{path}?plain=1#L{line}" title="View the repository on GitHub">
+<span class="docs-icon fa-brands">
+</span>
+<span class="docs-label is-hidden-touch">GitHub
+</span>
+</a>
+<a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings">
+</a>
+<a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings">
+</a>
+</div>
+</header>
+<article class="content" id="documenter-page">
+<h1 id="Heatmap-Graphs">
+<a class="docs-heading-anchor" href="#Heatmap-Graphs">Heatmap Graphs
+</a>
+<a id="Heatmap-Graphs-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#Heatmap-Graphs" title="Permalink">
+</a>
+</h1>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.HeatmapGraphs">
+<a class="docstring-binding" href="#MetacellsGraphs.HeatmapGraphs">
+<code>MetacellsGraphs.HeatmapGraphs
+</code>
+</a> — 
+<span class="docstring-category">Module
+</span>
+</summary>
+<section>
+<div>
+<p>Heatmap graphs of a metacells repository.
+</p>
+<p>A graph function fills in the data the graph is about, and nothing else. In particular it does not group, order or annotate the columns. The caller says how, in a second call, so that any property can group, order or annotate:
+</p>
+<pre>
+<code class="language-julia hljs">graph = daf_genes_heatmap_graph(daf; genes = daf_get_skeleton_gene_indices(daf))
+daf_fill_type!(columns_annotations_colors_vector_fields(graph; index = add_columns_annotation!(graph)), daf)
+daf_fill_block!(columns_groups_vector_data_fields(graph), daf)
+daf_fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
+</code>
+</pre>
+<p>Grouping a level constrains the clustering to it and puts a gap between the groups. Subgroups (filled through 
+<code>columns_subgroups_vector_data_fields
+</code>) nest inside the groups, e.g. blocks inside types. A level given numbers is laid out in the order of these numbers, and a level given names is laid out by the clustering. Ordering moves the clustered entries as close to the order as the groups allow. Here each block stays together, and the blocks follow the flow order of their types.
+</p>
+<p>The second call must name the same 
+<code>axis
+</code> as the first. It needn&#39;t name the 
+<code>entries
+</code>, since it fills the entries the graph was named after.
+</p>
+<p>The usual annotations of each side are added by one call, e.g. 
+<a href="heatmap_graphs.html#MetacellsGraphs.HeatmapGraphs.add_genes_heatmap_default_columns_annotations!">
+<code>add_genes_heatmap_default_columns_annotations!
+</code>
+</a>, so a script gets the same graph as the interactive form shows by default.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.HeatmapGraphs.daf_genes_heatmap_graph">
+<a class="docstring-binding" href="#MetacellsGraphs.HeatmapGraphs.daf_genes_heatmap_graph">
+<code>MetacellsGraphs.HeatmapGraphs.daf_genes_heatmap_graph
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">daf_genes_heatmap_graph(
+    daf::DafReader;
+    axis::AbstractString = &quot;metacell&quot;,
+    genes::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
+    entries::Maybe{Union{AbstractVector{&lt;:AbstractString}, AbstractVector{&lt;:Integer}}} = nothing,
+    rows_axis_title::Maybe{AbstractString} = &quot;gene&quot;,
+    columns_axis_title::Maybe{AbstractString} = axis,
+    max_fold::Real = 3.0,
+    significant_fold::Maybe{Real} = 1.0,
+    minimal_fold::Real = 0.1,
+    figure_title::Maybe{AbstractString} = nothing,
+)::HeatmapGraph
+</code>
+</pre>
+<p>The expression of the 
+<code>genes
+</code> in each of the 
+<code>entries
+</code> of the 
+<code>axis
+</code>, as the fold factor of the gene from its median across the 
+<code>entries
+</code>. The 
+<code>figure_title
+</code> (if any) is the title of the whole graph. Unless the 
+<code>significant_fold
+</code> is 
+<code>nothing
+</code>, the folds are pruned (see 
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_genes_fold_matrix">
+<code>daf_get_genes_fold_matrix
+</code>
+</a>), and the genes with no significant fold are hidden.
+</p>
+<p>The genes are the rows and the entries are the columns; both are clustered. By default, the genes are the 
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.TOP_MARKERS_COUNT_FOR_GRAPHS">
+<code>TOP_MARKERS_COUNT_FOR_GRAPHS
+</code>
+</a> strongest markers (see 
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_top_marker_gene_indices">
+<code>daf_get_top_marker_gene_indices
+</code>
+</a>), which requires the 
+<code>marker_rank
+</code> of the genes. Pick other genes with a data source such as 
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_skeleton_gene_indices">
+<code>daf_get_skeleton_gene_indices
+</code>
+</a>, and describe them in the 
+<code>figure_title
+</code>. Pick the entries with an entry mask (e.g., 
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_is_in_categories_vector">
+<code>daf_get_is_in_categories_vector
+</code>
+</a>). The axis titles say what a row and a column are (
+<code>gene
+</code>, and the 
+<code>axis
+</code>), whatever genes and entries are picked.
+</p>
+<p>There are too many columns to label, so they are named in the hover of each cell instead. The rows are labelled.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.HeatmapGraphs.put_genes_heatmap_configuration!">
+<a class="docstring-binding" href="#MetacellsGraphs.HeatmapGraphs.put_genes_heatmap_configuration!">
+<code>MetacellsGraphs.HeatmapGraphs.put_genes_heatmap_configuration!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">put_genes_heatmap_configuration!(
+    configuration::HeatmapGraphConfiguration;
+    n_genes::Integer,
+    n_entries::Integer,
+    rows_axis_title::Maybe{AbstractString} = &quot;gene&quot;,
+    columns_axis_title::Maybe{AbstractString} = &quot;metacell&quot;,
+)::Nothing
+</code>
+</pre>
+<p>Lay out a heatmap of 
+<code>n_genes
+</code> genes (the rows) by 
+<code>n_entries
+</code> entries (the columns), as 
+<a href="heatmap_graphs.html#MetacellsGraphs.HeatmapGraphs.daf_genes_heatmap_graph">
+<code>daf_genes_heatmap_graph
+</code>
+</a> shows it. The rows are labelled and named by the 
+<code>rows_axis_title
+</code>. There are too many columns to label, so they are named only by the 
+<code>columns_axis_title
+</code> and in the hover of each cell. Both sides are clustered, except a side with a single entry, which has nothing to be ordered against. A side given values to order by (e.g., 
+<code>daf_fill_global_flow_order!(columns_order_by_vector_data_fields(graph), daf)
+</code>) is clustered, then moved as close to that order as its clustering allows.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.HeatmapGraphs.add_genes_heatmap_default_rows_annotations!">
+<a class="docstring-binding" href="#MetacellsGraphs.HeatmapGraphs.add_genes_heatmap_default_rows_annotations!">
+<code>MetacellsGraphs.HeatmapGraphs.add_genes_heatmap_default_rows_annotations!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">add_genes_heatmap_default_rows_annotations!(graph::HeatmapGraph, daf::DafReader)::Nothing
+</code>
+</pre>
+<p>Add the default annotations of the rows (the genes) of a 
+<a href="heatmap_graphs.html#MetacellsGraphs.HeatmapGraphs.daf_genes_heatmap_graph">
+<code>daf_genes_heatmap_graph
+</code>
+</a> of the 
+<code>daf
+</code>: whether each gene is lateral (see 
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_is_lateral!">
+<code>daf_fill_is_lateral!
+</code>
+</a>). An annotation whose data the 
+<code>daf
+</code> doesn&#39;t have is left out.
+</p>
+</div>
+</section>
+</details>
+</article>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs.HeatmapGraphs.add_genes_heatmap_default_columns_annotations!">
+<a class="docstring-binding" href="#MetacellsGraphs.HeatmapGraphs.add_genes_heatmap_default_columns_annotations!">
+<code>MetacellsGraphs.HeatmapGraphs.add_genes_heatmap_default_columns_annotations!
+</code>
+</a> — 
+<span class="docstring-category">Function
+</span>
+</summary>
+<section>
+<div>
+<pre>
+<code class="language-julia hljs">add_genes_heatmap_default_columns_annotations!(
+    graph::HeatmapGraph,
+    daf::DafReader;
+    axis::AbstractString = &quot;metacell&quot;,
+)::Nothing
+</code>
+</pre>
+<p>Add the default annotations of the columns (the entries of the 
+<code>axis
+</code>) of a 
+<a href="heatmap_graphs.html#MetacellsGraphs.HeatmapGraphs.daf_genes_heatmap_graph">
+<code>daf_genes_heatmap_graph
+</code>
+</a> of the 
+<code>daf
+</code>: the type of each entry (see 
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_type!">
+<code>daf_fill_type!
+</code>
+</a>). The 
+<code>axis
+</code> must be the one the graph was made for. An annotation whose data the 
+<code>daf
+</code> doesn&#39;t have is left out: the type, if 
+<code>type
+</code> isn&#39;t one of the type axes of the 
+<code>axis
+</code> (see 
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_type_axes">
+<code>daf_get_type_axes
+</code>
+</a>).
+</p>
+</div>
+</section>
+</details>
+</article>
+<h2 id="Index">
+<a class="docs-heading-anchor" href="#Index">Index
+</a>
+<a id="Index-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#Index" title="Permalink">
+</a>
+</h2>
+<ul>
+<li>
+<a href="heatmap_graphs.html#MetacellsGraphs.HeatmapGraphs">
+<code>MetacellsGraphs.HeatmapGraphs
+</code>
+</a>
+</li>
+<li>
+<a href="heatmap_graphs.html#MetacellsGraphs.HeatmapGraphs.add_genes_heatmap_default_columns_annotations!">
+<code>MetacellsGraphs.HeatmapGraphs.add_genes_heatmap_default_columns_annotations!
+</code>
+</a>
+</li>
+<li>
+<a href="heatmap_graphs.html#MetacellsGraphs.HeatmapGraphs.add_genes_heatmap_default_rows_annotations!">
+<code>MetacellsGraphs.HeatmapGraphs.add_genes_heatmap_default_rows_annotations!
+</code>
+</a>
+</li>
+<li>
+<a href="heatmap_graphs.html#MetacellsGraphs.HeatmapGraphs.daf_genes_heatmap_graph">
+<code>MetacellsGraphs.HeatmapGraphs.daf_genes_heatmap_graph
+</code>
+</a>
+</li>
+<li>
+<a href="heatmap_graphs.html#MetacellsGraphs.HeatmapGraphs.put_genes_heatmap_configuration!">
+<code>MetacellsGraphs.HeatmapGraphs.put_genes_heatmap_configuration!
+</code>
+</a>
+</li>
+</ul>
+</article>
+<nav class="docs-footer">
+<a class="docs-footer-prevpage" href="scatter_graphs.html">« Scatter Graphs
+</a>
+<a class="docs-footer-nextpage" href="bar_graphs.html">Bar Graphs »
+</a>
+<div class="flexbox-break">
+</div>
+<p class="footer-message">Powered by 
+<a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl
+</a> and the 
+<a href="https://julialang.org/">Julia Programming Language
+</a>.
+</p>
+</nav>
+</div>
+<div class="modal" id="documenter-settings">
+<div class="modal-background">
+</div>
+<div class="modal-card">
+<header class="modal-card-head">
+<p class="modal-card-title">Settings
+</p>
+<button class="delete">
+</button>
+</header>
+<section class="modal-card-body">
+<p>
+<label class="label">Theme
+</label>
+<div class="select">
+<select id="documenter-themepicker">
+<option value="auto">Automatic (OS)
+</option>
+<option value="documenter-light">documenter-light
+</option>
+<option value="documenter-dark">documenter-dark
+</option>
+<option value="catppuccin-latte">catppuccin-latte
+</option>
+<option value="catppuccin-frappe">catppuccin-frappe
+</option>
+<option value="catppuccin-macchiato">catppuccin-macchiato
+</option>
+<option value="catppuccin-mocha">catppuccin-mocha
+</option>
+</select>
+</div>
+</p>
+<hr/>
+<p>This document was generated with 
+<a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl
+</a> version 1.20.0. Using Julia version 1.12.6.
+</p>
+</section>
+<footer class="modal-card-foot">
+</footer>
+</div>
+</div>
+</div>
+</body>
+</html>

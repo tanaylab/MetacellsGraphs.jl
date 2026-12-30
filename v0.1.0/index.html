@@ -1,0 +1,1707 @@
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="referrer" content="no-referrer"/>
+<title>MetacellsGraphs · MetacellsGraphs.jl v0.1.0
+</title>
+<meta name="title" content="MetacellsGraphs · MetacellsGraphs.jl v0.1.0"/>
+<meta property="og:title" content="MetacellsGraphs · MetacellsGraphs.jl v0.1.0"/>
+<meta property="twitter:title" content="MetacellsGraphs · MetacellsGraphs.jl v0.1.0"/>
+<meta name="description" content="Documentation for MetacellsGraphs.jl v0.1.0."/>
+<meta property="og:description" content="Documentation for MetacellsGraphs.jl v0.1.0."/>
+<meta property="twitter:description" content="Documentation for MetacellsGraphs.jl v0.1.0."/>
+<script data-outdated-warner src="assets/warner.js">
+</script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/>
+<script>documenterBaseURL="."
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="assets/documenter.js">
+</script>
+<script src="search_index.js">
+</script>
+<script src="siteinfo.js">
+</script>
+<script src="../versions.js">
+</script>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/>
+<link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/>
+<script src="assets/themeswap.js">
+</script>
+</head>
+<body>
+<div id="documenter">
+<nav class="docs-sidebar">
+<div class="docs-package-name">
+<span class="docs-autofit">
+<a href="index.html">MetacellsGraphs.jl v0.1.0
+</a>
+</span>
+</div>
+<button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)
+</button>
+<ul class="docs-menu">
+<li class="is-active">
+<a class="tocitem" href="index.html">MetacellsGraphs
+</a>
+<ul class="internal">
+<li class="toplevel">
+<a class="tocitem" href="#Index">
+<span>Index
+</span>
+</a>
+</li>
+</ul>
+</li>
+<li>
+<a class="tocitem" href="template.html">The Template
+</a>
+</li>
+<li>
+<a class="tocitem" href="data_sources.html">Data Sources
+</a>
+</li>
+<li>
+<a class="tocitem" href="daf_data_sources.html">Daf Data Sources
+</a>
+</li>
+<li>
+<a class="tocitem" href="sharpened_data_sources.html">Sharpened Data Sources
+</a>
+</li>
+<li>
+<a class="tocitem" href="gene_report_data_sources.html">Gene Report Data Sources
+</a>
+</li>
+<li>
+<a class="tocitem" href="scatter_graphs.html">Scatter Graphs
+</a>
+</li>
+<li>
+<a class="tocitem" href="heatmap_graphs.html">Heatmap Graphs
+</a>
+</li>
+<li>
+<a class="tocitem" href="bar_graphs.html">Bar Graphs
+</a>
+</li>
+</ul>
+<div class="docs-version-selector field has-addons">
+<div class="control">
+<span class="docs-label button is-static is-size-7">Version
+</span>
+</div>
+<div class="docs-selector control is-expanded">
+<div class="select is-fullwidth is-size-7">
+<select id="documenter-version-selector">
+</select>
+</div>
+</div>
+</div>
+</nav>
+<div class="docs-main">
+<header class="docs-navbar">
+<a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#">
+</a>
+<nav class="breadcrumb">
+<ul class="is-hidden-mobile">
+<li class="is-active">
+<a href="index.html">MetacellsGraphs
+</a>
+</li>
+</ul>
+<ul class="is-hidden-tablet">
+<li class="is-active">
+<a href="index.html">MetacellsGraphs
+</a>
+</li>
+</ul>
+</nav>
+<div class="docs-right">
+<a class="docs-navbar-link" href="https://github.com/tanaylab/MetacellsGraphs.jl/blob/main{path}?plain=1#L{line}" title="View the repository on GitHub">
+<span class="docs-icon fa-brands">
+</span>
+<span class="docs-label is-hidden-touch">GitHub
+</span>
+</a>
+<a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings">
+</a>
+<a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings">
+</a>
+</div>
+</header>
+<article class="content" id="documenter-page">
+<h1 id="MetacellsGraphs">
+<a class="docs-heading-anchor" href="#MetacellsGraphs">MetacellsGraphs
+</a>
+<a id="MetacellsGraphs-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#MetacellsGraphs" title="Permalink">
+</a>
+</h1>
+<article>
+<details class="docstring" open="true">
+<summary id="MetacellsGraphs">
+<a class="docstring-binding" href="#MetacellsGraphs">
+<code>MetacellsGraphs
+</code>
+</a> — 
+<span class="docstring-category">Module
+</span>
+</summary>
+<section>
+<div>
+<p>Draw the figures worth looking at of a metacells repository.
+</p>
+<p>This sits between 
+<a href="https://github.com/tanaylab/SomeGraphs.jl">
+<code>SomeGraphs
+</code>
+</a>, which draws heatmaps, scatters, bars and distributions from arrays and knows nothing of metacells, and 
+<a href="https://github.com/tanaylab/Metacells.jl">
+<code>Metacells
+</code>
+</a>, which computes what a metacells repository holds and draws nothing. A figure here reads a repository through 
+<code>DataAxesFormats
+</code>, names its properties as 
+<code>Metacells
+</code> does, and draws with 
+<code>SomeGraphs
+</code>.
+</p>
+<p>It does the arithmetic a figure needs and keeps the result in the figure: means, quantiles, normalizations, a fold factor from a median, the order a clustered heatmap is drawn in. Some figures also read a sharpened repository together with its base repository, to show what the sharpening changed. What it does not do is produce data the repository should have held - if a number is worth storing, it belongs in a computation in 
+<code>Metacells
+</code>, and nothing here writes to a repository.
+</p>
+<p>The figures are meant to be asked for from a notebook: a call takes a repository and a few names and returns a figure, writes no files, and needs no output directory.
+</p>
+<p>The included modules are:
+</p>
+<p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+<!-- Generated by graphviz version 2.40.1 (0)
+ -->
+
+<!-- Title: %3 Pages: 1 -->
+
+<svg width="100%" height="100%"
+ viewBox="0.00 0.00 260.50 192.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 188)">
+
+<title>%3
+</title>
+
+<polygon fill="#ffffff" stroke="transparent" points="-4,4 -4,-188 256.5,-188 256.5,4 -4,4"/>
+
+<!-- BarGraphs -->
+
+<g id="node1" class="node">
+
+<title>BarGraphs
+</title>
+
+<g id="a_node1">
+<a xlink:href="bar_graphs.html" xlink:title="BarGraphs" target="_top">
+
+<polygon fill="none" stroke="#ffffff" points="71,-129 0,-129 0,-110 71,-110 71,-129"/>
+
+<text text-anchor="middle" x="35.5" y="-115.8" font-family="Sans-Serif" font-size="14.00" fill="#000000">BarGraphs
+</text>
+
+</a>
+
+</g>
+
+</g>
+
+<!-- DataSources -->
+
+<g id="node2" class="node">
+
+<title>DataSources
+</title>
+
+<g id="a_node2">
+<a xlink:href="data_sources.html" xlink:title="DataSources" target="_top">
+
+<polygon fill="none" stroke="#ffffff" points="141,-184 58,-184 58,-165 141,-165 141,-184"/>
+
+<text text-anchor="middle" x="99.5" y="-170.8" font-family="Sans-Serif" font-size="14.00" fill="#000000">DataSources
+</text>
+
+</a>
+
+</g>
+
+</g>
+
+<!-- DataSources&#45;&gt;BarGraphs -->
+
+<g id="edge1" class="edge">
+
+<title>DataSources&#45;&gt;BarGraphs
+</title>
+
+<path fill="none" stroke="#000000" d="M88.3521,-164.9197C79.1055,-156.9735 65.7447,-145.4916 54.7704,-136.0605"/>
+
+<polygon fill="#000000" stroke="#000000" points="56.8166,-133.2041 46.9511,-129.3408 52.2542,-138.513 56.8166,-133.2041"/>
+
+</g>
+
+<!-- HeatmapGraphs -->
+
+<g id="node3" class="node">
+
+<title>HeatmapGraphs
+</title>
+
+<g id="a_node3">
+<a xlink:href="heatmap_graphs.html" xlink:title="HeatmapGraphs" target="_top">
+
+<polygon fill="none" stroke="#ffffff" points="142,-74 37,-74 37,-55 142,-55 142,-74"/>
+
+<text text-anchor="middle" x="89.5" y="-60.8" font-family="Sans-Serif" font-size="14.00" fill="#000000">HeatmapGraphs
+</text>
+
+</a>
+
+</g>
+
+</g>
+
+<!-- DataSources&#45;&gt;HeatmapGraphs -->
+
+<g id="edge2" class="edge">
+
+<title>DataSources&#45;&gt;HeatmapGraphs
+</title>
+
+<path fill="none" stroke="#000000" d="M98.6126,-164.7382C96.9776,-146.7541 93.4605,-108.0652 91.3054,-84.3599"/>
+
+<polygon fill="#000000" stroke="#000000" points="94.7622,-83.7249 90.3712,-74.0828 87.791,-84.3587 94.7622,-83.7249"/>
+
+</g>
+
+<!-- TemplateBodies -->
+
+<g id="node5" class="node">
+
+<title>TemplateBodies
+</title>
+
+<g id="a_node5">
+<a xlink:href="template_bodies.html" xlink:title="TemplateBodies" target="_top">
+
+<polygon fill="none" stroke="#ffffff" points="248,-129 147,-129 147,-110 248,-110 248,-129"/>
+
+<text text-anchor="middle" x="197.5" y="-115.8" font-family="Sans-Serif" font-size="14.00" fill="#000000">TemplateBodies
+</text>
+
+</a>
+
+</g>
+
+</g>
+
+<!-- DataSources&#45;&gt;TemplateBodies -->
+
+<g id="edge4" class="edge">
+
+<title>DataSources&#45;&gt;TemplateBodies
+</title>
+
+<path fill="none" stroke="#000000" d="M116.5703,-164.9197C131.6545,-156.4541 153.889,-143.9755 171.2375,-134.2391"/>
+
+<polygon fill="#000000" stroke="#000000" points="173.289,-137.1014 180.2965,-129.155 169.863,-130.9971 173.289,-137.1014"/>
+
+</g>
+
+<!-- Workloads -->
+
+<g id="node6" class="node">
+
+<title>Workloads
+</title>
+
+<g id="a_node6">
+<a xlink:href="workloads.html" xlink:title="Workloads" target="_top">
+
+<polygon fill="none" stroke="#ffffff" points="181.5,-19 113.5,-19 113.5,0 181.5,0 181.5,-19"/>
+
+<text text-anchor="middle" x="147.5" y="-5.8" font-family="Sans-Serif" font-size="14.00" fill="#000000">Workloads
+</text>
+
+</a>
+
+</g>
+
+</g>
+
+<!-- HeatmapGraphs&#45;&gt;Workloads -->
+
+<g id="edge5" class="edge">
+
+<title>HeatmapGraphs&#45;&gt;Workloads
+</title>
+
+<path fill="none" stroke="#000000" d="M99.6028,-54.9197C107.9004,-47.0514 119.8537,-35.7164 129.7431,-26.3385"/>
+
+<polygon fill="#000000" stroke="#000000" points="132.2745,-28.7615 137.1224,-19.3408 127.4578,-23.6821 132.2745,-28.7615"/>
+
+</g>
+
+<!-- ScatterGraphs -->
+
+<g id="node4" class="node">
+
+<title>ScatterGraphs
+</title>
+
+<g id="a_node4">
+<a xlink:href="scatter_graphs.html" xlink:title="ScatterGraphs" target="_top">
+
+<polygon fill="none" stroke="#ffffff" points="252.5,-74 160.5,-74 160.5,-55 252.5,-55 252.5,-74"/>
+
+<text text-anchor="middle" x="206.5" y="-60.8" font-family="Sans-Serif" font-size="14.00" fill="#000000">ScatterGraphs
+</text>
+
+</a>
+
+</g>
+
+</g>
+
+<!-- ScatterGraphs&#45;&gt;Workloads -->
+
+<g id="edge6" class="edge">
+
+<title>ScatterGraphs&#45;&gt;Workloads
+</title>
+
+<path fill="none" stroke="#000000" d="M196.223,-54.9197C187.7824,-47.0514 175.623,-35.7164 165.5631,-26.3385"/>
+
+<polygon fill="#000000" stroke="#000000" points="167.7578,-23.5995 158.0565,-19.3408 162.9846,-28.7198 167.7578,-23.5995"/>
+
+</g>
+
+<!-- TemplateBodies&#45;&gt;ScatterGraphs -->
+
+<g id="edge3" class="edge">
+
+<title>TemplateBodies&#45;&gt;ScatterGraphs
+</title>
+
+<path fill="none" stroke="#000000" d="M199.0677,-109.9197C200.215,-102.9083 201.8128,-93.1442 203.233,-84.4652"/>
+
+<polygon fill="#000000" stroke="#000000" points="206.7288,-84.7748 204.8897,-74.3408 199.8207,-83.6443 206.7288,-84.7748"/>
+
+</g>
+
+</g>
+
+</svg>
+
+</p>
+</div>
+</section>
+</details>
+</article>
+<h1 id="Index">
+<a class="docs-heading-anchor" href="#Index">Index
+</a>
+<a id="Index-1">
+</a>
+<a class="docs-heading-anchor-permalink" href="#Index" title="Permalink">
+</a>
+</h1>
+<ul>
+<li>
+<a href="index.html#MetacellsGraphs">
+<code>MetacellsGraphs
+</code>
+</a>
+</li>
+<li>
+<a href="bar_graphs.html#MetacellsGraphs.BarGraphs">
+<code>MetacellsGraphs.BarGraphs
+</code>
+</a>
+</li>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources">
+<code>MetacellsGraphs.DataSources
+</code>
+</a>
+</li>
+<li>
+<a href="heatmap_graphs.html#MetacellsGraphs.HeatmapGraphs">
+<code>MetacellsGraphs.HeatmapGraphs
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema">
+<code>MetacellsGraphs.MetacellsGraphsSchema
+</code>
+</a>
+</li>
+<li>
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs">
+<code>MetacellsGraphs.ScatterGraphs
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.BLOCK_POINT_SIZE_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.BLOCK_POINT_SIZE_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.CORRELATION_HOVER_FORMAT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.CORRELATION_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.FOLD_HOVER_FORMAT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.FOLD_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.GENE_FRACTION_REGULARIZATION_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.GENE_FRACTION_REGULARIZATION_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.GENE_POINT_SIZE_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.GENE_POINT_SIZE_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.MAXIMUM_GENE_FRACTION_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.MAXIMUM_GENE_FRACTION_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.MEAN_SIZE_HOVER_FORMAT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.MEAN_SIZE_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.METACELL_POINT_SIZE_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.METACELL_POINT_SIZE_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.MOST_CORRELATED_GENES_COUNT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.MOST_CORRELATED_GENES_COUNT_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.SIZE_HOVER_FORMAT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.SIZE_HOVER_FORMAT_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.TOP_MARKERS_COUNT_FOR_GRAPHS">
+<code>MetacellsGraphs.MetacellsGraphsSchema.TOP_MARKERS_COUNT_FOR_GRAPHS
+</code>
+</a>
+</li>
+<li>
+<a href="bar_graphs.html#MetacellsGraphs.BarGraphs.add_changed_genes_default_annotations!">
+<code>MetacellsGraphs.BarGraphs.add_changed_genes_default_annotations!
+</code>
+</a>
+</li>
+<li>
+<a href="bar_graphs.html#MetacellsGraphs.BarGraphs.degraded_genes_graph">
+<code>MetacellsGraphs.BarGraphs.degraded_genes_graph
+</code>
+</a>
+</li>
+<li>
+<a href="bar_graphs.html#MetacellsGraphs.BarGraphs.improved_genes_graph">
+<code>MetacellsGraphs.BarGraphs.improved_genes_graph
+</code>
+</a>
+</li>
+<li>
+<a href="bar_graphs.html#MetacellsGraphs.BarGraphs.put_changed_genes_configuration!">
+<code>MetacellsGraphs.BarGraphs.put_changed_genes_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_axes_matrix_data!">
+<code>MetacellsGraphs.DataSources.daf_fill_axes_matrix_data!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_axes_names_data!">
+<code>MetacellsGraphs.DataSources.daf_fill_axes_names_data!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_axis_names_data!">
+<code>MetacellsGraphs.DataSources.daf_fill_axis_names_data!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_axis_vector_data!">
+<code>MetacellsGraphs.DataSources.daf_fill_axis_vector_data!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_block!">
+<code>MetacellsGraphs.DataSources.daf_fill_block!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_boolean!">
+<code>MetacellsGraphs.DataSources.daf_fill_boolean!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_category!">
+<code>MetacellsGraphs.DataSources.daf_fill_category!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_correlation!">
+<code>MetacellsGraphs.DataSources.daf_fill_correlation!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_correlation_between_cells_and_projected_metacells!">
+<code>MetacellsGraphs.DataSources.daf_fill_correlation_between_cells_and_projected_metacells!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_correlation_between_cells_and_projected_punctuated_metacells!">
+<code>MetacellsGraphs.DataSources.daf_fill_correlation_between_cells_and_projected_punctuated_metacells!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_correlation_between_cells_and_punctuated_metacells!">
+<code>MetacellsGraphs.DataSources.daf_fill_correlation_between_cells_and_punctuated_metacells!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_focused_type!">
+<code>MetacellsGraphs.DataSources.daf_fill_focused_type!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_gene_correlation!">
+<code>MetacellsGraphs.DataSources.daf_fill_gene_correlation!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_gene_expression!">
+<code>MetacellsGraphs.DataSources.daf_fill_gene_expression!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_genes_expression_matrix!">
+<code>MetacellsGraphs.DataSources.daf_fill_genes_expression_matrix!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_genes_fold_matrix!">
+<code>MetacellsGraphs.DataSources.daf_fill_genes_fold_matrix!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_global_flow_order!">
+<code>MetacellsGraphs.DataSources.daf_fill_global_flow_order!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_is_correlated_with_skeleton!">
+<code>MetacellsGraphs.DataSources.daf_fill_is_correlated_with_skeleton!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_is_excluded!">
+<code>MetacellsGraphs.DataSources.daf_fill_is_excluded!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_is_forbidden!">
+<code>MetacellsGraphs.DataSources.daf_fill_is_forbidden!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_is_lateral!">
+<code>MetacellsGraphs.DataSources.daf_fill_is_lateral!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_is_marker!">
+<code>MetacellsGraphs.DataSources.daf_fill_is_marker!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_is_mitochondrial!">
+<code>MetacellsGraphs.DataSources.daf_fill_is_mitochondrial!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_is_regulator!">
+<code>MetacellsGraphs.DataSources.daf_fill_is_regulator!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_is_ribosomal!">
+<code>MetacellsGraphs.DataSources.daf_fill_is_ribosomal!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_is_skeleton!">
+<code>MetacellsGraphs.DataSources.daf_fill_is_skeleton!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_is_transcription_factor!">
+<code>MetacellsGraphs.DataSources.daf_fill_is_transcription_factor!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_mean_cells_per_metacell!">
+<code>MetacellsGraphs.DataSources.daf_fill_mean_cells_per_metacell!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_mean_total_UMIs_per_cell!">
+<code>MetacellsGraphs.DataSources.daf_fill_mean_total_UMIs_per_cell!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_mean_total_UMIs_per_metacell!">
+<code>MetacellsGraphs.DataSources.daf_fill_mean_total_UMIs_per_metacell!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_n_cells!">
+<code>MetacellsGraphs.DataSources.daf_fill_n_cells!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_n_metacells!">
+<code>MetacellsGraphs.DataSources.daf_fill_n_metacells!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_pooled_UMIs!">
+<code>MetacellsGraphs.DataSources.daf_fill_pooled_UMIs!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_pooled_fraction!">
+<code>MetacellsGraphs.DataSources.daf_fill_pooled_fraction!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_size!">
+<code>MetacellsGraphs.DataSources.daf_fill_size!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_total_UMIs!">
+<code>MetacellsGraphs.DataSources.daf_fill_total_UMIs!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_type!">
+<code>MetacellsGraphs.DataSources.daf_fill_type!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_fill_umap!">
+<code>MetacellsGraphs.DataSources.daf_fill_umap!
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_axes_matrix">
+<code>MetacellsGraphs.DataSources.daf_get_axes_matrix
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_axis_entries_vector">
+<code>MetacellsGraphs.DataSources.daf_get_axis_entries_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_axis_vector">
+<code>MetacellsGraphs.DataSources.daf_get_axis_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_block_colors">
+<code>MetacellsGraphs.DataSources.daf_get_block_colors
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_block_vector">
+<code>MetacellsGraphs.DataSources.daf_get_block_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_boolean_vector">
+<code>MetacellsGraphs.DataSources.daf_get_boolean_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_category_colors">
+<code>MetacellsGraphs.DataSources.daf_get_category_colors
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_category_vector">
+<code>MetacellsGraphs.DataSources.daf_get_category_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_correlation_between_cells_and_projected_metacells_vector">
+<code>MetacellsGraphs.DataSources.daf_get_correlation_between_cells_and_projected_metacells_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_correlation_between_cells_and_projected_punctuated_metacells_vector">
+<code>MetacellsGraphs.DataSources.daf_get_correlation_between_cells_and_projected_punctuated_metacells_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_correlation_between_cells_and_punctuated_metacells_vector">
+<code>MetacellsGraphs.DataSources.daf_get_correlation_between_cells_and_punctuated_metacells_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_correlation_vector">
+<code>MetacellsGraphs.DataSources.daf_get_correlation_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_default_type">
+<code>MetacellsGraphs.DataSources.daf_get_default_type
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_differential_expression_report">
+<code>MetacellsGraphs.DataSources.daf_get_differential_expression_report
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_focused_type_colors">
+<code>MetacellsGraphs.DataSources.daf_get_focused_type_colors
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_focused_type_vector">
+<code>MetacellsGraphs.DataSources.daf_get_focused_type_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_gene_correlation_vector">
+<code>MetacellsGraphs.DataSources.daf_get_gene_correlation_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_gene_expression_vector">
+<code>MetacellsGraphs.DataSources.daf_get_gene_expression_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_gene_is_correlated_vector">
+<code>MetacellsGraphs.DataSources.daf_get_gene_is_correlated_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_gene_markers_correlation_vector">
+<code>MetacellsGraphs.DataSources.daf_get_gene_markers_correlation_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_genes_expression_matrix">
+<code>MetacellsGraphs.DataSources.daf_get_genes_expression_matrix
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_genes_fold_matrix">
+<code>MetacellsGraphs.DataSources.daf_get_genes_fold_matrix
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_global_flow_order_vector">
+<code>MetacellsGraphs.DataSources.daf_get_global_flow_order_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_is_correlated_with_skeleton_vector">
+<code>MetacellsGraphs.DataSources.daf_get_is_correlated_with_skeleton_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_is_excluded_vector">
+<code>MetacellsGraphs.DataSources.daf_get_is_excluded_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_is_forbidden_vector">
+<code>MetacellsGraphs.DataSources.daf_get_is_forbidden_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_is_in_categories_vector">
+<code>MetacellsGraphs.DataSources.daf_get_is_in_categories_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_is_in_environment_vector">
+<code>MetacellsGraphs.DataSources.daf_get_is_in_environment_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_is_in_neighborhood_vector">
+<code>MetacellsGraphs.DataSources.daf_get_is_in_neighborhood_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_is_lateral_vector">
+<code>MetacellsGraphs.DataSources.daf_get_is_lateral_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_is_marker_vector">
+<code>MetacellsGraphs.DataSources.daf_get_is_marker_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_is_mitochondrial_vector">
+<code>MetacellsGraphs.DataSources.daf_get_is_mitochondrial_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_is_pertinent_marker_vector">
+<code>MetacellsGraphs.DataSources.daf_get_is_pertinent_marker_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_is_regulator_vector">
+<code>MetacellsGraphs.DataSources.daf_get_is_regulator_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_is_ribosomal_vector">
+<code>MetacellsGraphs.DataSources.daf_get_is_ribosomal_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_is_significant_gene_vector">
+<code>MetacellsGraphs.DataSources.daf_get_is_significant_gene_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_is_skeleton_vector">
+<code>MetacellsGraphs.DataSources.daf_get_is_skeleton_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_is_transcription_factor_vector">
+<code>MetacellsGraphs.DataSources.daf_get_is_transcription_factor_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_matrix_query">
+<code>MetacellsGraphs.DataSources.daf_get_matrix_query
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_mean_cells_per_metacell_vector">
+<code>MetacellsGraphs.DataSources.daf_get_mean_cells_per_metacell_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_mean_total_UMIs_per_cell_vector">
+<code>MetacellsGraphs.DataSources.daf_get_mean_total_UMIs_per_cell_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_mean_total_UMIs_per_metacell_vector">
+<code>MetacellsGraphs.DataSources.daf_get_mean_total_UMIs_per_metacell_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_most_correlated_gene_indices">
+<code>MetacellsGraphs.DataSources.daf_get_most_correlated_gene_indices
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_most_correlated_gene_names">
+<code>MetacellsGraphs.DataSources.daf_get_most_correlated_gene_names
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_n_cells_vector">
+<code>MetacellsGraphs.DataSources.daf_get_n_cells_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_n_metacells_vector">
+<code>MetacellsGraphs.DataSources.daf_get_n_metacells_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_pertinent_marker_gene_indices">
+<code>MetacellsGraphs.DataSources.daf_get_pertinent_marker_gene_indices
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_pertinent_marker_gene_names">
+<code>MetacellsGraphs.DataSources.daf_get_pertinent_marker_gene_names
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_pooled_UMIs_vector">
+<code>MetacellsGraphs.DataSources.daf_get_pooled_UMIs_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_pooled_fraction_vector">
+<code>MetacellsGraphs.DataSources.daf_get_pooled_fraction_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_size_vector">
+<code>MetacellsGraphs.DataSources.daf_get_size_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_skeleton_gene_indices">
+<code>MetacellsGraphs.DataSources.daf_get_skeleton_gene_indices
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_skeleton_gene_names">
+<code>MetacellsGraphs.DataSources.daf_get_skeleton_gene_names
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_top_marker_gene_indices">
+<code>MetacellsGraphs.DataSources.daf_get_top_marker_gene_indices
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_top_marker_gene_names">
+<code>MetacellsGraphs.DataSources.daf_get_top_marker_gene_names
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_total_UMIs_vector">
+<code>MetacellsGraphs.DataSources.daf_get_total_UMIs_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_type_axes">
+<code>MetacellsGraphs.DataSources.daf_get_type_axes
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_type_colors">
+<code>MetacellsGraphs.DataSources.daf_get_type_colors
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_type_group_axes">
+<code>MetacellsGraphs.DataSources.daf_get_type_group_axes
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_type_vector">
+<code>MetacellsGraphs.DataSources.daf_get_type_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_umap_vector">
+<code>MetacellsGraphs.DataSources.daf_get_umap_vector
+</code>
+</a>
+</li>
+<li>
+<a href="daf_data_sources.html#MetacellsGraphs.DataSources.daf_get_vector_query">
+<code>MetacellsGraphs.DataSources.daf_get_vector_query
+</code>
+</a>
+</li>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.de_report_get_fold_rank_vector">
+<code>MetacellsGraphs.DataSources.de_report_get_fold_rank_vector
+</code>
+</a>
+</li>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.de_report_get_significance_vector">
+<code>MetacellsGraphs.DataSources.de_report_get_significance_vector
+</code>
+</a>
+</li>
+<li>
+<a href="gene_report_data_sources.html#MetacellsGraphs.DataSources.gene_report_fill_column_boolean_annotation!">
+<code>MetacellsGraphs.DataSources.gene_report_fill_column_boolean_annotation!
+</code>
+</a>
+</li>
+<li>
+<a href="gene_report_data_sources.html#MetacellsGraphs.DataSources.gene_report_fill_column_names_data!">
+<code>MetacellsGraphs.DataSources.gene_report_fill_column_names_data!
+</code>
+</a>
+</li>
+<li>
+<a href="gene_report_data_sources.html#MetacellsGraphs.DataSources.gene_report_fill_column_vector_data!">
+<code>MetacellsGraphs.DataSources.gene_report_fill_column_vector_data!
+</code>
+</a>
+</li>
+<li>
+<a href="gene_report_data_sources.html#MetacellsGraphs.DataSources.gene_report_fill_module_regulators_hovers!">
+<code>MetacellsGraphs.DataSources.gene_report_fill_module_regulators_hovers!
+</code>
+</a>
+</li>
+<li>
+<a href="gene_report_data_sources.html#MetacellsGraphs.DataSources.gene_report_get_column_vector">
+<code>MetacellsGraphs.DataSources.gene_report_get_column_vector
+</code>
+</a>
+</li>
+<li>
+<a href="gene_report_data_sources.html#MetacellsGraphs.DataSources.gene_report_get_module_regulators_hovers">
+<code>MetacellsGraphs.DataSources.gene_report_get_module_regulators_hovers
+</code>
+</a>
+</li>
+<li>
+<a href="data_sources.html#MetacellsGraphs.DataSources.get_differential_expression_report_of_UMIs">
+<code>MetacellsGraphs.DataSources.get_differential_expression_report_of_UMIs
+</code>
+</a>
+</li>
+<li>
+<a href="sharpened_data_sources.html#MetacellsGraphs.DataSources.sharpened_fill_gene_correlation_change!">
+<code>MetacellsGraphs.DataSources.sharpened_fill_gene_correlation_change!
+</code>
+</a>
+</li>
+<li>
+<a href="sharpened_data_sources.html#MetacellsGraphs.DataSources.sharpened_get_changed_genes_report">
+<code>MetacellsGraphs.DataSources.sharpened_get_changed_genes_report
+</code>
+</a>
+</li>
+<li>
+<a href="sharpened_data_sources.html#MetacellsGraphs.DataSources.sharpened_get_gene_correlation_change_vector">
+<code>MetacellsGraphs.DataSources.sharpened_get_gene_correlation_change_vector
+</code>
+</a>
+</li>
+<li>
+<a href="heatmap_graphs.html#MetacellsGraphs.HeatmapGraphs.add_genes_heatmap_default_columns_annotations!">
+<code>MetacellsGraphs.HeatmapGraphs.add_genes_heatmap_default_columns_annotations!
+</code>
+</a>
+</li>
+<li>
+<a href="heatmap_graphs.html#MetacellsGraphs.HeatmapGraphs.add_genes_heatmap_default_rows_annotations!">
+<code>MetacellsGraphs.HeatmapGraphs.add_genes_heatmap_default_rows_annotations!
+</code>
+</a>
+</li>
+<li>
+<a href="heatmap_graphs.html#MetacellsGraphs.HeatmapGraphs.daf_genes_heatmap_graph">
+<code>MetacellsGraphs.HeatmapGraphs.daf_genes_heatmap_graph
+</code>
+</a>
+</li>
+<li>
+<a href="heatmap_graphs.html#MetacellsGraphs.HeatmapGraphs.put_genes_heatmap_configuration!">
+<code>MetacellsGraphs.HeatmapGraphs.put_genes_heatmap_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.changed_genes_graph">
+<code>MetacellsGraphs.MetacellsGraphsSchema.changed_genes_graph
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.changed_genes_graph_body">
+<code>MetacellsGraphs.MetacellsGraphsSchema.changed_genes_graph_body
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.differential_expression_graph">
+<code>MetacellsGraphs.MetacellsGraphsSchema.differential_expression_graph
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.differential_expression_graph_body">
+<code>MetacellsGraphs.MetacellsGraphsSchema.differential_expression_graph_body
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.gene_base_delta_correlations_graph">
+<code>MetacellsGraphs.MetacellsGraphsSchema.gene_base_delta_correlations_graph
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.gene_base_delta_correlations_graph_body">
+<code>MetacellsGraphs.MetacellsGraphsSchema.gene_base_delta_correlations_graph_body
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.gene_gene_graph">
+<code>MetacellsGraphs.MetacellsGraphsSchema.gene_gene_graph
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.gene_gene_graph_body">
+<code>MetacellsGraphs.MetacellsGraphsSchema.gene_gene_graph_body
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.genes_heatmap_graph">
+<code>MetacellsGraphs.MetacellsGraphsSchema.genes_heatmap_graph
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.genes_heatmap_graph_body">
+<code>MetacellsGraphs.MetacellsGraphsSchema.genes_heatmap_graph_body
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_boolean_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_boolean_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_boolean_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_boolean_configuration_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_boolean_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_boolean_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_boolean_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_boolean_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_category_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_category_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_category_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_category_configuration_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_category_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_category_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_category_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_category_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_configuration_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_matrix_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_correlation_matrix_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_matrix_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_correlation_matrix_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_correlation_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_correlation_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_correlation_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_matrix_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_matrix_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_matrix_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_matrix_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fixed_size_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fixed_size_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fixed_size_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fixed_size_configuration_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_matrix_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fold_matrix_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_matrix_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fold_matrix_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fold_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_fold_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_fold_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_size_configuration!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_size_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_size_configuration_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_size_configuration_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_size_values!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_size_values!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.put_size_values_body!">
+<code>MetacellsGraphs.MetacellsGraphsSchema.put_size_values_body!
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.umap_graph">
+<code>MetacellsGraphs.MetacellsGraphsSchema.umap_graph
+</code>
+</a>
+</li>
+<li>
+<a href="template.html#MetacellsGraphs.MetacellsGraphsSchema.umap_graph_body">
+<code>MetacellsGraphs.MetacellsGraphsSchema.umap_graph_body
+</code>
+</a>
+</li>
+<li>
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.add_differential_expression_default_sizes!">
+<code>MetacellsGraphs.ScatterGraphs.add_differential_expression_default_sizes!
+</code>
+</a>
+</li>
+<li>
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.add_gene_gene_default_colors!">
+<code>MetacellsGraphs.ScatterGraphs.add_gene_gene_default_colors!
+</code>
+</a>
+</li>
+<li>
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.add_gene_gene_default_sizes!">
+<code>MetacellsGraphs.ScatterGraphs.add_gene_gene_default_sizes!
+</code>
+</a>
+</li>
+<li>
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.add_umap_default_sizes!">
+<code>MetacellsGraphs.ScatterGraphs.add_umap_default_sizes!
+</code>
+</a>
+</li>
+<li>
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.daf_differential_expression_graph">
+<code>MetacellsGraphs.ScatterGraphs.daf_differential_expression_graph
+</code>
+</a>
+</li>
+<li>
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.daf_gene_gene_graph">
+<code>MetacellsGraphs.ScatterGraphs.daf_gene_gene_graph
+</code>
+</a>
+</li>
+<li>
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.daf_umap_graph">
+<code>MetacellsGraphs.ScatterGraphs.daf_umap_graph
+</code>
+</a>
+</li>
+<li>
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.put_differential_expression_configuration!">
+<code>MetacellsGraphs.ScatterGraphs.put_differential_expression_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.put_differential_expression_values!">
+<code>MetacellsGraphs.ScatterGraphs.put_differential_expression_values!
+</code>
+</a>
+</li>
+<li>
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.put_hidden_entries_configuration!">
+<code>MetacellsGraphs.ScatterGraphs.put_hidden_entries_configuration!
+</code>
+</a>
+</li>
+<li>
+<a href="scatter_graphs.html#MetacellsGraphs.ScatterGraphs.sharpened_gene_base_delta_correlations_graph">
+<code>MetacellsGraphs.ScatterGraphs.sharpened_gene_base_delta_correlations_graph
+</code>
+</a>
+</li>
+</ul>
+</article>
+<nav class="docs-footer">
+<a class="docs-footer-nextpage" href="template.html">The Template »
+</a>
+<div class="flexbox-break">
+</div>
+<p class="footer-message">Powered by 
+<a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl
+</a> and the 
+<a href="https://julialang.org/">Julia Programming Language
+</a>.
+</p>
+</nav>
+</div>
+<div class="modal" id="documenter-settings">
+<div class="modal-background">
+</div>
+<div class="modal-card">
+<header class="modal-card-head">
+<p class="modal-card-title">Settings
+</p>
+<button class="delete">
+</button>
+</header>
+<section class="modal-card-body">
+<p>
+<label class="label">Theme
+</label>
+<div class="select">
+<select id="documenter-themepicker">
+<option value="auto">Automatic (OS)
+</option>
+<option value="documenter-light">documenter-light
+</option>
+<option value="documenter-dark">documenter-dark
+</option>
+<option value="catppuccin-latte">catppuccin-latte
+</option>
+<option value="catppuccin-frappe">catppuccin-frappe
+</option>
+<option value="catppuccin-macchiato">catppuccin-macchiato
+</option>
+<option value="catppuccin-mocha">catppuccin-mocha
+</option>
+</select>
+</div>
+</p>
+<hr/>
+<p>This document was generated with 
+<a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl
+</a> version 1.20.0. Using Julia version 1.12.6.
+</p>
+</section>
+<footer class="modal-card-foot">
+</footer>
+</div>
+</div>
+</div>
+</body>
+</html>
