@@ -1,0 +1,100 @@
+# The Template
+
+```@docs
+MetacellsGraphs.MetacellsGraphsSchema
+```
+
+The functions on this page take only data already in hand, wherever it came from. The data sources (see [Data
+Sources](data_sources.md)) get the data from a repository, then call them.
+
+## Display Buckets
+
+Properties fall into a few buckets by how they are shown. Each bucket has one configuration put, and most also have a
+values put, which shows values together with their configuration.
+
+```@docs
+MetacellsGraphs.MetacellsGraphsSchema.put_size_configuration!
+MetacellsGraphs.MetacellsGraphsSchema.put_size_configuration_body!
+MetacellsGraphs.MetacellsGraphsSchema.put_size_values!
+MetacellsGraphs.MetacellsGraphsSchema.put_size_values_body!
+MetacellsGraphs.MetacellsGraphsSchema.SIZE_HOVER_FORMAT_FOR_GRAPHS
+MetacellsGraphs.MetacellsGraphsSchema.MEAN_SIZE_HOVER_FORMAT_FOR_GRAPHS
+MetacellsGraphs.MetacellsGraphsSchema.put_fixed_size_configuration!
+MetacellsGraphs.MetacellsGraphsSchema.put_fixed_size_configuration_body!
+MetacellsGraphs.MetacellsGraphsSchema.GENE_POINT_SIZE_FOR_GRAPHS
+MetacellsGraphs.MetacellsGraphsSchema.METACELL_POINT_SIZE_FOR_GRAPHS
+MetacellsGraphs.MetacellsGraphsSchema.BLOCK_POINT_SIZE_FOR_GRAPHS
+MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration!
+MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_configuration_body!
+MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_values!
+MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_values_body!
+MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_matrix_values!
+MetacellsGraphs.MetacellsGraphsSchema.put_expression_level_matrix_values_body!
+MetacellsGraphs.MetacellsGraphsSchema.GENE_FRACTION_REGULARIZATION_FOR_GRAPHS
+MetacellsGraphs.MetacellsGraphsSchema.MAXIMUM_GENE_FRACTION_FOR_GRAPHS
+MetacellsGraphs.MetacellsGraphsSchema.EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS
+MetacellsGraphs.MetacellsGraphsSchema.EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS
+MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration!
+MetacellsGraphs.MetacellsGraphsSchema.put_fold_configuration_body!
+MetacellsGraphs.MetacellsGraphsSchema.put_fold_values!
+MetacellsGraphs.MetacellsGraphsSchema.put_fold_values_body!
+MetacellsGraphs.MetacellsGraphsSchema.put_fold_matrix_values!
+MetacellsGraphs.MetacellsGraphsSchema.put_fold_matrix_values_body!
+MetacellsGraphs.MetacellsGraphsSchema.MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS
+MetacellsGraphs.MetacellsGraphsSchema.SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS
+MetacellsGraphs.MetacellsGraphsSchema.MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS
+MetacellsGraphs.MetacellsGraphsSchema.SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS
+MetacellsGraphs.MetacellsGraphsSchema.FOLD_HOVER_FORMAT_FOR_GRAPHS
+MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration!
+MetacellsGraphs.MetacellsGraphsSchema.put_correlation_configuration_body!
+MetacellsGraphs.MetacellsGraphsSchema.put_correlation_values!
+MetacellsGraphs.MetacellsGraphsSchema.put_correlation_values_body!
+MetacellsGraphs.MetacellsGraphsSchema.put_correlation_matrix_values!
+MetacellsGraphs.MetacellsGraphsSchema.put_correlation_matrix_values_body!
+MetacellsGraphs.MetacellsGraphsSchema.CORRELATION_HOVER_FORMAT_FOR_GRAPHS
+MetacellsGraphs.MetacellsGraphsSchema.put_boolean_configuration!
+MetacellsGraphs.MetacellsGraphsSchema.put_boolean_configuration_body!
+MetacellsGraphs.MetacellsGraphsSchema.put_boolean_values!
+MetacellsGraphs.MetacellsGraphsSchema.put_boolean_values_body!
+MetacellsGraphs.MetacellsGraphsSchema.put_category_configuration!
+MetacellsGraphs.MetacellsGraphsSchema.put_category_configuration_body!
+MetacellsGraphs.MetacellsGraphsSchema.put_category_values!
+MetacellsGraphs.MetacellsGraphsSchema.put_category_values_body!
+MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_configuration!
+MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_configuration_body!
+MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_values!
+MetacellsGraphs.MetacellsGraphsSchema.put_coordinates_values_body!
+```
+
+## Analysis Graphs
+
+Each analysis graph has a constructor, which takes the data of the graph and lays it out. It computes nothing: the
+builder of the graph (e.g., [`daf_gene_gene_graph`](@ref)) gets the data from a repository, then calls the constructor.
+
+```@docs
+MetacellsGraphs.MetacellsGraphsSchema.gene_gene_graph
+MetacellsGraphs.MetacellsGraphsSchema.gene_gene_graph_body
+MetacellsGraphs.MetacellsGraphsSchema.umap_graph
+MetacellsGraphs.MetacellsGraphsSchema.umap_graph_body
+MetacellsGraphs.MetacellsGraphsSchema.differential_expression_graph
+MetacellsGraphs.MetacellsGraphsSchema.differential_expression_graph_body
+MetacellsGraphs.MetacellsGraphsSchema.gene_base_delta_correlations_graph
+MetacellsGraphs.MetacellsGraphsSchema.gene_base_delta_correlations_graph_body
+MetacellsGraphs.MetacellsGraphsSchema.genes_heatmap_graph
+MetacellsGraphs.MetacellsGraphsSchema.genes_heatmap_graph_body
+MetacellsGraphs.MetacellsGraphsSchema.changed_genes_graph
+MetacellsGraphs.MetacellsGraphsSchema.changed_genes_graph_body
+```
+
+## Gene Selection
+
+```@docs
+MetacellsGraphs.MetacellsGraphsSchema.TOP_MARKERS_COUNT_FOR_GRAPHS
+MetacellsGraphs.MetacellsGraphsSchema.MOST_CORRELATED_GENES_COUNT_FOR_GRAPHS
+```
+
+## Index
+
+```@index
+Pages = ["template.md"]
+```

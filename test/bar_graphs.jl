@@ -121,6 +121,14 @@ nested_test("bar_graphs") do
         @test graph.configuration.mirrored
         @test graph.configuration.values_orientation == HorizontalValues
         @test graph.configuration.value_axis.scale.percent
+
+        # The layout alone is the graph's.
+        configuration = SeriesBarsGraphConfiguration()
+        put_changed_genes_configuration!(configuration)
+        @test configuration.values_orientation == graph.configuration.values_orientation
+        @test configuration.mirrored == graph.configuration.mirrored
+        @test string(configuration.value_axis) == string(graph.configuration.value_axis)
+        @test string(configuration.bar_axis) == string(graph.configuration.bar_axis)
         return nothing
     end
 
@@ -194,7 +202,7 @@ nested_test("bar_graphs") do
         set_vector!(base_daf, "gene", "is_regulator", [false, true, false, false, false])
         set_vector!(base_daf, "gene", "is_marker", [true, false, true, true, false])
         add_changed_genes_default_annotations!(graph; daf, base_daf)
-        titles = [annotation.colors.title for annotation in graph.data.annotations]
+        titles = [annotation.values.title for annotation in graph.data.annotations]
         @test titles == ["is_lateral", "is_regulator", "is_marker"]
         @test graph.data.annotations[1].values.vector == ["false", "true", "false", "false"]
         @test graph.data.annotations[2].values.vector == ["false", "false", "true", "false"]

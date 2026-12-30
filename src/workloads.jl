@@ -11,6 +11,7 @@ using SparseArrays
 
 using ..DataSources
 using ..HeatmapGraphs
+using ..MetacellsGraphsSchema
 using ..ScatterGraphs
 
 import SomeGraphs.Images.page_message
@@ -183,7 +184,7 @@ Base.@nospecializeinfer function gene_gene(
     @nospecialize(daf::DafReader),
     @nospecialize(axis::AbstractString),
 )::PointsGraph
-    return Core.invokelatest(gene_gene_graph, daf; axis, x_gene = "A", y_gene = "B")::PointsGraph
+    return Core.invokelatest(daf_gene_gene_graph, daf; axis, x_gene = "A", y_gene = "B")::PointsGraph
 end
 
 # A mask of the entries of the `axis` which selects only the entry at the `position`.
@@ -341,7 +342,7 @@ function differential_expression_build(axis::AbstractString)::Function  # NOT CO
     x_entries = entry_mask(axis, 1)
     y_entries = entry_mask(axis, 2)
     return daf -> Core.invokelatest(
-        differential_expression_graph,
+        daf_differential_expression_graph,
         daf;
         axis,
         x_entries,
@@ -371,7 +372,7 @@ end
 function axis_cases(axis::AbstractString)::Vector{WorkloadCase}  # NOT COMPILED
     top_markers_build =
         daf -> Core.invokelatest(
-            genes_heatmap_graph,
+            daf_genes_heatmap_graph,
             daf;
             axis,
             genes = Core.invokelatest(daf_get_top_marker_gene_indices, daf; markers_count = 3),
@@ -466,7 +467,7 @@ function axis_cases(axis::AbstractString)::Vector{WorkloadCase}  # NOT COMPILED
         graph_cases(
             "genes_heatmap.$(axis)",
             "dense_UMIs",
-            daf -> Core.invokelatest(genes_heatmap_graph, daf; axis)::HeatmapGraph,
+            daf -> Core.invokelatest(daf_genes_heatmap_graph, daf; axis)::HeatmapGraph,
             genes_heatmap_fills(axis),
         ),
         # Its fills are given the same types as those of the genes heatmap above, so they are no cases of their own.

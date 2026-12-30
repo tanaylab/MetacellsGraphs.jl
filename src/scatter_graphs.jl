@@ -4,7 +4,7 @@ Scatter graphs of a metacells repository.
 A graph function fills in the data the graph is about, and nothing else. In particular it does not color the points.
 The caller says how to color them in a second call, so that any property can be the color:
 
-    graph = umap_graph(daf)
+    graph = daf_umap_graph(daf)
     daf_fill_type!(points_colors_vector_fields(graph), daf)
 
 The second call must name the same `axis` as the first. It needn't name the `entries`, since it fills the entries the
@@ -16,13 +16,13 @@ export add_differential_expression_default_sizes!
 export add_gene_gene_default_colors!
 export add_gene_gene_default_sizes!
 export add_umap_default_sizes!
-export differential_expression_graph
-export gene_base_delta_correlations_graph
-export gene_gene_graph
+export daf_differential_expression_graph
+export daf_gene_gene_graph
+export daf_umap_graph
 export put_differential_expression_configuration!
 export put_differential_expression_values!
 export put_hidden_entries_configuration!
-export umap_graph
+export sharpened_gene_base_delta_correlations_graph
 
 using DataAxesFormats
 using DataFrames
@@ -31,12 +31,19 @@ using SomeGraphs
 using TanayLabUtilities
 
 using ..DataSources
+using ..MetacellsGraphsSchema
 
 import ..DataSources.given_keywords
 import ..DataSources.memoized
+import ..MetacellsGraphsSchema.differential_expression_graph
+import ..MetacellsGraphsSchema.gene_gene_graph
+import ..MetacellsGraphsSchema.umap_graph
+import ..TemplateBodies.label_direction_per_entry
+import ..TemplateBodies.significance_palette
+import ..TemplateBodies.significance_rule
 
 """
-    gene_gene_graph(
+    daf_gene_gene_graph(
         daf::DafReader;
         axis::AbstractString = "metacell",
         x_gene::AbstractString,
@@ -63,7 +70,7 @@ If `same_scale`, one unit has the same length on both axes. Both axes go from a 
 
 The hover of each point names its entry (titled by the `axis`) and gives both fractions.
 """
-@documented Base.@nospecializeinfer function gene_gene_graph(
+@documented Base.@nospecializeinfer function daf_gene_gene_graph(
     @nospecialize(daf::DafReader);
     axis::AbstractString = "metacell",
     @nospecialize(x_gene::AbstractString),
@@ -76,36 +83,27 @@ The hover of each point names its entry (titled by the `axis`) and gives both fr
     maximum_fraction::Maybe{Real} = MAXIMUM_GENE_FRACTION_FOR_GRAPHS,
     @nospecialize(figure_title::Maybe{AbstractString} = nothing),
 )::PointsGraph
-    graph = points_graph(; figure_title)
-    graph.configuration.points_title = axis
-    graph.configuration.same_scale = same_scale
-    if maximum_fraction !== nothing
-        for scale in (graph.configuration.x_axis.scale, graph.configuration.y_axis.scale)
-            scale.minimum = 0
-            scale.maximum = maximum_fraction
-        end
+    given = given_keywords(; entries)
+    name_per_entry = daf_get_axis_entries_vector(daf; axis, given...)
+    x_value_per_entry = daf_get_gene_expression_vector(daf; gene = x_gene, axis, given...)
+    y_value_per_entry = daf_get_gene_expression_vector(daf; gene = y_gene, axis, given...)
+    level = percent ? "percent" : "fraction"
+    return @barrier begin
+        gene_gene_graph(;
+            name_per_entry,
+            x_value_per_entry,
+            y_value_per_entry,
+            points_title = axis,
+            x_title = "$(x_gene) $(level)",
+            y_title = "$(y_gene) $(level)",
+            figure_title,
+            gene_fraction_regularization,
+            log_base,
+            percent,
+            same_scale,
+            maximum_fraction,
+        )
     end
-    daf_fill_gene_expression!(
-        x_axis_vector_fields(graph),
-        daf;
-        gene = x_gene,
-        axis,
-        gene_fraction_regularization,
-        log_base,
-        percent,
-        given_keywords(; entries)...,
-    )
-    daf_fill_gene_expression!(
-        y_axis_vector_fields(graph),
-        daf;
-        gene = y_gene,
-        axis,
-        gene_fraction_regularization,
-        log_base,
-        percent,
-        given_keywords(; entries)...,
-    )
-    return graph
 end
 
 """
@@ -115,9 +113,9 @@ end
         axis::AbstractString = "metacell",
     )::Nothing
 
-Add the default colors of the points (the entries of the `axis`) of a [`gene_gene_graph`](@ref) of the `daf`: the type
-of each entry (see [`daf_fill_type!`](@ref MetacellsGraphs.DataSources.daf_fill_type!)). The `axis` must be the one the
-graph was made for. If `type` isn't one of the type axes of the `axis` (see
+Add the default colors of the points (the entries of the `axis`) of a [`daf_gene_gene_graph`](@ref) of the `daf`: the
+type of each entry (see [`daf_fill_type!`](@ref MetacellsGraphs.DataSources.daf_fill_type!)). The `axis` must be the one
+the graph was made for. If `type` isn't one of the type axes of the `axis` (see
 [`daf_get_type_axes`](@ref MetacellsGraphs.DataSources.daf_get_type_axes)), the points are left uncolored.
 """
 Base.@nospecializeinfer function add_gene_gene_default_colors!(
@@ -138,12 +136,11 @@ end
         axis::AbstractString = "metacell",
     )::Nothing
 
-Add the default sizes of the points (the entries of the `axis`) of a [`gene_gene_graph`](@ref) of the `daf`: the number
-of cells of each entry (see [`daf_fill_n_cells!`](@ref MetacellsGraphs.DataSources.daf_fill_n_cells!)). The `axis`
-must be the one the graph was made for. If the `daf` doesn't have the numbers of cells, the points get the fixed size of
-the entries of the `axis` (see
-[`METACELL_POINT_SIZE_FOR_GRAPHS`](@ref MetacellsGraphs.DataSources.METACELL_POINT_SIZE_FOR_GRAPHS) and
-[`BLOCK_POINT_SIZE_FOR_GRAPHS`](@ref MetacellsGraphs.DataSources.BLOCK_POINT_SIZE_FOR_GRAPHS)).
+Add the default sizes of the points (the entries of the `axis`) of a [`daf_gene_gene_graph`](@ref) of the `daf`: the
+number of cells of each entry (see [`daf_fill_n_cells!`](@ref MetacellsGraphs.DataSources.daf_fill_n_cells!)). The
+`axis` must be the one the graph was made for. If the `daf` doesn't have the numbers of cells, the points get the fixed
+size of the entries of the `axis` (see [`METACELL_POINT_SIZE_FOR_GRAPHS`](@ref) and
+[`BLOCK_POINT_SIZE_FOR_GRAPHS`](@ref)).
 """
 Base.@nospecializeinfer function add_gene_gene_default_sizes!(
     graph::PointsGraph,
@@ -161,7 +158,7 @@ end
         axis::AbstractString = "metacell",
     )::Nothing
 
-Add the default sizes of the points (the entries of the `axis`) of a [`umap_graph`](@ref) of the `daf`, as
+Add the default sizes of the points (the entries of the `axis`) of a [`daf_umap_graph`](@ref) of the `daf`, as
 [`add_gene_gene_default_sizes!`](@ref) does: the number of cells of each entry, or, if the `daf` doesn't have them, the
 fixed size of the entries of the `axis`.
 """
@@ -208,10 +205,10 @@ end
 """
     add_differential_expression_default_sizes!(graph::PointsGraph)::Nothing
 
-Add the default sizes of the points (the genes) of a [`differential_expression_graph`](@ref): the fixed size of genes
-(see [`GENE_POINT_SIZE_FOR_GRAPHS`](@ref MetacellsGraphs.DataSources.GENE_POINT_SIZE_FOR_GRAPHS)), since such a graph
-has many points. To size the genes by data instead, fill their sizes (e.g. by their UMIs pooled over both groups, see
-[`daf_fill_pooled_UMIs!`](@ref MetacellsGraphs.DataSources.daf_fill_pooled_UMIs!)).
+Add the default sizes of the points (the genes) of a [`daf_differential_expression_graph`](@ref): the fixed size of
+genes (see [`GENE_POINT_SIZE_FOR_GRAPHS`](@ref)), since such a
+graph has many points. To size the genes by data instead, fill their sizes (e.g. by their UMIs pooled over both groups,
+see [`daf_fill_pooled_UMIs!`](@ref MetacellsGraphs.DataSources.daf_fill_pooled_UMIs!)).
 """
 function add_differential_expression_default_sizes!(graph::PointsGraph)::Nothing
     put_fixed_size_configuration!(points_sizes_vector_fields(graph); size = GENE_POINT_SIZE_FOR_GRAPHS)
@@ -219,7 +216,7 @@ function add_differential_expression_default_sizes!(graph::PointsGraph)::Nothing
 end
 
 """
-    differential_expression_graph(
+    daf_differential_expression_graph(
         daf::DafReader;
         axis::AbstractString = "metacell",
         x_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}},
@@ -235,6 +232,7 @@ end
         band_fold::Maybe{Real} = $(SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS),
         min_significant_gene_UMIs::Integer = $(MIN_SIGNIFICANT_GENE_UMIS),
         max_q_value::Real = 0.05,
+        significant_fold::Maybe{Real} = band_fold,
         labels_count::Integer = 10,
         figure_title::Maybe{AbstractString} = nothing,
     )::PointsGraph
@@ -246,19 +244,17 @@ against its fraction in the `y_entries`, on log scale. The `x_title` and the `y_
 This gets the report of the `daf` by
 [`daf_get_differential_expression_report`](@ref MetacellsGraphs.DataSources.daf_get_differential_expression_report) (see
 there for the groups, the `genes`, the `gene_fraction_regularization` and the `min_significant_gene_UMIs`). Its genes
-are the points. The fraction of each gene in each group is its coordinate (see
-[`daf_fill_pooled_fraction!`](@ref MetacellsGraphs.DataSources.daf_fill_pooled_fraction!)), shown as a percent if
-`percent`. The hover of each gene gives its UMIs in each group (see
-[`daf_fill_pooled_UMIs!`](@ref MetacellsGraphs.DataSources.daf_fill_pooled_UMIs!)). Then it shows the comparison by
-[`put_differential_expression_values!`](@ref), adds whether each gene is lateral to its hover (see
-[`daf_fill_is_lateral!`](@ref MetacellsGraphs.DataSources.daf_fill_is_lateral!)), and lays out the graph by
-[`put_differential_expression_configuration!`](@ref) (see there for the rest). If none of the `genes` has enough UMIs to
-be shown, this is an error rather than an empty graph.
+are the points. Each gene's significance and fold rank come from
+[`de_report_get_significance_vector`](@ref MetacellsGraphs.DataSources.de_report_get_significance_vector) and
+[`de_report_get_fold_rank_vector`](@ref MetacellsGraphs.DataSources.de_report_get_fold_rank_vector), by the
+`max_q_value` and the `significant_fold`. Then it builds the graph by
+[`differential_expression_graph`](@ref MetacellsGraphs.MetacellsGraphsSchema.differential_expression_graph) (see there
+for the rest). If none of the `genes` has enough UMIs to be shown, this is an error rather than an empty graph.
 
 Unlike the other graphs here, this one colors its points: whether each gene differs significantly between the groups is
 part of what the graph is about.
 """
-@documented Base.@nospecializeinfer function differential_expression_graph(
+@documented Base.@nospecializeinfer function daf_differential_expression_graph(
     @nospecialize(daf::DafReader);
     @nospecialize(axis::AbstractString = "metacell"),
     @nospecialize(x_entries::Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}),
@@ -276,6 +272,7 @@ part of what the graph is about.
     @nospecialize(band_fold::Maybe{Real} = SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS),
     @nospecialize(min_significant_gene_UMIs::Integer = MIN_SIGNIFICANT_GENE_UMIS),
     @nospecialize(max_q_value::Real = 0.05),
+    @nospecialize(significant_fold::Maybe{Real} = band_fold),
     @nospecialize(labels_count::Integer = 10),
     @nospecialize(figure_title::Maybe{AbstractString} = nothing),
 )::PointsGraph
@@ -297,49 +294,35 @@ part of what the graph is about.
         )
     end
 
-    graph = points_graph(; figure_title)
-    entities = points_entities(graph)
-    report_genes = report[!, "gene"]
-    @barrier begin
-        for (title, entries) in ((x_title, x_entries), (y_title, y_entries))
-            daf_fill_pooled_UMIs!(
-                entities,
-                daf;
-                pooled_axis = axis,
-                pooled_entries = entries,
-                entries = report_genes,
-                title = "$(title) UMIs",
-            )
-        end
-        for (sinks, title, entries) in
-            ((x_axis_vector_fields(graph), x_title, x_entries), (y_axis_vector_fields(graph), y_title, y_entries))
-            daf_fill_pooled_fraction!(
-                sinks,
-                daf;
-                pooled_axis = axis,
-                pooled_entries = entries,
-                entries = report_genes,
-                gene_fraction_regularization,
-                percent,
-                log_base,
-                title = percent ? "$(title) percent" : "$(title) fraction",
-            )
-        end
-    end
-    put_differential_expression_values!(graph, report; max_q_value, band_fold, labels_count)
-    daf_fill_is_lateral!(entities, daf; axis = "gene")
-    put_differential_expression_configuration!(
-        graph.configuration;
-        x_title,
-        y_title,
+    significance_per_entry = de_report_get_significance_vector(report; max_q_value, significant_fold)
+    fold_rank_per_entry = de_report_get_fold_rank_vector(report; max_q_value, significant_fold)
+    level = percent ? "percent" : "fraction"
+    return differential_expression_graph(;
+        name_per_entry = report[!, "gene"],
+        x_value_per_entry = report[!, "x_fraction"],
+        y_value_per_entry = report[!, "y_fraction"],
+        x_UMIs_per_entry = report[!, "x_UMIs"],
+        y_UMIs_per_entry = report[!, "y_UMIs"],
+        fold_per_entry = report[!, "fold"],
+        q_value_per_entry = report[!, "q_value"],
+        is_lateral_per_entry = report[!, "is_lateral"],
+        significance_per_entry,
+        fold_rank_per_entry,
+        x_title = "$(x_title) $(level)",
+        y_title = "$(y_title) $(level)",
+        x_UMIs_title = "$(x_title) UMIs",
+        y_UMIs_title = "$(y_title) UMIs",
+        figure_title,
         gene_fraction_regularization,
         log_base,
         percent,
         same_scale,
         maximum_fraction,
         band_fold,
+        labels_count,
+        max_q_value,
+        significant_fold,
     )
-    return graph
 end
 
 """
@@ -355,7 +338,7 @@ Put the comparison of the two groups of a differential expression `report` (see
 [`daf_get_differential_expression_report`](@ref MetacellsGraphs.DataSources.daf_get_differential_expression_report))
 into the `graph`, a point per gene, named after the gene: the color of each gene, the labels of some of the genes, and
 the fold and the q value of each gene in its hover. The coordinates of the genes (their fractions in the two groups) and
-the rest of their hovers come from other data sources (see [`differential_expression_graph`](@ref)).
+the rest of their hovers come from other data sources (see [`daf_differential_expression_graph`](@ref)).
 
 The color of a gene says whether it is significant. A gene is significant if its q value is below the `max_q_value`
 and the absolute value of its fold is at least the `band_fold` (log base 2), that is, if it lies outside the bands of
@@ -389,6 +372,8 @@ function put_differential_expression_values!(
         fold_per_gene = report[!, "fold"],
         q_value_per_gene = report[!, "q_value"],
         is_lateral_per_gene = report[!, "is_lateral"],
+        significance_per_gene = de_report_get_significance_vector(report; max_q_value, significant_fold = band_fold),
+        fold_rank_per_gene = de_report_get_fold_rank_vector(report; max_q_value, significant_fold = band_fold),
         max_q_value,
         band_fold,
         labels_count,
@@ -404,6 +389,8 @@ function put_differential_expression_columns!(
     fold_per_gene::AbstractVector{<:Real},
     q_value_per_gene::AbstractVector{<:Real},
     is_lateral_per_gene::AbstractVector{Bool},
+    significance_per_gene::AbstractVector{<:AbstractString},
+    fold_rank_per_gene::AbstractVector{<:Integer},
     max_q_value::Real,
     band_fold::Maybe{Real},
     labels_count::Integer,
@@ -421,90 +408,20 @@ function put_differential_expression_columns!(
     )
     put_vector_data!(entities, q_value_per_gene; title = "q value", hover_format = scientific_format(; digits = 2))
 
-    if band_fold === nothing
-        significance_rule = "q < $(max_q_value)"
-    else
-        band_ratio = round(exp2(band_fold); sigdigits = 3)
-        band_ratio_text = isinteger(band_ratio) ? string(Int(band_ratio)) : string(band_ratio)
-        significance_rule = "q < $(max_q_value), fold >= $(band_ratio_text)x"
-    end
-    has_laterals = any(is_lateral_per_gene)
-    insignificant = "not significant"
-    lateral = "significant (lateral)"
-    pertinent = has_laterals ? "significant (pertinent)" : "significant"
-
-    significance_per_gene, label_direction_per_gene = significance_and_label_direction_per_gene(;
-        fold_per_gene,
-        q_value_per_gene,
-        is_lateral_per_gene,
-        max_q_value,
-        band_fold,
-        labels_count,
-        insignificant,
-        lateral,
-        pertinent,
-    )
-
-    # SomeGraphs draws the categories in the order of the palette, so the last ones are drawn on top.
-    if has_laterals
-        palette =
-            CategoricalPalette(; categories = [insignificant, lateral, pertinent], colors = ["grey", "blue", "red"])
-    else
-        palette = CategoricalPalette(; categories = [insignificant, pertinent], colors = ["grey", "red"])
-    end
-
+    rule = significance_rule(max_q_value, band_fold)
     colors = points_colors_vector_fields(graph)
     put_vector_data!(colors, significance_per_gene; is_hovered = false)
-    put_category_configuration!(colors, palette; title = significance_rule)
+    put_category_configuration!(colors, significance_palette(any(is_lateral_per_gene)))
+    visit_configuration_sinks(colors) do leaf
+        if leaf isa ColorsConfiguration
+            leaf.title = rule
+        end
+        return nothing
+    end
 
-    graph.data.points.label_directions = label_direction_per_gene
+    graph.data.points.label_directions = label_direction_per_entry(fold_rank_per_gene, labels_count)
 
     return nothing
-end
-
-# The significance of each gene of a differential expression report (`insignificant`, `lateral` or `pertinent`), and the
-# direction of its label (`nothing` if it isn't labeled). See `put_differential_expression_values!`. The same inputs
-# give the same read-only vectors.
-Base.@nospecializeinfer function significance_and_label_direction_per_gene(;
-    @nospecialize(fold_per_gene::AbstractVector{<:Real}),
-    @nospecialize(q_value_per_gene::AbstractVector{<:Real}),
-    @nospecialize(is_lateral_per_gene::AbstractVector{Bool}),
-    @nospecialize(max_q_value::Real),
-    @nospecialize(band_fold::Maybe{Real}),
-    @nospecialize(labels_count::Integer),
-    @nospecialize(insignificant::AbstractString),
-    @nospecialize(lateral::AbstractString),
-    @nospecialize(pertinent::AbstractString),
-)::Tuple{AbstractVector{String}, AbstractVector{Maybe{LabelDirection}}}
-    inputs = (fold_per_gene, q_value_per_gene, is_lateral_per_gene)
-    arguments = (max_q_value, band_fold, labels_count, insignificant, lateral, pertinent)
-    significance_and_label_directions = memoized(significance_and_label_direction_per_gene, inputs, arguments) do
-        if band_fold === nothing
-            is_significant_per_gene = q_value_per_gene .< max_q_value
-        else
-            is_significant_per_gene = (q_value_per_gene .< max_q_value) .& (abs.(fold_per_gene) .>= band_fold)
-        end
-        significance_per_gene = String[
-            if !is_significant
-                insignificant
-            elseif is_lateral
-                lateral
-            else
-                pertinent
-            end for (is_significant, is_lateral) in zip(is_significant_per_gene, is_lateral_per_gene)
-        ]
-
-        significant_indices = findall(is_significant_per_gene)
-        fold_order = sortperm(fold_per_gene[significant_indices])
-        n_labels_per_side = min(labels_count, length(significant_indices))
-        label_direction_per_gene = Vector{Maybe{LabelDirection}}(nothing, length(fold_per_gene))
-        for position in vcat(fold_order[1:n_labels_per_side], fold_order[(end - n_labels_per_side + 1):end])
-            label_direction_per_gene[significant_indices[position]] = AwayFromRisingDiagonalDirection
-        end
-
-        return (significance_per_gene, label_direction_per_gene)
-    end
-    return significance_and_label_directions::Tuple{AbstractVector{String}, AbstractVector{Maybe{LabelDirection}}}
 end
 
 """
@@ -522,9 +439,8 @@ end
 
 Show the genes put by [`put_differential_expression_values!`](@ref): their fractions in the X group on the `x` axis,
 and in the Y group on the `y` axis. The axes are titled by the `x_title` and the `y_title`, followed by `percent` (if
-`percent`) or `fraction`. Both show expression levels (see
-[`put_expression_level_configuration!`](@ref MetacellsGraphs.DataSources.put_expression_level_configuration!)) on a
-log scale of the `log_base`. The `same_scale` and the `maximum_fraction` are as in [`gene_gene_graph`](@ref).
+`percent`) or `fraction`. Both show expression levels (see [`put_expression_level_configuration!`](@ref)) on a log
+scale of the `log_base`. The `same_scale` and the `maximum_fraction` are as in [`daf_gene_gene_graph`](@ref).
 
 Diagonal bands show how far the fraction of a gene in Y is from its fraction in X. A solid line is where they are equal.
 Dashed lines are where Y is `2^band_fold` times X, and where it is `2^-band_fold` times X (the fold is in log base 2,
@@ -544,13 +460,8 @@ Base.@nospecializeinfer function put_differential_expression_configuration!(
     configuration.points_title = "gene"
     configuration.same_scale = same_scale
     for (axis_configuration, title) in ((configuration.x_axis, x_title), (configuration.y_axis, y_title))
-        put_expression_level_configuration!(
-            axis_configuration;
-            gene_fraction_regularization,
-            percent,
-            title = percent ? "$(title) percent" : "$(title) fraction",
-            log_base,
-        )
+        put_expression_level_configuration!(axis_configuration; gene_fraction_regularization, percent, log_base)
+        axis_configuration.title = percent ? "$(title) percent" : "$(title) fraction"
         if maximum_fraction !== nothing
             axis_configuration.scale.minimum = 0
             axis_configuration.scale.maximum = maximum_fraction
@@ -568,7 +479,7 @@ Base.@nospecializeinfer function put_differential_expression_configuration!(
 end
 
 """
-    umap_graph(
+    daf_umap_graph(
         daf::DafReader;
         axis::AbstractString = "metacell",
         entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing,
@@ -587,21 +498,31 @@ which points are near which other points means anything.
 The hover of each point names its entry (titled by the `axis`). It doesn't give the coordinates, which mean nothing on
 their own.
 """
-Base.@nospecializeinfer function umap_graph(
+Base.@nospecializeinfer function daf_umap_graph(
     @nospecialize(daf::DafReader);
     axis::AbstractString = "metacell",
     @nospecialize(entries::Maybe{Union{AbstractVector{<:AbstractString}, AbstractVector{<:Integer}}} = nothing),
     @nospecialize(figure_title::Maybe{AbstractString} = nothing),
 )::PointsGraph
-    graph = points_graph(; figure_title)
-    graph.configuration.points_title = axis
-    daf_fill_umap!(x_axis_vector_fields(graph), daf; coordinate = "x", axis, given_keywords(; entries)...)
-    daf_fill_umap!(y_axis_vector_fields(graph), daf; coordinate = "y", axis, given_keywords(; entries)...)
-    return graph
+    given = given_keywords(; entries)
+    name_per_entry = daf_get_axis_entries_vector(daf; axis, given...)
+    x_coordinate_per_entry = daf_get_umap_vector(daf; coordinate = "x", axis, given...)
+    y_coordinate_per_entry = daf_get_umap_vector(daf; coordinate = "y", axis, given...)
+    return @barrier begin
+        umap_graph(;
+            name_per_entry,
+            x_coordinate_per_entry,
+            y_coordinate_per_entry,
+            points_title = axis,
+            x_title = "umap_x",
+            y_title = "umap_y",
+            figure_title,
+        )
+    end
 end
 
 """
-    gene_base_delta_correlations_graph(;
+    sharpened_gene_base_delta_correlations_graph(;
         daf::DafReader,
         base_daf::DafReader,
         gene::AbstractString,
@@ -632,7 +553,7 @@ affect the ranges of the axes.
 The hover of each point names its entry (titled by the `axis`) and gives both correlations, the change between them,
 and the fraction of the gene.
 """
-Base.@nospecializeinfer function gene_base_delta_correlations_graph(;
+Base.@nospecializeinfer function sharpened_gene_base_delta_correlations_graph(;
     @nospecialize(daf::DafReader),
     @nospecialize(base_daf::DafReader),
     @nospecialize(gene::AbstractString),
@@ -644,37 +565,36 @@ Base.@nospecializeinfer function gene_base_delta_correlations_graph(;
 )::PointsGraph
     assert_same_entries(; daf, base_daf, axis, base_axis)
 
-    graph = points_graph(; figure_title)
-    graph.configuration.points_title = axis
-    put_hidden_entries_configuration!(graph.configuration)
-
-    entities = points_entities(graph)
     given = given_keywords(; entries)
-    daf_fill_gene_correlation!(entities, base_daf; gene, axis, title = "base correlation", given...)
-    daf_fill_gene_correlation!(entities, daf; gene, axis, title = "new correlation", given...)
-    sharpened_fill_gene_correlation_change!(x_axis_vector_fields(graph); daf, base_daf, gene, axis, given...)
-    daf_fill_gene_expression!(
-        y_axis_vector_fields(graph),
-        base_daf;
-        gene,
-        axis = base_axis,
-        gene_fraction_regularization,
-        given...,
-    )
-
+    name_per_entry = daf_get_axis_entries_vector(daf; axis, given...)
+    base_correlation_per_entry = daf_get_gene_correlation_vector(base_daf; gene, axis, given...)
+    new_correlation_per_entry = daf_get_gene_correlation_vector(daf; gene, axis, given...)
+    x_value_per_entry =
+        sharpened_get_gene_correlation_change_vector(; daf, base_daf, gene, axis, base_axis = axis, given...)
+    y_value_per_entry = daf_get_gene_expression_vector(base_daf; gene, axis = base_axis, given...)
     is_correlated_per_entry = daf_get_gene_is_correlated_vector(base_daf; gene, axis, given...)
-    @barrier begin
-        put_vector_mask_data!(entities, is_correlated_per_entry)
+    return @barrier begin
+        gene_base_delta_correlations_graph(;
+            name_per_entry,
+            x_value_per_entry,
+            y_value_per_entry,
+            base_correlation_per_entry,
+            new_correlation_per_entry,
+            is_correlated_per_entry,
+            points_title = axis,
+            x_title = "correlation change",
+            y_title = "$(gene) percent",
+            figure_title,
+            gene_fraction_regularization,
+        )
     end
-
-    return graph
 end
 
 """
     put_hidden_entries_configuration!(configuration::PointsGraphConfiguration)::Nothing
 
 Exclude the hidden (masked) entries from the ranges of the axes, as
-[`gene_base_delta_correlations_graph`](@ref) does.
+[`sharpened_gene_base_delta_correlations_graph`](@ref) does.
 """
 function put_hidden_entries_configuration!(configuration::PointsGraphConfiguration)::Nothing
     configuration.x_axis.scale.include_hidden = false
@@ -698,6 +618,21 @@ Base.@nospecializeinfer function assert_same_entries(;
         @assert stored_base_entries == stored_entries
     end
     return nothing
+end
+
+# The old names of the builders, which take the `daf` before their keywords, are methods of the constructors which took
+# the names, so callers which use them keep working.
+
+Base.@nospecializeinfer function gene_gene_graph(@nospecialize(daf::DafReader); keywords...)::PointsGraph
+    return daf_gene_gene_graph(daf; keywords...)
+end
+
+Base.@nospecializeinfer function umap_graph(@nospecialize(daf::DafReader); keywords...)::PointsGraph
+    return daf_umap_graph(daf; keywords...)
+end
+
+Base.@nospecializeinfer function differential_expression_graph(@nospecialize(daf::DafReader); keywords...)::PointsGraph
+    return daf_differential_expression_graph(daf; keywords...)
 end
 
 end  # module

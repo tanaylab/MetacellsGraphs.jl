@@ -27,8 +27,13 @@ using Reexport
 using SomeGraphs
 using TanayLabUtilities
 
+include("../vendored/MetacellsGraphsSchema.jl")
+@reexport using .MetacellsGraphsSchema
+
 include("data_sources.jl")
 @reexport using .DataSources
+
+include("template_bodies.jl")
 
 include("scatter_graphs.jl")
 @reexport using .ScatterGraphs

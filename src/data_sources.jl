@@ -5,33 +5,28 @@ A data source is a function extracting data from `Daf` metacells repositories an
 graph. This uses the data source views (e.g. `VectorDataFields`, `MatrixDataFields`) provided for this purpose. These
 allow using the data for any graph role (coordinates, bar sizes, colors, annotations, etc.).
 
-A data source view has two halves: the `data` (what to show) and the `configuration` (how to show it). Each half is
-written the same way, by a `get_` which fetches the data from `daf` and a `put_` which writes the data into a `graph`,
-with a `fill_` function that composes them:
+A data source view has two halves: the `data` (what to show) and the `configuration` (how to show it). A `get_`
+fetches the data from `daf`, a `put_` writes it into a `graph`, and a `fill_` composes them:
 
-| function                               | takes                        | does                                           |
-|:-------------------------------------- |:---------------------------- |:---------------------------------------------- |
-| `get_<something>_vector`, `..._matrix` | `daf` and what to query      | returns the data                               |
-| `put_<something>_data!`                | sinks, the data              | writes the data fields to the `graph`          |
-| `fill_<something>_data!`               | sinks, `daf`, what to query  | `get_` then `put_`                             |
-| `get_<something>_colors`, ...          | `daf` and what to query      | returns what the configuration needs           |
-| `put_<something>_configuration!`       | sinks, how to show it        | writes the configuration fields to the `graph` |
-| `fill_<something>_configuration!`      | sinks, `daf`, how to show it | `get_` (if needed) then `put_`                 |
-| `fill_<something>!`                    | sinks, `daf`, everything     | composes whichever of the above exist          |
+| function                               | takes                       | does                                     |
+|:-------------------------------------- |:--------------------------- |:---------------------------------------- |
+| `get_<something>_vector`, `..._matrix` | `daf` and what to query     | returns the data                         |
+| `get_<something>_colors`, ...          | `daf` and what to query     | returns what the configuration needs     |
+| `fill_<something>_data!`               | sinks, `daf`, what to query | `get_` then a generic put of the data    |
+| `fill_<something>!`                    | sinks, `daf`, everything    | `get_` then the values put of its bucket |
 
-In most cases there's no need for getting data from `daf` for the configuration. In this case there's only a put
-function; there's no get and no need for a fill function.
-
-Generic functions (e.g., `axis_names`, `axis_vector`, `axes_matrix`) only deal with data so have no configuration
-variants and no overall fill wrapper. Specific data (e.g., `gene_expression`, `type`) use these under the hood
-but add specific configuration for how to display the data in the graph.
+Generic functions (e.g., `axis_names`, `axis_vector`, `axes_matrix`) only deal with data. The generic puts they use
+depend on nothing but the graph, so they are in
+[`SomeGraphs.SomeGraphsSchema`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema) (e.g., `put_vector_data!`,
+`put_matrix_names_data!`). Specific data (e.g., `gene_expression`, `type`) is shown by the puts of its display bucket
+(e.g., [`put_expression_level_values!`](@ref) and [`put_expression_level_configuration!`](@ref)), which are on [The
+Template](template.md). A values put writes the data and the configuration of its bucket, and a configuration put only
+the configuration.
 
 A `get_` and a `fill_` are named after where the data comes from, so a generic one says which `daf` axes it queries
-(`axis_vector` for one, `axes_matrix` for two). The generic `put_` functions depend on nothing but the graph, so they
-are in [`SomeGraphs.SomeGraphsSchema`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema) (e.g., `put_vector_data!`,
-`put_matrix_names_data!`). They are named after where the data goes, so they say which shape of sink they write, and
-the same one serves a `DataFrame` or any other source of a vector. A specific `put_` here is named after its source
-instead, since there is only one shape it can take.
+(`axis_vector` for one, `axes_matrix` for two). A generic put is named after the shape of sink it writes, and a bucket's
+put after how it shows the data. Neither names a source, so the same one serves a `daf`, a `DataFrame` or any other
+source of the data.
 
 The fill and put functions take [`Sinks`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.Sinks): a single graph
 struct, or a tuple or vector of them. This allows easily reusing the same data in multiple places in the graph (e.g.,
@@ -51,20 +46,16 @@ The `entries` (and `genes` and `row_entries`) can be given by their names, by th
 mask over the axis. In particular, any Boolean get can serve as the mask (e.g.,
 `entries = daf_get_is_marker_vector(daf)`).
 
-A `put_` has a method per leaf it writes and one explicit no-op method for the leaves of its kind it ignores (e.g., a
-colors-only configuration ignores an axis). Its walking method takes everything else. A leaf covered by neither is a
-`MethodError`; in particular a matrix leaf handed to a vector `put_`, or the other way around.
+A put leaves alone the leaves it doesn't write (e.g., a colors-only configuration ignores an axis). A matrix sink handed
+to a put of a value per entry is an error.
 
-In general the data and the configuration functions take different sets of parameters (e.g., axis for data and gene
-regularization for configuration of log scale). The `title` is a notable exception that gets passed to both sides, as it
-is used for computing hover values (data) and as an axis/legend title (configuration).
+The `title` of a fill is data: it is written with the values, as the title of their axis or legend and in their hovers.
 
 A repeated get returns the same array, until a write to the `daf` changes the data it read. So a graph object built
 again after a change of looks only shares the old one's arrays (see "The same arrays for the same data" in
 [`SomeGraphs.Sources`](@extref SomeGraphs SomeGraphs.Sources)). The gets which compute their results (e.g., the mean
 ratios, or the differential expression report) keep the 128 most recently used results between them. An older result
-is computed again, as a new array. The values a put here computes (e.g., the strings of a Boolean) are kept the same
-way.
+is computed again, as a new array. The values a put computes (e.g., the strings of a Boolean) are kept the same way.
 
 The arrays a get returns are read-only, since every caller shares them. To change one, change a copy.
 """
@@ -72,10 +63,6 @@ module DataSources
 
 # The data sources generated from the table of each display bucket (e.g. `daf_fill_n_cells!`) are exported where they
 # are defined, by `define_bucket_data_sources`.
-export BLOCK_POINT_SIZE_FOR_GRAPHS
-export CORRELATION_HOVER_FORMAT_FOR_GRAPHS
-export EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS
-export EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS
 export daf_fill_axes_matrix_data!
 export daf_fill_axes_names_data!
 export daf_fill_axis_names_data!
@@ -102,9 +89,6 @@ export daf_fill_pooled_UMIs!
 export daf_fill_size!
 export daf_fill_type!
 export daf_fill_umap!
-export FOLD_HOVER_FORMAT_FOR_GRAPHS
-export GENE_FRACTION_REGULARIZATION_FOR_GRAPHS
-export GENE_POINT_SIZE_FOR_GRAPHS
 export daf_get_axes_matrix
 export daf_get_axis_entries_vector
 export daf_get_axis_vector
@@ -119,6 +103,7 @@ export daf_get_differential_expression_report
 export get_differential_expression_report_of_UMIs
 export daf_get_focused_type_colors
 export daf_get_focused_type_vector
+export de_report_get_fold_rank_vector
 export sharpened_get_gene_correlation_change_vector
 export daf_get_gene_correlation_vector
 export daf_get_gene_expression_vector
@@ -143,6 +128,7 @@ export daf_get_pertinent_marker_gene_indices
 export daf_get_pertinent_marker_gene_names
 export daf_get_pooled_fraction_vector
 export daf_get_pooled_UMIs_vector
+export de_report_get_significance_vector
 export daf_get_size_vector
 export daf_get_skeleton_gene_indices
 export daf_get_skeleton_gene_names
@@ -154,29 +140,6 @@ export daf_get_type_group_axes
 export daf_get_type_vector
 export daf_get_umap_vector
 export daf_get_vector_query
-export MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS
-export MAXIMUM_GENE_FRACTION_FOR_GRAPHS
-export MEAN_SIZE_HOVER_FORMAT_FOR_GRAPHS
-export METACELL_POINT_SIZE_FOR_GRAPHS
-export MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS
-export MOST_CORRELATED_GENES_COUNT_FOR_GRAPHS
-export put_boolean_configuration!
-export put_boolean_values!
-export put_category_configuration!
-export put_category_values!
-export put_coordinates_configuration!
-export put_correlation_configuration!
-export put_correlation_values!
-export put_expression_level_configuration!
-export put_fixed_size_configuration!
-export put_fold_configuration!
-export put_size_configuration!
-export put_size_values!
-export put_umap_data!
-export SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS
-export SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS
-export SIZE_HOVER_FORMAT_FOR_GRAPHS
-export TOP_MARKERS_COUNT_FOR_GRAPHS
 
 using DataAxesFormats
 using DataFrames
@@ -185,107 +148,10 @@ using OrderedCollections
 using SomeGraphs
 using SparseArrays
 using TanayLabUtilities
+using ..MetacellsGraphsSchema
 
 import DataAxesFormats.Registry.compute_eltwise
 import SparseArrays.AbstractSparseMatrixCSC
-
-"""
-The regularization added to a gene fraction before taking its log.
-"""
-GENE_FRACTION_REGULARIZATION_FOR_GRAPHS::Float64 = 1e-5
-
-"""
-The top of both axes of a [`gene_gene_graph`](@ref MetacellsGraphs.ScatterGraphs.gene_gene_graph), as a gene fraction.
-It is the same for every pair of genes, so the axes don't move when switching genes.
-"""
-MAXIMUM_GENE_FRACTION_FOR_GRAPHS::Float64 = 0.01
-
-"""
-The extreme of the color scale of the log-base-2 fold factors between gene expression and median gene expression.
-"""
-MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS::Float64 = 3
-
-"""
-A gene's log-base-2 fold factor from its median (see [`daf_get_genes_fold_matrix`](@ref)) is significant if its
-absolute value is at least this. A gene with no significant fold is hidden from a
-[`genes_heatmap_graph`](@ref MetacellsGraphs.HeatmapGraphs.genes_heatmap_graph).
-"""
-SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS::Float64 = 1
-
-"""
-The log-base-2 fold factors from the median of a gene with a significant fold (see
-[`SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS`](@ref)) whose absolute value is below this are shown as 0.
-"""
-MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS::Float64 = 0.1
-
-"""
-A gene's log-base-2 fold factor between two groups of cells is significant if its absolute value is at least this. A
-[`differential_expression_graph`](@ref MetacellsGraphs.ScatterGraphs.differential_expression_graph) draws its bands
-at this fold.
-"""
-SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS::Float64 = 3
-
-"""
-The number of the strongest marker genes a graph shows when it isn't told which genes to show (see
-[`daf_get_top_marker_gene_indices`](@ref)).
-"""
-TOP_MARKERS_COUNT_FOR_GRAPHS::Int = 100
-
-"""
-The number of the genes most correlated with a gene which are offered to pick from (see
-[`daf_get_most_correlated_gene_indices`](@ref)).
-"""
-MOST_CORRELATED_GENES_COUNT_FOR_GRAPHS::Int = 200
-
-"""
-The default size (in pixels) of the points of a graph with a point per gene, when it isn't sized by data (e.g. a
-[`differential_expression_graph`](@ref MetacellsGraphs.ScatterGraphs.differential_expression_graph)). Such graphs have
-many points, so they are small.
-"""
-GENE_POINT_SIZE_FOR_GRAPHS::Int = 6
-
-"""
-The default size (in pixels) of the points of a graph with a point per metacell, when it isn't sized by data (e.g. a
-[`gene_gene_graph`](@ref MetacellsGraphs.ScatterGraphs.gene_gene_graph) of a data set without numbers of cells).
-"""
-METACELL_POINT_SIZE_FOR_GRAPHS::Int = 8
-
-"""
-The default size (in pixels) of the points of a graph with a point per block, when it isn't sized by data (e.g. a
-[`gene_gene_graph`](@ref MetacellsGraphs.ScatterGraphs.gene_gene_graph) of the blocks of a data set without numbers of
-cells).
-"""
-BLOCK_POINT_SIZE_FOR_GRAPHS::Int = 10
-
-"""
-The `hover_format` of a size (a count): a whole number.
-"""
-SIZE_HOVER_FORMAT_FOR_GRAPHS::HoverFormat = number_format(; digits = 0)
-
-"""
-The `hover_format` of a mean of sizes (e.g., the mean cells per metacell): one digit after the decimal point.
-"""
-MEAN_SIZE_HOVER_FORMAT_FOR_GRAPHS::HoverFormat = number_format(; digits = 1)
-
-"""
-The `hover_format` of an expression level shown as a fraction: 3 significant digits.
-"""
-EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS::HoverFormat = number_format(; sigdigits = 3)
-
-"""
-The `hover_format` of an expression level shown as a percent: 3 significant digits.
-"""
-EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS::HoverFormat = percent_format(; sigdigits = 3)
-
-"""
-The `hover_format` of a fold factor, shown as the ratio it stands for: 3 significant digits.
-"""
-FOLD_HOVER_FORMAT_FOR_GRAPHS::HoverFormat = number_format(; sigdigits = 3)
-
-"""
-The `hover_format` of a correlation: three digits after the decimal point, since small correlations are common.
-"""
-CORRELATION_HOVER_FORMAT_FOR_GRAPHS::HoverFormat = number_format(; digits = 3)
 
 # The keywords which every generated data source takes after its `axis`, as declarations to splice into its signature.
 # A fill replaces the default of the `entries` by `FILL_ENTRIES_KEYWORD`'s.
@@ -372,7 +238,7 @@ function define_bucket_data_sources(;  # NOT COMPILED
                 name_per_entry = daf_get_axis_entries_vector(daf; axis, entries)
                 $palette_statement
                 return @barrier begin
-                    $put_values_function(sinks, value_per_entry, name_per_entry, $(palette_values...); $(put_names...))
+                    $put_values_function(sinks, value_per_entry; name_per_entry, $(palette_values...), $(put_names...))
                 end
             end,
         )
@@ -458,113 +324,6 @@ function default_text(default::Any)::AbstractString  # ONLY SEEMS UNTESTED
     end
 end
 
-"""
-    put_size_configuration!(
-        sinks::Sinks;
-        title::Maybe{AbstractString} = nothing,
-        show_legend::Bool = true,
-        log_base::Maybe{LogBase} = Log10Base,
-    )::Nothing
-
-Show a size (a count) on a log scale of the `log_base`, regularized by 1, in the `YlOrRd_r` color scale (light yellow
-for low counts, dark red for high ones), named by the `title`. This is how every count-like quantity is shown: how many
-cells, how many metacells, how many UMIs, and the means of these. They all span orders of magnitude, which is what the
-log scale is for. The regularization gives a zero count, which is rare, a place on the scale. If the `log_base` is
-`nothing`, the scale is linear, and isn't regularized.
-
-The color scale follows the range of the data. It runs from yellow through orange to red, so even the smallest count is
-visible. A scale which starts at white would lose it against the background.
-"""
-Base.@nospecializeinfer function put_size_configuration!(
-    @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector});
-    @nospecialize(title::Maybe{AbstractString} = nothing),
-    show_legend::Bool = true,
-    @nospecialize(log_base::Maybe{LogBase} = Log10Base),
-)::Nothing
-    visit_configuration_sinks(sinks) do sink
-        return put_size_configuration!(sink; title, show_legend, log_base)
-    end
-    return nothing
-end
-
-Base.@nospecializeinfer function put_size_configuration!(
-    sizes::SizesConfiguration;
-    title::Maybe{AbstractString} = nothing,
-    show_legend::Bool = true,
-    @nospecialize(log_base::Maybe{LogBase} = Log10Base),
-)::Nothing
-    sizes.legend.show = show_legend
-    put_size_configuration!(sizes.scale; log_base)
-    if title !== nothing
-        sizes.title = title
-    end
-    return nothing
-end
-
-Base.@nospecializeinfer function put_size_configuration!(
-    axis::AxisConfiguration;
-    title::Maybe{AbstractString} = nothing,
-    show_legend::Bool = true,  # NOLINT
-    @nospecialize(log_base::Maybe{LogBase} = Log10Base),
-)::Nothing
-    put_size_configuration!(axis.scale; log_base)
-    if title !== nothing
-        axis.title = title
-    end
-    return nothing
-end
-
-Base.@nospecializeinfer function put_size_configuration!(
-    colors::ColorsConfiguration;
-    title::Maybe{AbstractString} = nothing,
-    show_legend::Bool = true,
-    @nospecialize(log_base::Maybe{LogBase} = Log10Base),
-)::Nothing
-    colors.palette = "YlOrRd_r"
-    colors.legend.show = show_legend
-    put_size_configuration!(colors.scale; log_base)
-    if title !== nothing
-        colors.title = title
-    end
-    return nothing
-end
-
-Base.@nospecializeinfer function put_size_configuration!(
-    scale::ScaleConfiguration;
-    @nospecialize(title::Maybe{AbstractString} = nothing),  # NOLINT
-    show_legend::Bool = true,  # NOLINT
-    log_base::Maybe{LogBase} = Log10Base,
-)::Nothing
-    scale.log_base = log_base
-    scale.log_regularization = log_base === nothing ? 0 : 1
-    return nothing
-end
-
-"""
-    put_fixed_size_configuration!(sinks::Sinks; size::Real)::Nothing
-
-Show every entity in the `sinks` with the same `size` (in pixels), instead of sizing each by its data. Only sizes can be
-fixed; any other sink is an error.
-"""
-Base.@nospecializeinfer function put_fixed_size_configuration!(
-    @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector});
-    @nospecialize(size::Real),
-)::Nothing
-    visit_configuration_sinks(sinks) do sink
-        return put_fixed_size_configuration!(sink; size)
-    end
-    return nothing
-end
-
-function put_fixed_size_configuration!(sizes::SizesConfiguration; size::Real)::Nothing
-    sizes.fixed = size
-    return nothing
-end
-
-Base.@nospecializeinfer function put_fixed_size_configuration!(sink::Any; @nospecialize(size::Real))::Nothing  # NOLINT
-    return throw(ArgumentError("a fixed size applies only to sizes, not to: $(typeof(sink))"))
-end
-
 # The keywords of the size bucket's get and of its `put_size_values!`, other than the ones every generated data source
 # takes.
 const SIZE_GET_KEYWORDS = (:(empty_value::Real = 1),)
@@ -639,43 +398,8 @@ Base.@nospecializeinfer function daf_fill_size!(
     value_per_entry = daf_get_size_vector(daf; axis, property, entries, via, empty_value)
     name_per_entry = daf_get_axis_entries_vector(daf; axis, entries)
     @barrier begin
-        put_size_values!(sinks, value_per_entry, name_per_entry; title, show_legend, log_base, hover_format)
+        put_size_values!(sinks, value_per_entry; name_per_entry, title, show_legend, log_base, hover_format)
     end
-    return nothing
-end
-
-"""
-    put_size_values!(
-        sinks::VectorDataSinks,
-        value_per_entry::AbstractVector{<:Real},
-        name_per_entry::AbstractVector{<:AbstractString};
-        title::Maybe{AbstractString} = nothing,
-        show_legend::Bool = true,
-        log_base::Maybe{LogBase} = Log10Base,
-        hover_format::Maybe{HoverFormat} = SIZE_HOVER_FORMAT_FOR_GRAPHS,
-    )::Nothing
-
-Put the size (count) `value_per_entry` into the `sinks`, shown by [`put_size_configuration!`](@ref), and name the
-entities after the `name_per_entry`. Every size data source ends with this. The hovers show each value by the
-`hover_format`, followed by its exponent in the `log_base` (if any), by `SomeGraphs`' `log_hover_format`.
-"""
-Base.@nospecializeinfer function put_size_values!(
-    @nospecialize(sinks::VectorDataSinks),
-    value_per_entry::AbstractVector{<:Real},
-    name_per_entry::AbstractVector{<:AbstractString};
-    title::Maybe{AbstractString} = nothing,
-    show_legend::Bool = true,
-    log_base::Maybe{LogBase} = Log10Base,
-    hover_format::Maybe{HoverFormat} = SIZE_HOVER_FORMAT_FOR_GRAPHS,
-)::Nothing
-    put_vector_data!(  # NOJET
-        sinks,
-        value_per_entry;
-        title,
-        hover_format = log_hover_format(something(hover_format, DEFAULT_HOVER_FORMAT); log_base),
-    )
-    put_size_configuration!(sinks; title, show_legend, log_base)
-    put_vector_names_data!(sinks, name_per_entry)
     return nothing
 end
 
@@ -766,7 +490,7 @@ the sinks hold, or else the whole axis.
     value_per_entry = daf_get_mean_cells_per_metacell_vector(daf; axis, entries, via)
     name_per_entry = daf_get_axis_entries_vector(daf; axis, entries)
     @barrier begin
-        put_size_values!(sinks, value_per_entry, name_per_entry; title, show_legend, log_base, hover_format)
+        put_size_values!(sinks, value_per_entry; name_per_entry, title, show_legend, log_base, hover_format)
     end
     return nothing
 end
@@ -827,7 +551,7 @@ the sinks hold, or else the whole axis.
     value_per_entry = daf_get_mean_total_UMIs_per_metacell_vector(daf; axis, entries, via)
     name_per_entry = daf_get_axis_entries_vector(daf; axis, entries)
     @barrier begin
-        put_size_values!(sinks, value_per_entry, name_per_entry; title, show_legend, log_base, hover_format)
+        put_size_values!(sinks, value_per_entry; name_per_entry, title, show_legend, log_base, hover_format)
     end
     return nothing
 end
@@ -888,7 +612,7 @@ the sinks hold, or else the whole axis.
     value_per_entry = daf_get_mean_total_UMIs_per_cell_vector(daf; axis, entries, via)
     name_per_entry = daf_get_axis_entries_vector(daf; axis, entries)
     @barrier begin
-        put_size_values!(sinks, value_per_entry, name_per_entry; title, show_legend, log_base, hover_format)
+        put_size_values!(sinks, value_per_entry; name_per_entry, title, show_legend, log_base, hover_format)
     end
     return nothing
 end
@@ -906,8 +630,8 @@ Get the UMIs of each of the `entries` of the `daf` `gene` axis, pooled over the 
 The pooled UMIs of a gene are the sum of its `UMIs` in these entries. Each of the `entries` and the `pooled_entries` is
 given by names, indices or a mask. If left out, the `entries` are the whole axis, and the `pooled_entries` are the whole
 pooled axis. For example, the genes of a
-[`differential_expression_graph`](@ref MetacellsGraphs.ScatterGraphs.differential_expression_graph) have their UMIs
-pooled over both of its groups.
+[`daf_differential_expression_graph`](@ref MetacellsGraphs.ScatterGraphs.daf_differential_expression_graph) have
+their UMIs pooled over both of its groups.
 
 Pooled over all the entries of the `pooled_axis`, this is a cached query. A repeated get of all the genes returns the
 same vector until a write changes the `UMIs`.
@@ -989,7 +713,7 @@ entities after the `entries`. If left out, the `entries` are the names the sinks
     value_per_entry = daf_get_pooled_UMIs_vector(daf; pooled_axis, pooled_entries, entries)
     name_per_entry = daf_get_axis_entries_vector(daf; axis = "gene", entries)
     @barrier begin
-        put_size_values!(sinks, value_per_entry, name_per_entry; title, show_legend, log_base, hover_format)
+        put_size_values!(sinks, value_per_entry; name_per_entry, title, show_legend, log_base, hover_format)
     end
     return nothing
 end
@@ -1053,11 +777,9 @@ end
     )::Nothing
 
 Fill the `sinks` with the expression level (linear fraction) of each of the `entries` of the `daf` `gene` axis, pooled
-over the `pooled_entries` of the `pooled_axis` (see [`daf_get_pooled_fraction_vector`](@ref)), shown by
-[`put_expression_level_configuration!`](@ref), and name the entities after the `entries`. The hovers show each value by
-the `hover_format`, followed by its exponent in the `log_base` (if any), by `SomeGraphs`' `log_hover_format`. If left
-out, the `entries` are the names the sinks hold, or else the whole axis, and the `pooled_entries` are the whole pooled
-axis.
+over the `pooled_entries` of the `pooled_axis` (see [`daf_get_pooled_fraction_vector`](@ref)), and name the entities
+after the `entries`, by [`put_expression_level_values!`](@ref). If left out, the `entries` are the names the sinks hold,
+or else the whole axis, and the `pooled_entries` are the whole pooled axis.
 """
 @documented Base.@nospecializeinfer function daf_fill_pooled_fraction!(
     @nospecialize(sinks::VectorDataSinks),
@@ -1078,22 +800,26 @@ axis.
     show_legend::Bool = true,
     @nospecialize(log_base::Maybe{LogBase} = Log10Base),
     @nospecialize(hover_format::Maybe{HoverFormat} = if percent
-        EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS
+        EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS  # ONLY SEEMS UNTESTED
     else
         EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS
     end),
 )::Nothing
     value_per_entry = daf_get_pooled_fraction_vector(daf; pooled_axis, pooled_entries, entries)
+    name_per_entry = daf_get_axis_entries_vector(daf; axis = "gene", entries)
     @barrier begin
-        put_vector_data!(
+        put_expression_level_values!(
             sinks,
             value_per_entry;
+            name_per_entry,
             title,
-            hover_format = log_hover_format(something(hover_format, DEFAULT_HOVER_FORMAT); log_base, percent),
+            gene_fraction_regularization,
+            percent,
+            show_legend,
+            log_base,
+            hover_format,
         )
     end
-    put_expression_level_configuration!(sinks; gene_fraction_regularization, percent, title, show_legend, log_base)
-    daf_fill_axis_names_data!(sinks, daf; axis = "gene", entries)
     return nothing
 end
 
@@ -1511,51 +1237,6 @@ Base.@nospecializeinfer function daf_get_boolean_vector(
 end
 
 """
-    put_boolean_configuration!(
-        sinks::Sinks;
-        title::Maybe{AbstractString} = nothing,
-        show_legend::Bool = false,
-    )::Nothing
-
-Show Boolean *string* values: `true` in black and `false` in light grey, named by the `title`. The values themselves
-are put in by [`put_vector_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_vector_data!).
-
-Black against light grey has only two values and is named by its title, so `show_legend` is off.
-"""
-Base.@nospecializeinfer function put_boolean_configuration!(
-    @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector});
-    @nospecialize(title::Maybe{AbstractString} = nothing),
-    show_legend::Bool = false,
-)::Nothing
-    visit_configuration_sinks(sinks) do sink
-        return put_boolean_configuration!(sink; title, show_legend)
-    end
-    return nothing
-end
-
-# Booleans are shown only as colors. This method ignores an axis, a scale and sizes.
-Base.@nospecializeinfer function put_boolean_configuration!(
-    @nospecialize(_sink::Union{AxisConfiguration, ScaleConfiguration, SizesConfiguration});  # NOLINT
-    @nospecialize(title::Maybe{AbstractString} = nothing),  # NOLINT
-    show_legend::Bool = false,  # NOLINT
-)::Nothing
-    return nothing
-end
-
-function put_boolean_configuration!(
-    colors::ColorsConfiguration;
-    title::Maybe{AbstractString} = nothing,
-    show_legend::Bool = false,
-)::Nothing
-    colors.palette = Dict("true" => "black", "false" => "lightgrey")
-    colors.legend.show = show_legend
-    if title !== nothing
-        colors.title = title
-    end
-    return nothing
-end
-
-"""
     daf_fill_boolean!(
         sinks::VectorDataSinks,
         daf::DafReader;
@@ -1588,41 +1269,7 @@ Fill the `sinks` with the Boolean `property` of each of the `entries` of the `da
     value_per_entry = daf_get_boolean_vector(daf; axis, property, entries, via, empty_value)
     name_per_entry = daf_get_axis_entries_vector(daf; axis, entries)
     @barrier begin
-        put_boolean_values!(sinks, value_per_entry, name_per_entry; title, show_legend)
-    end
-    return nothing
-end
-
-"""
-    put_boolean_values!(
-        sinks::VectorDataSinks,
-        value_per_entry::Union{AbstractVector{Bool}, BitVector},
-        name_per_entry::Maybe{AbstractVector{<:AbstractString}};
-        title::Maybe{AbstractString} = nothing,
-        show_legend::Bool = false,
-    )::Nothing
-
-Put the Boolean `value_per_entry` into the `sinks`, shown by [`put_boolean_configuration!`](@ref), and name the entities
-after the `name_per_entry` (unless it is `nothing`). Every Boolean data source ends with this.
-
-The values are put as the *strings* `"true"` and `"false"`. Coloring by a Boolean is coloring by two categories, and a
-categorical palette is keyed by strings. The strings are a dense vector even if `value_per_entry` is sparse, since
-`SparseArrays` doesn't support strings.
-"""
-Base.@nospecializeinfer function put_boolean_values!(
-    @nospecialize(sinks::VectorDataSinks),
-    value_per_entry::Union{AbstractVector{Bool}, BitVector},
-    name_per_entry::Maybe{AbstractVector{<:AbstractString}};
-    title::Maybe{AbstractString} = nothing,
-    show_legend::Bool = false,
-)::Nothing
-    string_per_entry = memoized(put_boolean_values!, (value_per_entry,), ()) do
-        return String[string(value) for value in value_per_entry]
-    end
-    put_vector_data!(sinks, string_per_entry::AbstractVector{String}; title)
-    put_boolean_configuration!(sinks; title, show_legend)
-    if name_per_entry !== nothing
-        put_vector_names_data!(sinks, name_per_entry)
+        put_boolean_values!(sinks, value_per_entry; name_per_entry, title, show_legend)
     end
     return nothing
 end
@@ -1702,9 +1349,8 @@ end
                                         EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS,
     )::Nothing
 
-Fill the `sinks` with the `gene` expression level (linear fraction) per each of the `entries` of some `daf` `axis`,
-shown by [`put_expression_level_configuration!`](@ref), and name the entities after the `entries`. The hovers show each
-value by the `hover_format`, followed by its exponent in the `log_base` (if any), by `SomeGraphs`' `log_hover_format`.
+Fill the `sinks` with the `gene` expression level (linear fraction) per each of the `entries` of some `daf` `axis`, and
+name the entities after the `entries`, by [`put_expression_level_values!`](@ref).
 """
 @documented Base.@nospecializeinfer function daf_fill_gene_expression!(
     @nospecialize(sinks::VectorDataSinks),
@@ -1720,18 +1366,26 @@ value by the `hover_format`, followed by its exponent in the `log_base` (if any)
     show_legend::Bool = true,
     @nospecialize(log_base::Maybe{LogBase} = Log10Base),
     hover_format::Maybe{HoverFormat} = if percent
-        EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS
+        EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS  # ONLY SEEMS UNTESTED
     else
         EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS
     end,
 )::Nothing
     expression_per_entry = daf_get_gene_expression_vector(daf; gene, axis, entries)
-    expression_hover_format = log_hover_format(something(hover_format, DEFAULT_HOVER_FORMAT); log_base, percent)
+    name_per_entry = daf_get_axis_entries_vector(daf; axis, entries)
     @barrier begin
-        put_vector_data!(sinks, expression_per_entry; title, hover_format = expression_hover_format)
+        put_expression_level_values!(
+            sinks,
+            expression_per_entry;
+            name_per_entry,
+            title,
+            gene_fraction_regularization,
+            percent,
+            show_legend,
+            log_base,
+            hover_format,
+        )
     end
-    put_expression_level_configuration!(sinks; gene_fraction_regularization, percent, title, show_legend, log_base)
-    daf_fill_axis_names_data!(sinks, daf; axis, entries)
     return nothing
 end
 
@@ -1841,7 +1495,7 @@ Base.@nospecializeinfer function daf_fill_gene_correlation!(
     value_per_entry = daf_get_gene_correlation_vector(daf; gene, axis, entries)
     name_per_entry = daf_get_axis_entries_vector(daf; axis, entries)
     @barrier begin
-        put_correlation_values!(sinks, value_per_entry, name_per_entry; title, show_legend, hover_format)
+        put_correlation_values!(sinks, value_per_entry; name_per_entry, title, show_legend, hover_format)
     end
     return nothing
 end
@@ -1926,91 +1580,6 @@ Base.@nospecializeinfer function sharpened_get_gene_correlation_change_vector(;
     end
 end
 
-"""
-    put_correlation_configuration!(
-        sinks::Sinks,
-        values::AbstractArray{<:Real};
-        title::Maybe{AbstractString} = "correlation",
-        show_legend::Bool = true,
-    )::Nothing
-
-Show a correlation (or a difference of correlations) on a linear scale, named by the `title`. The `values` are the ones
-put in by [`put_vector_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_vector_data!) or
-[`put_matrix_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_matrix_data!), and the colors follow their
-range.
-
-As colors, zero is white, negative values go towards blue and positive values towards red, each side as far as the
-values go. The range always includes zero, even when all the values are positive (or all negative), so white always
-means no correlation. Unlike a fold, the range need not be symmetric, since most correlations are positive. If all
-the values are zero, the range is -1 to 1.
-"""
-Base.@nospecializeinfer function put_correlation_configuration!(
-    @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector}),
-    @nospecialize(values::AbstractArray{<:Real});
-    @nospecialize(title::Maybe{AbstractString} = "correlation"),
-    show_legend::Bool = true,
-)::Nothing
-    visit_configuration_sinks(sinks) do sink
-        return put_correlation_configuration!(sink, values; title, show_legend)
-    end
-    return nothing
-end
-
-# Correlations are never shown as sizes, and an axis scale of correlations is linear. This method ignores sizes and a
-# scale.
-Base.@nospecializeinfer function put_correlation_configuration!(
-    @nospecialize(_sink::Union{ScaleConfiguration, SizesConfiguration}),  # NOLINT
-    @nospecialize(_values::AbstractArray{<:Real});  # NOLINT
-    @nospecialize(title::Maybe{AbstractString} = "correlation"),  # NOLINT
-    show_legend::Bool = true,  # NOLINT
-)::Nothing
-    return nothing
-end
-
-Base.@nospecializeinfer function put_correlation_configuration!(
-    axis::AxisConfiguration,
-    @nospecialize(_values::AbstractArray{<:Real});  # NOLINT
-    title::Maybe{AbstractString} = "correlation",
-    show_legend::Bool = true,  # NOLINT
-)::Nothing
-    if title !== nothing
-        axis.title = title
-    end
-    return nothing
-end
-
-function put_correlation_configuration!(
-    colors::ColorsConfiguration,
-    values::AbstractArray{<:Real};
-    title::Maybe{AbstractString} = "correlation",
-    show_legend::Bool = true,
-)::Nothing
-    minimum_value = min(0, minimum(value for value in values if isfinite(value); init = 0))  # NOLINT
-    maximum_value = max(0, maximum(value for value in values if isfinite(value); init = 0))  # NOLINT
-    if minimum_value == maximum_value
-        minimum_value = -1
-        maximum_value = 1
-    end
-
-    color_scale = Tuple{Real, AbstractString}[]
-    if minimum_value < 0
-        push!(color_scale, (minimum_value, "rgb(5,10,172)"))
-    end
-    push!(color_scale, (0, "rgb(255,255,255)"))
-    if maximum_value > 0
-        push!(color_scale, (maximum_value, "rgb(178,10,28)"))
-    end
-
-    colors.palette = color_scale
-    colors.scale.minimum = minimum_value
-    colors.scale.maximum = maximum_value
-    colors.legend.show = show_legend
-    if title !== nothing
-        colors.title = title
-    end
-    return nothing
-end
-
 # The keywords of the correlation bucket's get and of its `put_correlation_values!`, other than the ones every
 # generated data source takes.
 const CORRELATION_GET_KEYWORDS = (:(empty_value::Real = 0),)
@@ -2077,36 +1646,8 @@ Base.@nospecializeinfer function daf_fill_correlation!(
     value_per_entry = daf_get_correlation_vector(daf; axis, property, entries, via, empty_value)
     name_per_entry = daf_get_axis_entries_vector(daf; axis, entries)
     @barrier begin
-        put_correlation_values!(sinks, value_per_entry, name_per_entry; title, show_legend, hover_format)
+        put_correlation_values!(sinks, value_per_entry; name_per_entry, title, show_legend, hover_format)
     end
-    return nothing
-end
-
-"""
-    put_correlation_values!(
-        sinks::VectorDataSinks,
-        value_per_entry::AbstractVector{<:Real},
-        name_per_entry::AbstractVector{<:AbstractString};
-        title::Maybe{AbstractString} = nothing,
-        show_legend::Bool = true,
-        hover_format::Maybe{HoverFormat} = CORRELATION_HOVER_FORMAT_FOR_GRAPHS,
-    )::Nothing
-
-Put the correlation `value_per_entry` into the `sinks`, shown by [`put_correlation_configuration!`](@ref), and name the
-entities after the `name_per_entry`. Every correlation data source ends with this. The hovers show each value by the
-`hover_format`.
-"""
-Base.@nospecializeinfer function put_correlation_values!(
-    @nospecialize(sinks::VectorDataSinks),
-    value_per_entry::AbstractVector{<:Real},
-    name_per_entry::AbstractVector{<:AbstractString};
-    title::Maybe{AbstractString} = nothing,
-    show_legend::Bool = true,
-    hover_format::Maybe{HoverFormat} = CORRELATION_HOVER_FORMAT_FOR_GRAPHS,
-)::Nothing
-    put_vector_data!(sinks, value_per_entry; title, hover_format)
-    put_correlation_configuration!(sinks, value_per_entry; title, show_legend)
-    put_vector_names_data!(sinks, name_per_entry)
     return nothing
 end
 
@@ -2172,7 +1713,7 @@ Base.@nospecializeinfer function sharpened_fill_gene_correlation_change!(
     value_per_entry = sharpened_get_gene_correlation_change_vector(; daf, base_daf, gene, axis, base_axis, entries)
     name_per_entry = daf_get_axis_entries_vector(daf; axis, entries)
     @barrier begin
-        put_correlation_values!(sinks, value_per_entry, name_per_entry; title, show_legend, hover_format)
+        put_correlation_values!(sinks, value_per_entry; name_per_entry, title, show_legend, hover_format)
     end
     return nothing
 end
@@ -2223,17 +1764,24 @@ else all the genes, and the `entries` are the names the sinks hold, or else the 
     show_legend::Bool = true,
     @nospecialize(log_base::Maybe{LogBase} = Log10Base),
     hover_format::Maybe{HoverFormat} = if percent
-        EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS
+        EXPRESSION_LEVEL_PERCENT_HOVER_FORMAT_FOR_GRAPHS  # ONLY SEEMS UNTESTED
     else
         EXPRESSION_LEVEL_HOVER_FORMAT_FOR_GRAPHS
     end,
 )::Nothing
     expression_per_gene_per_entry = daf_get_genes_expression_matrix(daf; genes, axis, entries)
-    expression_hover_format = log_hover_format(something(hover_format, DEFAULT_HOVER_FORMAT); log_base, percent)
     @barrier begin
-        put_matrix_data!(sinks, expression_per_gene_per_entry; title, hover_format = expression_hover_format)
+        put_expression_level_matrix_values!(
+            sinks,
+            expression_per_gene_per_entry;
+            title,
+            gene_fraction_regularization,
+            percent,
+            show_legend,
+            log_base,
+            hover_format,
+        )
     end
-    put_expression_level_configuration!(sinks; gene_fraction_regularization, percent, title, show_legend, log_base)
     daf_fill_axes_names_data!(
         sinks,
         daf;
@@ -2274,162 +1822,6 @@ Base.@nospecializeinfer function daf_get_genes_expression_matrix(
 end
 
 """
-    put_expression_level_configuration!(
-        sinks::Sinks;
-        gene_fraction_regularization::Real = $(GENE_FRACTION_REGULARIZATION_FOR_GRAPHS),
-        percent::Bool = true,
-        title::Maybe{AbstractString} = percent ? "percent" : "fraction",
-        show_legend::Bool = true,
-        log_base::Maybe{LogBase} = Log10Base,
-    )::Nothing
-
-Show an expression level (the fraction of the UMIs of a gene, or of a gene module) on a log scale of the `log_base`,
-regularized by `gene_fraction_regularization`, named by the `title`. If the `log_base` is `nothing`, the scale is
-linear, and isn't regularized. The expression levels themselves are put in by
-[`put_vector_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_vector_data!) or
-[`put_matrix_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_matrix_data!).
-
-If `percent`, the fractions are shown as percents. The regularization still applies to the fractions. Unless the
-`log_base` is `Log2Base`, the tick labels then have 3 digits after the decimal point (on a log scale, only the powers of
-10, e.g. `0.010%`).
-
-As colors, the expression levels are shown in the `WtYlOrRdDm` color scale, which starts at zero. Zero expression is
-common, and is white, so any expression above it shows a color.
-
-The `show_legend` applies where the expression levels are the colors. An axis is read off its own ticks and ignores it.
-"""
-Base.@nospecializeinfer function put_expression_level_configuration!(
-    @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector});
-    gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
-    percent::Bool = true,
-    @nospecialize(title::Maybe{AbstractString} = percent ? "percent" : "fraction"),
-    show_legend::Bool = true,
-    @nospecialize(log_base::Maybe{LogBase} = Log10Base),
-)::Nothing
-    @assert gene_fraction_regularization >= 0
-    visit_configuration_sinks(sinks) do sink
-        return put_expression_level_configuration!(
-            sink;
-            gene_fraction_regularization,
-            percent,
-            title,
-            show_legend,
-            log_base,
-        )
-    end
-    return nothing
-end
-
-# Expression levels are never shown as sizes. This method ignores sizes.
-Base.@nospecializeinfer function put_expression_level_configuration!(
-    ::SizesConfiguration;
-    @nospecialize(gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS),  # NOLINT
-    percent::Bool = true,
-    @nospecialize(title::Maybe{AbstractString} = percent ? "percent" : "fraction"),  # NOLINT
-    show_legend::Bool = true,  # NOLINT
-    @nospecialize(log_base::Maybe{LogBase} = Log10Base),  # NOLINT
-)::Nothing
-    return nothing
-end
-
-Base.@nospecializeinfer function put_expression_level_configuration!(
-    axis::AxisConfiguration;
-    @nospecialize(gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS),
-    percent::Bool = true,
-    title::Maybe{AbstractString} = percent ? "percent" : "fraction",
-    show_legend::Bool = true,  # NOLINT
-    @nospecialize(log_base::Maybe{LogBase} = Log10Base),
-)::Nothing
-    put_expression_level_configuration!(axis.scale; gene_fraction_regularization, percent, log_base)
-    if title !== nothing
-        axis.title = title
-    end
-    return nothing
-end
-
-Base.@nospecializeinfer function put_expression_level_configuration!(
-    colors::ColorsConfiguration;
-    @nospecialize(gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS),
-    percent::Bool = true,
-    title::Maybe{AbstractString} = percent ? "percent" : "fraction",
-    show_legend::Bool = true,
-    @nospecialize(log_base::Maybe{LogBase} = Log10Base),
-)::Nothing
-    put_expression_level_configuration!(colors.scale; gene_fraction_regularization, percent, log_base)
-    colors.palette = "WtYlOrRdDm"
-    colors.scale.minimum = 0
-    colors.legend.show = show_legend
-    if title !== nothing
-        colors.title = title
-    end
-    return nothing
-end
-
-Base.@nospecializeinfer function put_expression_level_configuration!(
-    scale::ScaleConfiguration;
-    gene_fraction_regularization::Real = GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
-    percent::Bool = true,
-    @nospecialize(title::Maybe{AbstractString} = nothing),  # NOLINT
-    show_legend::Bool = true,  # NOLINT
-    log_base::Maybe{LogBase} = Log10Base,
-)::Nothing
-    scale.log_base = log_base
-    scale.log_regularization = log_base === nothing ? 0 : gene_fraction_regularization
-    scale.percent = percent
-    # The regularization puts the bottom of a percents log scale at 0.001%, so 3 digits label its powers of 10 alike.
-    # The ticks of a log2 scale are powers of 2, which these digits don't apply to.
-    scale.ticks_digits = percent && log_base !== Log2Base ? 3 : nothing
-    return nothing
-end
-
-"""
-    put_umap_data!(
-        sinks::VectorDataSinks,
-        coordinate_per_entry::AbstractVector{<:AbstractFloat};
-        title::Maybe{AbstractString} = nothing,
-    )::Nothing
-
-Put a UMAP `coordinate_per_entry` into the `sinks`, as the values of a role.
-"""
-Base.@nospecializeinfer function put_umap_data!(
-    @nospecialize(sinks::Union{AnyContainer, ConfigurationLeaf, Tuple, AbstractVector}),
-    @nospecialize(coordinate_per_entry::AbstractVector{<:AbstractFloat});
-    @nospecialize(title::Maybe{AbstractString} = nothing),
-)::Nothing
-    visit_data_sinks(sinks) do sink
-        return put_umap_data!(sink, coordinate_per_entry; title)
-    end
-    return nothing
-end
-
-Base.@nospecializeinfer function put_umap_data!(
-    values::Union{VectorTitledData, VectorOnlyData},
-    coordinate_per_entry::AbstractVector{<:AbstractFloat};
-    @nospecialize(title::Maybe{AbstractString} = nothing),  # NOLINT
-)::Nothing
-    values.vector = coordinate_per_entry
-    return nothing
-end
-
-# A UMAP coordinate is the arbitrary output of the projection, so there is nothing worth saying about one in a hover.
-# It is not something a heatmap side is arranged by, either.
-Base.@nospecializeinfer function put_umap_data!(
-    @nospecialize(_sink::Union{VectorEntitiesData, ArrangementData}),  # NOLINT
-    @nospecialize(_coordinate_per_entry::AbstractVector{<:AbstractFloat});  # NOLINT
-    @nospecialize(title::Maybe{AbstractString} = nothing),  # NOLINT
-)::Nothing
-    return nothing
-end
-
-Base.@nospecializeinfer function put_umap_data!(
-    @nospecialize(leaf::MatrixDataLeaf),
-    @nospecialize(_coordinate_per_entry::AbstractVector{<:AbstractFloat});  # NOLINT
-    @nospecialize(title::Maybe{AbstractString} = nothing),  # NOLINT
-)::Nothing
-    return throw(matrix_sink_error(leaf))
-end
-
-"""
     daf_fill_umap!(
         sinks::VectorDataSinks,
         daf::DafReader;
@@ -2439,9 +1831,9 @@ end
         title::Maybe{AbstractString} = "umap_\$(coordinate)",
     )::Nothing
 
-Fill the `sinks` with the UMAP `coordinate` per each of the `entries` of some `daf` `axis`, shown without ticks or a
-grid, and name the entities after the `entries`. If left out, the `entries` are the names the sinks hold, or else the
-whole axis.
+Fill the `sinks` with the UMAP `coordinate` per each of the `entries` of some `daf` `axis`, and name the entities after
+the `entries`, by [`put_coordinates_values!`](@ref). If left out, the `entries` are the names the sinks hold, or else
+the whole axis.
 """
 Base.@nospecializeinfer function daf_fill_umap!(
     @nospecialize(sinks::VectorDataSinks),
@@ -2454,11 +1846,10 @@ Base.@nospecializeinfer function daf_fill_umap!(
     @nospecialize(title::Maybe{AbstractString} = "umap_$(coordinate)"),
 )::Nothing
     umap_per_entry = daf_get_umap_vector(daf; coordinate, axis, entries)
+    name_per_entry = daf_get_axis_entries_vector(daf; axis, entries)
     @barrier begin
-        put_umap_data!(sinks, umap_per_entry; title)
+        put_coordinates_values!(sinks, umap_per_entry; name_per_entry, title)
     end
-    put_coordinates_configuration!(sinks; title)
-    daf_fill_axis_names_data!(sinks, daf; axis, entries)
     return nothing
 end
 
@@ -2483,40 +1874,6 @@ Base.@nospecializeinfer function daf_get_umap_vector(
 end
 
 """
-    put_coordinates_configuration!(sinks::Sinks; title::Maybe{AbstractString} = nothing)::Nothing
-
-Show the coordinates of an embedding (e.g. a UMAP) without an axis line, ticks or a grid, named by the `title`. Only
-which points are near which other points means anything, so the values themselves are not worth labelling.
-"""
-Base.@nospecializeinfer function put_coordinates_configuration!(
-    @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector});
-    @nospecialize(title::Maybe{AbstractString} = nothing),
-)::Nothing
-    visit_configuration_sinks(sinks) do sink
-        return put_coordinates_configuration!(sink; title)
-    end
-    return nothing
-end
-
-# Coordinates are shown only along an axis. This method ignores a scale, colors and sizes.
-Base.@nospecializeinfer function put_coordinates_configuration!(
-    @nospecialize(_sink::Union{ScaleConfiguration, ColorsConfiguration, SizesConfiguration});  # NOLINT
-    @nospecialize(title::Maybe{AbstractString} = nothing),  # NOLINT
-)::Nothing
-    return nothing
-end
-
-function put_coordinates_configuration!(axis::AxisConfiguration; title::Maybe{AbstractString} = nothing)::Nothing
-    if title !== nothing
-        axis.title = title
-    end
-    axis.position = EdgePosition
-    axis.show_ticks = false
-    axis.show_grid = false
-    return nothing
-end
-
-"""
     daf_fill_genes_fold_matrix!(
         sinks::MatrixDataSinks,
         daf::DafReader;
@@ -2531,14 +1888,12 @@ end
         hover_format::Maybe{HoverFormat} = FOLD_HOVER_FORMAT_FOR_GRAPHS,
     )::Nothing
 
-Fill the `sinks` with the `genes` fold (log base-2 minus the median) per each of the `entries` of some `daf` `axis`,
-shown by [`put_fold_configuration!`](@ref), and name the rows and the columns. The `genes` are the rows and the
-`entries` are the columns. This is based on the `log_linear_fraction` per gene per `axis`, which is already a log, so
-there's no regularization to apply here. The folds are pruned by the `significant_fold` and the `minimal_fold` (see
-[`daf_get_genes_fold_matrix`](@ref)). The values are the ratios the folds stand for (2 to the power of the fold), so the
-color scale labels them as log2 scales are. The hovers show each ratio by the `hover_format`, followed by its fold (its
-log2 exponent), by `SomeGraphs`' `log_hover_format`. If left out, the `genes` are the row names the sinks hold, or else
-all the genes, and the `entries` are the names the sinks hold, or else the whole axis.
+Fill the `sinks` with the `genes` fold (log base-2 minus the median) per each of the `entries` of some `daf` `axis`, by
+[`put_fold_matrix_values!`](@ref), and name the rows and the columns. The `genes` are the rows and the `entries` are the
+columns. This is based on the `log_linear_fraction` per gene per `axis`, which is already a log, so there's no
+regularization to apply here. The folds are pruned by the `significant_fold` and the `minimal_fold` (see
+[`daf_get_genes_fold_matrix`](@ref)). If left out, the `genes` are the row names the sinks hold, or else all the genes,
+and the `entries` are the names the sinks hold, or else the whole axis.
 """
 Base.@nospecializeinfer function daf_fill_genes_fold_matrix!(
     @nospecialize(sinks::MatrixDataSinks),
@@ -2566,23 +1921,9 @@ Base.@nospecializeinfer function daf_fill_genes_fold_matrix!(
     hover_format::Maybe{HoverFormat} = FOLD_HOVER_FORMAT_FOR_GRAPHS,
 )::Nothing
     fold_per_gene_per_entry = daf_get_genes_fold_matrix(daf; genes, axis, entries, significant_fold, minimal_fold)
-    fold_hover_format = log_hover_format(something(hover_format, DEFAULT_HOVER_FORMAT); log_base = Log2Base)
     @barrier begin
-        ratio_per_gene_per_entry = memoized(daf_fill_genes_fold_matrix!, (fold_per_gene_per_entry,), ()) do
-            # A ratio is never 0, so it is dense even when the folds are sparse.
-            dense_ratio_per_gene_per_entry =
-                Matrix{eltype(fold_per_gene_per_entry)}(undef, size(fold_per_gene_per_entry))
-            dense_ratio_per_gene_per_entry .= 2 .^ fold_per_gene_per_entry
-            return dense_ratio_per_gene_per_entry
-        end
-        put_matrix_data!(
-            sinks,
-            ratio_per_gene_per_entry::AbstractMatrix{eltype(fold_per_gene_per_entry)};
-            title,
-            hover_format = fold_hover_format,
-        )
+        put_fold_matrix_values!(sinks, fold_per_gene_per_entry; title, max_fold, show_legend, hover_format)
     end
-    put_fold_configuration!(sinks; max_fold, title, show_legend)
     daf_fill_axes_names_data!(
         sinks,
         daf;
@@ -2688,7 +2029,7 @@ end
 Get whether each of the `genes` has a fold (see [`daf_get_genes_fold_matrix`](@ref)) whose absolute value is at least
 the `significant_fold`, in any of the `entries` of the `daf` `axis`. This is a mask of the rows of the genes' fold
 matrix, which hides the genes with nothing to show. It is an error if no gene has such a fold, since the mask would then
-hide every row.
+hide every row, and if the `significant_fold` is negative.
 
 The `minimal_fold` doesn't change the mask. It is given so the get asks for the same folds as a fill of the matrix
 with the same keywords, and so shares their cached query. If left out, the `genes` are all the genes, and the `entries`
@@ -2702,6 +2043,9 @@ Base.@nospecializeinfer function daf_get_is_significant_gene_vector(
     significant_fold::Real = SIGNIFICANT_FOLD_FROM_MEDIAN_FOR_GRAPHS,
     minimal_fold::Real = MINIMAL_FOLD_FROM_MEDIAN_FOR_GRAPHS,
 )::AbstractVector{Bool}
+    if significant_fold < 0
+        throw(ArgumentError("negative significant_fold: $(significant_fold)"))
+    end
     fold_per_gene_per_entry = daf_get_genes_fold_matrix(daf; genes, axis, entries, significant_fold, minimal_fold)
     return (@barrier begin
         is_significant_per_gene = is_nonzero_per_row(fold_per_gene_per_entry)
@@ -2722,61 +2066,6 @@ function is_nonzero_per_row(fold_per_row_per_column::AbstractMatrix)::AbstractVe
         return vec(any(!=(0), fold_per_row_per_column; dims = 2))
     end
     return is_nonzero_per_matrix_row::AbstractVector{Bool}
-end
-
-"""
-    put_fold_configuration!(
-        sinks::Sinks;
-        max_fold::Real = MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS,
-        title::Maybe{AbstractString} = "fold from median",
-        show_legend::Bool = true,
-    )::Nothing
-
-Show a fold (the log base 2 of a ratio, e.g. of a gene's expression to its median) in the range -`max_fold` (blue) to
-0 (white) to +`max_fold` (red), named by the `title`, and include it in the legend if `show_legend`. The values are
-the ratios (2 to the power of the folds), on a log base 2 scale, so it labels them as log2 scales are. They are put in
-by [`put_vector_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_vector_data!) or
-[`put_matrix_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_matrix_data!).
-"""
-Base.@nospecializeinfer function put_fold_configuration!(
-    @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector});
-    max_fold::Real = MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS,
-    @nospecialize(title::Maybe{AbstractString} = "fold from median"),
-    show_legend::Bool = true,
-)::Nothing
-    @assert max_fold > 0
-    visit_configuration_sinks(sinks) do sink
-        return put_fold_configuration!(sink; max_fold, title, show_legend)
-    end
-    return nothing
-end
-
-# Folds are shown only as colors. This method ignores an axis, a scale and sizes.
-Base.@nospecializeinfer function put_fold_configuration!(
-    @nospecialize(_sink::Union{AxisConfiguration, ScaleConfiguration, SizesConfiguration});  # NOLINT
-    @nospecialize(max_fold::Real = MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS),  # NOLINT
-    @nospecialize(title::Maybe{AbstractString} = "fold from median"),  # NOLINT
-    show_legend::Bool = true,  # NOLINT
-)::Nothing
-    return nothing
-end
-
-function put_fold_configuration!(
-    colors::ColorsConfiguration;
-    max_fold::Real = MAX_FOLD_FROM_MEDIAN_FOR_GRAPHS,
-    title::Maybe{AbstractString} = "fold from median",
-    show_legend::Bool = true,
-)::Nothing
-    colors.palette = "BuWtRd"
-    colors.legend.show = show_legend
-    colors.scale.log_base = Log2Base
-    colors.scale.log_regularization = 0
-    colors.scale.minimum = 2.0^-max_fold
-    colors.scale.maximum = 2.0^max_fold
-    if title !== nothing
-        colors.title = title
-    end
-    return nothing
 end
 
 """
@@ -2941,6 +2230,144 @@ all the genes, not only the `genes`.
         q_value = q_value_per_gene[gene_indices],
         is_lateral = is_lateral_per_gene[gene_indices],
     )
+end
+
+"""
+    de_report_get_significance_vector(
+        report::DataFrame;
+        max_q_value::Real = 0.05,
+        significant_fold::Maybe{Real} = $(SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS),
+    )::AbstractVector{<:AbstractString}
+
+Get the significance of each gene of a differential expression `report` (see
+[`daf_get_differential_expression_report`](@ref)). A gene is significant if its q value is below the `max_q_value` and
+the absolute value of its fold is at least the `significant_fold` (log base 2), or by its q value alone if the
+`significant_fold` is `nothing`. A gene which isn't significant is `not significant`. A significant gene is
+`significant (lateral)` if it is lateral, and `significant (pertinent)` otherwise. If none of the genes is lateral, the
+significant genes are just `significant`.
+
+It is an error if the `max_q_value` isn't positive, or if the `significant_fold` is negative.
+"""
+Base.@nospecializeinfer function de_report_get_significance_vector(
+    @nospecialize(report::DataFrame);
+    @nospecialize(max_q_value::Real = 0.05),
+    @nospecialize(significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS),
+)::AbstractVector{<:AbstractString}
+    check_significance_rule(max_q_value, significant_fold)
+    return significance_per_gene(
+        report[!, "fold"],
+        report[!, "q_value"],
+        report[!, "is_lateral"],
+        Float64(max_q_value),
+        significant_fold === nothing ? nothing : Float64(significant_fold),
+    )
+end
+
+"""
+    de_report_get_fold_rank_vector(
+        report::DataFrame;
+        max_q_value::Real = 0.05,
+        significant_fold::Maybe{Real} = $(SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS),
+    )::AbstractVector{<:Integer}
+
+Get the fold rank of each gene of a differential expression `report` (see
+[`daf_get_differential_expression_report`](@ref)): its position among the significant genes sorted by their folds,
+counted from the nearer end, so the genes with the lowest and the highest folds are both 1. A gene which isn't
+significant (see [`de_report_get_significance_vector`](@ref)) is 0. Genes of equal folds keep their order in the report.
+
+It is an error if the `max_q_value` isn't positive, or if the `significant_fold` is negative.
+"""
+Base.@nospecializeinfer function de_report_get_fold_rank_vector(
+    @nospecialize(report::DataFrame);
+    @nospecialize(max_q_value::Real = 0.05),
+    @nospecialize(significant_fold::Maybe{Real} = SIGNIFICANT_FOLD_BETWEEN_GROUPS_FOR_GRAPHS),
+)::AbstractVector{<:Integer}
+    check_significance_rule(max_q_value, significant_fold)
+    return fold_rank_per_gene(
+        report[!, "fold"],
+        report[!, "q_value"],
+        Float64(max_q_value),
+        significant_fold === nothing ? nothing : Float64(significant_fold),
+    )
+end
+
+# Refuse a significance rule whose `max_q_value` isn't positive, or whose `significant_fold` is negative.
+Base.@nospecializeinfer function check_significance_rule(
+    @nospecialize(max_q_value::Real),
+    @nospecialize(significant_fold::Maybe{Real}),
+)::Nothing
+    if max_q_value <= 0
+        throw(ArgumentError("non-positive max_q_value: $(max_q_value)"))
+    end
+    if significant_fold !== nothing && significant_fold < 0
+        throw(ArgumentError("negative significant_fold: $(significant_fold)"))
+    end
+    return nothing
+end
+
+# Whether each gene of a differential expression report is significant (see `de_report_get_significance_vector`).
+function is_significant_per_gene(
+    fold_per_gene::AbstractVector{<:Real},
+    q_value_per_gene::AbstractVector{<:Real},
+    max_q_value::Float64,
+    significant_fold::Maybe{Float64},
+)::AbstractVector{Bool}
+    if significant_fold === nothing
+        return q_value_per_gene .< max_q_value
+    else
+        return (q_value_per_gene .< max_q_value) .& (abs.(fold_per_gene) .>= significant_fold)
+    end
+end
+
+# The significance of each gene of a differential expression report (see `de_report_get_significance_vector`). The
+# same columns give the same read-only vector.
+function significance_per_gene(
+    fold_per_gene::AbstractVector{<:Real},
+    q_value_per_gene::AbstractVector{<:Real},
+    is_lateral_per_gene::AbstractVector{Bool},
+    max_q_value::Float64,
+    significant_fold::Maybe{Float64},
+)::AbstractVector{<:AbstractString}
+    inputs = (fold_per_gene, q_value_per_gene, is_lateral_per_gene)
+    significance_per_report_gene = memoized(significance_per_gene, inputs, (max_q_value, significant_fold)) do
+        is_significant_per_report_gene =
+            is_significant_per_gene(fold_per_gene, q_value_per_gene, max_q_value, significant_fold)
+        pertinent = any(is_lateral_per_gene) ? "significant (pertinent)" : "significant"
+        return String[
+            if !is_significant
+                "not significant"
+            elseif is_lateral
+                "significant (lateral)"
+            else
+                pertinent
+            end for (is_significant, is_lateral) in zip(is_significant_per_report_gene, is_lateral_per_gene)
+        ]
+    end
+    return significance_per_report_gene::AbstractVector{<:AbstractString}
+end
+
+# The fold rank of each gene of a differential expression report (see `de_report_get_fold_rank_vector`). The same
+# columns give the same read-only vector. The ranks are `Int32`, as the template's integers are, so a constructor takes
+# them as they are, rather than a copy.
+function fold_rank_per_gene(
+    fold_per_gene::AbstractVector{<:Real},
+    q_value_per_gene::AbstractVector{<:Real},
+    max_q_value::Float64,
+    significant_fold::Maybe{Float64},
+)::AbstractVector{<:Integer}
+    inputs = (fold_per_gene, q_value_per_gene)
+    fold_rank_per_report_gene = memoized(fold_rank_per_gene, inputs, (max_q_value, significant_fold)) do
+        significant_indices =
+            findall(is_significant_per_gene(fold_per_gene, q_value_per_gene, max_q_value, significant_fold))
+        n_significant = length(significant_indices)
+        fold_order = sortperm(fold_per_gene[significant_indices]; alg = MergeSort)
+        rank_per_report_gene = zeros(Int32, length(fold_per_gene))
+        for (position, order_index) in enumerate(fold_order)
+            rank_per_report_gene[significant_indices[order_index]] = min(position, n_significant - position + 1)
+        end
+        return rank_per_report_gene
+    end
+    return fold_rank_per_report_gene::AbstractVector{<:Integer}
 end
 
 # The indices of the `entries` among the `names`, given by their names, their indices or a mask, as a vector of
@@ -3344,7 +2771,7 @@ Base.@nospecializeinfer function gene_report_fill_column_boolean_annotation!(
 )::Nothing
     value_per_row = gene_report_get_column_vector(frame; column)
     @barrier begin
-        put_boolean_values!(sinks, value_per_row, nothing; title, show_legend)
+        put_boolean_values!(sinks, value_per_row; title, show_legend)
     end
     return nothing
 end
@@ -3468,60 +2895,6 @@ Base.@nospecializeinfer function put_hovers_data!(
     @nospecialize(_hover_per_entry::AbstractVector{<:AbstractString}),  # NOLINT
 )::Nothing
     return throw(matrix_sink_error(leaf))
-end
-
-"""
-    put_category_configuration!(
-        sinks::Sinks,
-        palette::Palette;
-        title::Maybe{AbstractString} = nothing,
-        show_legend::Bool = true,
-    )::Nothing
-
-Show the values of a category (e.g. types or blocks) of the `sinks` using the `palette`, named by the `title`. The
-values themselves are put in by [`put_vector_data!`](@extref SomeGraphs SomeGraphs.SomeGraphsSchema.put_vector_data!).
-
-The palette is required, and covers every value, including the empty one of entries with no value. Where it comes from
-is up to the data source. For example, [`daf_get_category_colors`](@ref) uses the colors given by the repository, or
-computes them.
-
-A color says nothing without a legend to read it by, so `show_legend` is on. Turn it off for a category with too many
-values to list, or for an annotation of a graph whose colors already name the same values.
-"""
-Base.@nospecializeinfer function put_category_configuration!(
-    @nospecialize(sinks::Union{AnyContainer, DataLeaf, Tuple, AbstractVector}),
-    @nospecialize(palette::Palette);
-    @nospecialize(title::Maybe{AbstractString} = nothing),
-    show_legend::Bool = true,
-)::Nothing
-    visit_configuration_sinks(sinks) do sink
-        return put_category_configuration!(sink, palette; title, show_legend)
-    end
-    return nothing
-end
-
-# Categories are shown only as colors. This method ignores an axis, a scale and sizes.
-Base.@nospecializeinfer function put_category_configuration!(
-    @nospecialize(_sink::Union{AxisConfiguration, ScaleConfiguration, SizesConfiguration}),  # NOLINT
-    @nospecialize(_palette::Palette);  # NOLINT
-    @nospecialize(title::Maybe{AbstractString} = nothing),  # NOLINT
-    show_legend::Bool = true,  # NOLINT
-)::Nothing
-    return nothing
-end
-
-function put_category_configuration!(
-    colors::ColorsConfiguration,
-    palette::Palette;
-    title::Maybe{AbstractString} = nothing,
-    show_legend::Bool = true,
-)::Nothing
-    colors.palette = palette
-    colors.legend.show = show_legend
-    if title !== nothing
-        colors.title = title
-    end
-    return nothing
 end
 
 """
@@ -3688,35 +3061,8 @@ Fill the `sinks` with the category `property` of each of the `entries` of the `d
     name_per_entry = daf_get_axis_entries_vector(daf; axis, entries)
     palette = daf_get_category_colors(daf; axis = colors_axis, empty_value, empty_color)
     @barrier begin
-        put_category_values!(sinks, value_per_entry, name_per_entry, palette; title, show_legend)
+        put_category_values!(sinks, value_per_entry; palette, name_per_entry, title, show_legend)
     end
-    return nothing
-end
-
-"""
-    put_category_values!(
-        sinks::VectorDataSinks,
-        value_per_entry::AbstractVector{<:AbstractString},
-        name_per_entry::AbstractVector{<:AbstractString},
-        palette::Palette;
-        title::Maybe{AbstractString} = nothing,
-        show_legend::Bool = true,
-    )::Nothing
-
-Put the category `value_per_entry` into the `sinks`, shown by [`put_category_configuration!`](@ref) using the
-`palette`, and name the entities after the `name_per_entry`. Every category data source ends with this.
-"""
-Base.@nospecializeinfer function put_category_values!(
-    @nospecialize(sinks::VectorDataSinks),
-    value_per_entry::AbstractVector{<:AbstractString},
-    name_per_entry::AbstractVector{<:AbstractString},
-    palette::Palette;
-    title::Maybe{AbstractString} = nothing,
-    show_legend::Bool = true,
-)::Nothing
-    put_vector_data!(sinks, value_per_entry; title)
-    put_category_configuration!(sinks, palette; title, show_legend)
-    put_vector_names_data!(sinks, name_per_entry)
     return nothing
 end
 
@@ -4087,7 +3433,7 @@ names the sinks hold, or else the whole axis.
     palette =
         daf_get_focused_type_colors(daf; type_axis, group_axis, group, color_other_groups, empty_value, empty_color)
     @barrier begin
-        put_category_values!(sinks, value_per_entry, name_per_entry, palette; title, show_legend)
+        put_category_values!(sinks, value_per_entry; palette, name_per_entry, title, show_legend)
     end
     return nothing
 end
@@ -4623,10 +3969,6 @@ end
 function read_only_result(result::DataFrame)::DataFrame
     columns = AbstractVector[read_only_result(column) for column in eachcol(result)]
     return DataFrame(columns, names(result); copycols = false)
-end
-
-function read_only_result(result::Tuple)::Tuple
-    return map(read_only_result, result)
 end
 
 # The names of the gets and fills without their kind prefixes. Callers which use them keep working.

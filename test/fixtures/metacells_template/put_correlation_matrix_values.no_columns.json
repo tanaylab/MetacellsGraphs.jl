@@ -1,0 +1,76 @@
+{
+  "inputs": {
+    "graph": {
+      "kind": "HeatmapGraph",
+      "data": {
+        "kind": "HeatmapGraphData",
+        "figure_title": null,
+        "entries": {
+          "matrix": null,
+          "title": null
+        },
+        "cells": {
+          "hover_lines": []
+        },
+        "rows": {
+          "entities": {
+            "names": null,
+            "hover_lines": [],
+            "mask": null,
+            "order": null
+          },
+          "arrangement": {
+            "hclust": null,
+            "groups": {
+              "vector": null
+            },
+            "subgroups": {
+              "vector": null
+            },
+            "order_by": {
+              "vector": null
+            },
+            "arrange_by": null
+          },
+          "annotations": [],
+          "annotations_order": null
+        },
+        "columns": {
+          "entities": {
+            "names": null,
+            "hover_lines": [],
+            "mask": null,
+            "order": null
+          },
+          "arrangement": {
+            "hclust": null,
+            "groups": {
+              "vector": null
+            },
+            "subgroups": {
+              "vector": null
+            },
+            "order_by": {
+              "vector": null
+            },
+            "arrange_by": null
+          },
+          "annotations": [],
+          "annotations_order": null
+        }
+      }
+    },
+    "function": "put_correlation_matrix_values",
+    "sinks": {
+      "view": "entries"
+    },
+    "arguments": {
+      "value_per_row_per_column": [
+        [0.5, -0.25, 1],
+        [0, 0.75, -1]
+      ],
+      "name_per_row": ["g1", "g2"]
+    }
+  },
+  "error": "invalid"
+}

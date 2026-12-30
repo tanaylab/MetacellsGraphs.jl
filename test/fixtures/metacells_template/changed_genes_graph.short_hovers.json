@@ -1,0 +1,17 @@
+{
+  "inputs": {
+    "function": "changed_genes_graph",
+    "arguments": {
+      "name_per_entry": ["m1", "m2", "m3"],
+      "degraded_value_per_entry": [0.125, 0.25, 0.0625],
+      "improved_value_per_entry": [0.25, 0.25, 0.5],
+      "degraded_regulators_hover_per_entry": [
+        "degraded cells in module with r1: 12.5%",
+        "",
+        ""
+      ],
+      "improved_regulators_hover_per_entry": ["", ""]
+    }
+  },
+  "error": "invalid"
+}

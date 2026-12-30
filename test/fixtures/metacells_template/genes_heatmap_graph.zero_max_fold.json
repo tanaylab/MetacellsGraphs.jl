@@ -1,0 +1,15 @@
+{
+  "inputs": {
+    "function": "genes_heatmap_graph",
+    "arguments": {
+      "name_per_row": ["g1", "g2"],
+      "name_per_column": ["m1", "m2", "m3"],
+      "fold_per_row_per_column": [
+        [1, -1, 0],
+        [2, 0, -2]
+      ],
+      "max_fold": 0
+    }
+  },
+  "error": "invalid"
+}

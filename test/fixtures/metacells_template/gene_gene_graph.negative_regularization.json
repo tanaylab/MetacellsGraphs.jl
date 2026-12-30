@@ -1,0 +1,12 @@
+{
+  "inputs": {
+    "function": "gene_gene_graph",
+    "arguments": {
+      "name_per_entry": ["m1", "m2", "m3"],
+      "x_value_per_entry": [0.125, 0.25, 0.5],
+      "y_value_per_entry": [0.5, 0.125, 0.25],
+      "gene_fraction_regularization": -1
+    }
+  },
+  "error": "invalid"
+}

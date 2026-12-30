@@ -290,7 +290,7 @@ nested_test("data_sources") do
     # A side of a heatmap reaches its entities and its arrangement; a UMAP coordinate is put into neither.
     nested_test("side") do
         graph = heatmap_graph()
-        put_umap_data!(rows_side(graph), Float32[1.0, 2.0])
+        put_coordinates_values!(rows_side(graph), Float32[1.0, 2.0])
         @test isempty(graph.data.rows.entities.hover_lines)
         @test graph.data.rows.arrangement.groups.vector === nothing
         return nothing
@@ -301,7 +301,7 @@ nested_test("data_sources") do
             graph = points_graph()
             daf_fill_gene_expression!(x_axis_vector_fields(graph), daf; gene = "A")
             @test graph.data.x.vector == Float32[0.1, 0.2, 0.3, 0.4]
-            @test graph.configuration.x_axis.title == "A percent"
+            @test graph.data.x.title == "A percent"
             @test graph.configuration.x_axis.scale.log_base == Log10Base
             @test graph.configuration.x_axis.scale.log_regularization ==
                   Float32(GENE_FRACTION_REGULARIZATION_FOR_GRAPHS)
@@ -314,7 +314,7 @@ nested_test("data_sources") do
         nested_test("fraction") do
             graph = points_graph()
             daf_fill_gene_expression!(x_axis_vector_fields(graph), daf; gene = "A", percent = false)
-            @test graph.configuration.x_axis.title == "A fraction"
+            @test graph.data.x.title == "A fraction"
             @test !graph.configuration.x_axis.scale.percent
             @test graph.configuration.x_axis.scale.ticks_digits === nothing
             @test hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
@@ -331,7 +331,7 @@ nested_test("data_sources") do
             graph = points_graph()
             daf_fill_gene_expression!(points_colors_vector_fields(graph), daf; gene = "C")
             @test graph.data.points.colors.vector == Float32[0.0, 0.1, 0.0, 0.1]
-            @test graph.configuration.points.colors.title == "C percent"
+            @test graph.data.points.colors.title == "C percent"
             @test graph.configuration.points.colors.scale.percent
             @test graph.configuration.points.colors.scale.log_base == Log10Base
             @test graph.configuration.points.colors.palette.name == "WtYlOrRdDm"
@@ -342,7 +342,7 @@ nested_test("data_sources") do
 
         nested_test("!regularization") do
             graph = points_graph()
-            @test_throws AssertionError daf_fill_gene_expression!(
+            @test_throws "gene_fraction_regularization: must not be negative, got: -1.0" daf_fill_gene_expression!(
                 x_axis_vector_fields(graph),
                 daf;
                 gene = "A",
@@ -508,7 +508,7 @@ nested_test("data_sources") do
         end
 
         nested_test("!max_fold") do
-            @test_throws AssertionError daf_fill_genes_fold_matrix!(
+            @test_throws "max_fold: must be positive, got: 0" daf_fill_genes_fold_matrix!(
                 entries_matrix_fields(graph),
                 daf;
                 genes = [1, 2],
@@ -522,7 +522,7 @@ nested_test("data_sources") do
         graph = points_graph()
         daf_fill_umap!(x_axis_vector_fields(graph), daf; coordinate = "x")
         @test graph.data.x.vector == Float32[0.0, 1.0, 2.0, 3.0]
-        @test graph.configuration.x_axis.title == "umap_x"
+        @test graph.data.x.title == "umap_x"
         @test graph.configuration.x_axis.position == EdgePosition
         @test !graph.configuration.x_axis.show_ticks
         @test !graph.configuration.x_axis.show_grid
@@ -547,7 +547,7 @@ nested_test("data_sources") do
             graph = points_graph()
             daf_fill_type!(points_colors_vector_fields(graph), daf)
             @test graph.data.points.colors.vector == ["X", "X", "Y", "Y"]
-            @test graph.configuration.points.colors.title == "type"
+            @test graph.data.points.colors.title == "type"
             @test graph.configuration.points.colors.legend.show
             @test hover_lines_texts(graph.data.points.entities.hover_lines) ==
                   ["type: X", "type: X", "type: Y", "type: Y"]
@@ -596,7 +596,7 @@ nested_test("data_sources") do
             )
             @test graph.data.points.colors.vector == ["X", "Y"]
             @test Dict(palette_pairs(graph.configuration.points.colors.palette)) == Dict("X" => "red", "Y" => "blue")
-            @test graph.configuration.points.colors.title == "kind"
+            @test graph.data.points.colors.title == "kind"
             @test !graph.configuration.points.colors.legend.show
             return nothing
         end
@@ -607,7 +607,7 @@ nested_test("data_sources") do
             daf_fill_category!(points_colors_vector_fields(graph), daf; axis = "metacell", property = "type")
             @test graph.data.points.colors.vector == ["X", "X", "Y", "Y"]
             @test palette_pairs(graph.configuration.points.colors.palette) == palette_pairs(daf_get_type_colors(daf))
-            @test graph.configuration.points.colors.title == "type"
+            @test graph.data.points.colors.title == "type"
             return nothing
         end
 
@@ -634,7 +634,7 @@ nested_test("data_sources") do
                 @test graph.data.points.colors.vector == ["P", "Q", "Q", "P"]
                 @test palette_pairs(graph.configuration.points.colors.palette) ==
                       palette_pairs(daf_get_type_colors(daf))
-                @test graph.configuration.points.colors.title == "manual"
+                @test graph.data.points.colors.title == "manual"
                 return nothing
             end
 
@@ -651,7 +651,7 @@ nested_test("data_sources") do
                 graph = points_graph()
                 daf_fill_type!(points_colors_vector_fields(graph), daf; type_property = "type")
                 @test graph.data.points.colors.vector == ["X", "X", "Y", "Y"]
-                @test graph.configuration.points.colors.title == "type"
+                @test graph.data.points.colors.title == "type"
                 @test daf_get_type_vector(daf; type_property = "type") == ["X", "X", "Y", "Y"]
                 @test palette_pairs(daf_get_type_colors(daf; type_property = "type", empty_color = nothing)) ==
                       ["Y" => "blue", "X" => "red"]
@@ -815,7 +815,7 @@ nested_test("data_sources") do
                 @test graph.data.points.colors.vector == ["X", "X", "S2", "S2"]
                 @test palette_parts(graph.configuration.points.colors.palette) ==
                       [["S1" => "green", "S2" => "purple"], ["Y" => "blue", "X" => "red"], ["" => EMPTY_CATEGORY_COLOR]]
-                @test graph.configuration.points.colors.title == "type"
+                @test graph.data.points.colors.title == "type"
                 @test hover_lines_texts(graph.data.points.entities.hover_lines) ==
                       ["type: X", "type: X", "type: S2", "type: S2"]
                 return nothing
@@ -894,7 +894,7 @@ nested_test("data_sources") do
             annotation = graph.data.columns.annotations[1]
             @test annotation.values.vector == ["B1", "B1", "B2", "B2"]
             @test palette_part(annotation.colors.palette) == palette_part(daf_get_category_colors(daf; axis = "block"))
-            @test annotation.colors.title == "block"
+            @test annotation.values.title == "block"
             @test !annotation.colors.legend.show
             return nothing
         end
@@ -993,7 +993,7 @@ nested_test("data_sources") do
                 property = "is_skeleton",
             )
             @test graph.data.rows.annotations[1].values.vector == ["true", "false", "true"]
-            @test graph.data.rows.annotations[1].colors.title == "is_skeleton"
+            @test graph.data.rows.annotations[1].values.title == "is_skeleton"
             @test Dict(palette_pairs(graph.data.rows.annotations[1].colors.palette)) ==
                   Dict("true" => "black", "false" => "lightgrey")
             @test !graph.data.rows.annotations[1].colors.legend.show
@@ -1015,7 +1015,7 @@ nested_test("data_sources") do
                 show_legend = true,
             )
             @test graph.data.rows.annotations[1].values.vector == ["true", "false"]
-            @test graph.data.rows.annotations[1].colors.title == "skeleton!"
+            @test graph.data.rows.annotations[1].values.title == "skeleton!"
             @test graph.data.rows.annotations[1].colors.legend.show
             @test daf_get_is_skeleton_vector(daf) == [true, false, true]
             return nothing
@@ -1076,7 +1076,7 @@ nested_test("data_sources") do
             graph = points_graph()
             daf_fill_total_UMIs!(points_colors_vector_fields(graph), daf)
             @test graph.data.points.colors.vector == UInt32[100, 200, 300, 400]
-            @test graph.configuration.points.colors.title == "total_UMIs"
+            @test graph.data.points.colors.title == "total_UMIs"
             @test graph.configuration.points.colors.palette.name == "YlOrRd_r"
             @test graph.configuration.points.colors.legend.show
             @test graph.configuration.points.colors.scale.log_base == Log10Base
@@ -1089,7 +1089,7 @@ nested_test("data_sources") do
             graph = points_graph()
             daf_fill_total_UMIs!(points_sizes_vector_fields(graph), daf)
             @test graph.data.points.sizes.vector == UInt32[100, 200, 300, 400]
-            @test graph.configuration.points.sizes.title == "total_UMIs"
+            @test graph.data.points.sizes.title == "total_UMIs"
             @test graph.configuration.points.sizes.legend.show
             @test graph.configuration.points.sizes.scale.log_base == Log10Base
             @test graph.configuration.points.sizes.scale.log_regularization == 1
@@ -1141,7 +1141,7 @@ nested_test("data_sources") do
             )
             @test graph.data.points.colors.vector == UInt32[70]
             @test hover_lines_texts(graph.data.points.entities.hover_lines)[1] == "cells!: 70.0 (<sub>2</sub>6.13)"
-            @test graph.configuration.points.colors.title == "cells!"
+            @test graph.data.points.colors.title == "cells!"
             @test !graph.configuration.points.colors.legend.show
             @test graph.configuration.points.colors.scale.log_base == Log2Base
             @test daf_get_n_cells_vector(daf; axis = "block") == UInt32[30, 70]
@@ -1153,7 +1153,7 @@ nested_test("data_sources") do
             daf_fill_size!(points_colors_vector_fields(graph), daf; axis = "metacell", property = "n_cells")
             @test graph.data.points.colors.vector == UInt32[10, 20, 30, 40]
             @test hover_lines_texts(graph.data.points.entities.hover_lines)[1] == "n_cells: 10 (<sub>10</sub>1.00)"
-            @test graph.configuration.points.colors.title == "n_cells"
+            @test graph.data.points.colors.title == "n_cells"
             @test graph.configuration.points.colors.scale.log_base == Log10Base
             return nothing
         end
@@ -1175,8 +1175,8 @@ nested_test("data_sources") do
                 @test hover_lines_texts(graph.data.points.entities.hover_lines)[1] ==
                       "mean cells per metacell: 15.0 (<sub>10</sub>1.18)<br>" *
                       "mean UMIs per metacell: 150.0 (<sub>10</sub>2.18)"
-                @test graph.configuration.x_axis.title == "mean cells per metacell"
-                @test graph.configuration.y_axis.title == "mean UMIs per metacell"
+                @test graph.data.x.title == "mean cells per metacell"
+                @test graph.data.y.title == "mean UMIs per metacell"
                 @test daf_get_mean_cells_per_metacell_vector(daf; entries = ["B2"]) ===
                       daf_get_mean_cells_per_metacell_vector(daf; entries = ["B2"])
                 @test daf_get_mean_total_UMIs_per_metacell_vector(daf; entries = ["B2"]) ===
@@ -1188,7 +1188,7 @@ nested_test("data_sources") do
                 graph = points_graph()
                 daf_fill_mean_total_UMIs_per_cell!(points_colors_vector_fields(graph), daf)
                 @test graph.data.points.colors.vector == Float32[10.0, 10.0, 10.0, 10.0]
-                @test graph.configuration.points.colors.title == "mean UMIs per cell"
+                @test graph.data.points.colors.title == "mean UMIs per cell"
                 @test daf_get_mean_total_UMIs_per_cell_vector(daf; entries = ["M1"]) ===
                       daf_get_mean_total_UMIs_per_cell_vector(daf; entries = ["M1"])
                 return nothing
@@ -1370,6 +1370,10 @@ nested_test("data_sources") do
             @test daf_get_pooled_fraction_vector(daf; pooled_entries = [3, 4], entries = ["B"]) == y_fraction[2:2]
             @test daf_get_pooled_fraction_vector(daf; pooled_entries = [3, 4], entries = ["B"]) ===
                   daf_get_pooled_fraction_vector(daf; pooled_entries = [3, 4], entries = ["B"])
+
+            graph = points_graph()
+            daf_fill_pooled_fraction!(x_axis_vector_fields(graph), daf; pooled_entries = ["M1", "M2"])
+            @test graph.data.x.title == "pooled percent"
             return nothing
         end
 
@@ -1543,7 +1547,7 @@ nested_test("data_sources") do
                 graph = points_graph()
                 sharpened_fill_gene_correlation_change!(x_axis_vector_fields(graph); daf, base_daf, gene = "A")
                 @test isapprox(graph.data.x.vector, Float32[0.1, -0.1])
-                @test graph.configuration.x_axis.title == "correlation change"
+                @test graph.data.x.title == "correlation change"
                 return nothing
             end
 
@@ -1551,7 +1555,7 @@ nested_test("data_sources") do
                 graph = points_graph()
                 sharpened_fill_gene_correlation_change!(points_colors_vector_fields(graph); daf, base_daf, gene = "A")
                 @test isapprox(graph.data.points.colors.vector, Float32[0.1, -0.1])
-                @test graph.configuration.points.colors.title == "correlation change"
+                @test graph.data.points.colors.title == "correlation change"
                 @test graph.configuration.points.colors.legend.show
                 return nothing
             end
@@ -1603,7 +1607,7 @@ nested_test("data_sources") do
                 title = "is lateral",
             )
             @test graph.data.annotations[1].values.vector == ["false", "true"]
-            @test graph.data.annotations[1].colors.title == "is lateral"
+            @test graph.data.annotations[1].values.title == "is lateral"
             return nothing
         end
     end
@@ -1682,7 +1686,7 @@ nested_test("data_sources") do
     nested_test("correlation_colors") do
         nested_test("mixed") do
             graph = points_graph()
-            put_correlation_configuration!(points_colors_vector_fields(graph), [-0.2, 0.5, 0.8])
+            put_correlation_configuration!(points_colors_vector_fields(graph); values = [-0.2, 0.5, 0.8])
             @test graph.configuration.points.colors.palette.values == [-0.2, 0, 0.8]
             @test graph.configuration.points.colors.palette.colors ==
                   ["rgb(5,10,172)", "rgb(255,255,255)", "rgb(178,10,28)"]
@@ -1693,7 +1697,7 @@ nested_test("data_sources") do
 
         nested_test("positive") do
             graph = points_graph()
-            put_correlation_configuration!(points_colors_vector_fields(graph), [0.3, 0.6, NaN])
+            put_correlation_configuration!(points_colors_vector_fields(graph); values = [0.3, 0.6, NaN])
             @test graph.configuration.points.colors.palette.values == [0, 0.6]
             @test graph.configuration.points.colors.palette.colors == ["rgb(255,255,255)", "rgb(178,10,28)"]
             @test graph.configuration.points.colors.scale.minimum == 0
@@ -1702,7 +1706,7 @@ nested_test("data_sources") do
 
         nested_test("zero") do
             graph = points_graph()
-            put_correlation_configuration!(points_colors_vector_fields(graph), [0.0, 0.0])
+            put_correlation_configuration!(points_colors_vector_fields(graph); values = [0.0, 0.0])
             @test graph.configuration.points.colors.scale.minimum == -1
             @test graph.configuration.points.colors.scale.maximum == 1
             return nothing
@@ -1742,7 +1746,7 @@ nested_test("data_sources") do
                 show_legend = false,
             )
             @test graph.data.rows.annotations[1].values.vector == Float32[0.5, 0.2]
-            @test graph.data.rows.annotations[1].colors.title == "correlation!"
+            @test graph.data.rows.annotations[1].values.title == "correlation!"
             @test !graph.data.rows.annotations[1].colors.legend.show
             @test graph.data.rows.annotations[1].colors.scale.minimum == 0
             @test daf_get_correlation_between_cells_and_punctuated_metacells_vector(daf) == Float32[0.5, -0.1, 0.2]
@@ -1755,8 +1759,8 @@ nested_test("data_sources") do
         graph = heatmap_graph()
         put_boolean_values!(
             rows_annotations_colors_vector_fields(graph; index = add_rows_annotation!(graph)),
-            sparsevec([2], [true], 2),
-            ["a", "b"],
+            sparsevec([2], [true], 2);
+            name_per_entry = ["a", "b"],
         )
         @test graph.data.rows.annotations[1].values.vector == ["false", "true"]
         @test !issparse(graph.data.rows.annotations[1].values.vector)
@@ -1769,24 +1773,24 @@ nested_test("data_sources") do
         graph = heatmap_graph()
         put_size_values!(
             rows_annotations_colors_vector_fields(graph; index = add_rows_annotation!(graph)),
-            [1, 2],
-            ["a", "b"],
+            [1, 2];
+            name_per_entry = ["a", "b"],
         )
         put_boolean_values!(
             rows_annotations_colors_vector_fields(graph; index = add_rows_annotation!(graph)),
-            [true, false],
-            ["a", "b"],
+            [true, false];
+            name_per_entry = ["a", "b"],
         )
         put_correlation_values!(
             rows_annotations_colors_vector_fields(graph; index = add_rows_annotation!(graph)),
-            [0.5, -0.5],
-            ["a", "b"],
+            [0.5, -0.5];
+            name_per_entry = ["a", "b"],
         )
         put_category_values!(
             rows_annotations_colors_vector_fields(graph; index = add_rows_annotation!(graph)),
-            ["X", ""],
-            ["a", "b"],
-            CategoricalPalette(; categories = ["X", ""], colors = ["red", EMPTY_CATEGORY_COLOR]),
+            ["X", ""];
+            name_per_entry = ["a", "b"],
+            palette = CategoricalPalette(; categories = ["X", ""], colors = ["red", EMPTY_CATEGORY_COLOR]),
         )
         @test graph.data.rows.entities.names == ["a", "b"]
         @test graph.data.rows.annotations[1].values.vector == [1, 2]
@@ -1796,9 +1800,8 @@ nested_test("data_sources") do
         return nothing
     end
 
-    # A put has a method per leaf it writes and a no-op for the leaves of its kind it ignores. A view whose
-    # configuration it ignores is left alone, a leaf of the other kind is walked and nothing is found, and a leaf it
-    # says nothing about (the other shape) is an error.
+    # A put leaves alone the leaves it doesn't write: a view whose configuration it ignores, and a leaf of the other
+    # kind (data or configuration). A value per entry put into a matrix is an error.
     nested_test("leaves") do
         points = points_graph()
         heatmap = heatmap_graph()
@@ -1814,7 +1817,7 @@ nested_test("data_sources") do
             put_category_configuration!(axis, CategoricalPalette(; categories = ["X"], colors = ["red"]))
             put_coordinates_configuration!(colors)
             put_expression_level_configuration!(sizes)
-            put_correlation_configuration!(sizes, [0.5, -0.5])
+            put_correlation_configuration!(sizes; values = [0.5, -0.5])
             put_fold_configuration!(axis)
 
             @test string(points.configuration) == before
@@ -1823,13 +1826,33 @@ nested_test("data_sources") do
 
         nested_test("other") do
             put_size_configuration!(points.data.x)
-            put_umap_data!(points.configuration.x_axis, Float32[1.0, 2.0])
+            put_coordinates_values!(points.configuration.x_axis, Float32[1.0, 2.0])
             @test points.data.x.vector === nothing
             return nothing
         end
 
+        # A scale given alone is configured as its bucket configures the scale of a view.
+        nested_test("scale") do
+            put_size_configuration!(points.configuration.x_axis.scale)
+            @test points.configuration.x_axis.scale.log_regularization == 1
+            put_expression_level_configuration!(points.configuration.y_axis.scale)
+            @test isapprox(
+                points.configuration.y_axis.scale.log_regularization,
+                GENE_FRACTION_REGULARIZATION_FOR_GRAPHS,
+            )
+            @test points.configuration.y_axis.scale.percent
+            return nothing
+        end
+
+        # A vector without a title takes the values alone.
+        nested_test("untitled") do
+            put_coordinates_values!(heatmap.data.columns.arrangement.order_by, Float32[1.0, 2.0])
+            @test heatmap.data.columns.arrangement.order_by.vector == Float32[1.0, 2.0]
+            return nothing
+        end
+
         nested_test("mismatched") do
-            @test_throws "can't put a value per entity into a matrix sink: MatrixTitledData" put_umap_data!(
+            @test_throws "can't put a value per entity into a matrix sink: MatrixTitledData" put_size_values!(
                 entries_matrix_fields(heatmap),
                 Float32[1.0, 2.0],
             )

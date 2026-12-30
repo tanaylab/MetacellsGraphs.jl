@@ -1,0 +1,220 @@
+{
+  "inputs": {
+    "function": "changed_genes_graph",
+    "arguments": {
+      "name_per_entry": ["m1", "m2", "m3"],
+      "degraded_value_per_entry": [0.125, 0.25, 0.0625],
+      "improved_value_per_entry": [0.25, 0.25, 0.5],
+      "degraded_regulators_hover_per_entry": [
+        "degraded cells in module with r1: 12.5%",
+        "",
+        ""
+      ],
+      "improved_regulators_hover_per_entry": [
+        "",
+        "improved cells in module with r1: 25.0%",
+        "improved cells in module with r1: 50.0%<br>improved cells in module with r2: 12.5%"
+      ],
+      "value_axis_title": "base neighborhoods",
+      "bar_axis_title": "gene",
+      "figure_title": "Improved genes"
+    }
+  },
+  "expected": {
+    "kind": "SeriesBarsGraph",
+    "data": {
+      "kind": "SeriesBarsGraphData",
+      "figure_title": "Improved genes",
+      "series": [
+        {
+          "kind": "SeriesData",
+          "values": {
+            "vector": [0.125, 0.25, 0.0625],
+            "title": "base neighborhoods"
+          },
+          "bars": {
+            "names": null,
+            "hover_lines": [
+              {
+                "kind": "VectorHoverValues",
+                "values": [0.125, 0.25, 0.0625],
+                "title": "base neighborhoods",
+                "hover_format": {
+                  "kind": "PercentFormat",
+                  "digits": 1,
+                  "sigdigits": null,
+                  "separated": true
+                }
+              },
+              {
+                "kind": "VectorHoverTexts",
+                "texts": ["degraded cells in module with r1: 12.5%", "", ""]
+              }
+            ],
+            "mask": null,
+            "order": null
+          },
+          "name": "degraded",
+          "hover": null,
+          "is_shown": true,
+          "color": "darkred"
+        },
+        {
+          "kind": "SeriesData",
+          "values": {
+            "vector": [0.25, 0.25, 0.5],
+            "title": "base neighborhoods"
+          },
+          "bars": {
+            "names": null,
+            "hover_lines": [
+              {
+                "kind": "VectorHoverValues",
+                "values": [0.25, 0.25, 0.5],
+                "title": "base neighborhoods",
+                "hover_format": {
+                  "kind": "PercentFormat",
+                  "digits": 1,
+                  "sigdigits": null,
+                  "separated": true
+                }
+              },
+              {
+                "kind": "VectorHoverTexts",
+                "texts": [
+                  "",
+                  "improved cells in module with r1: 25.0%",
+                  "improved cells in module with r1: 50.0%<br>improved cells in module with r2: 12.5%"
+                ]
+              }
+            ],
+            "mask": null,
+            "order": null
+          },
+          "name": "improved",
+          "hover": null,
+          "is_shown": true,
+          "color": "darkblue"
+        }
+      ],
+      "order": null,
+      "bars": {
+        "names": ["m1", "m2", "m3"],
+        "hover_lines": [],
+        "mask": null,
+        "order": null
+      },
+      "annotations": [],
+      "annotations_order": null
+    },
+    "configuration": {
+      "kind": "SeriesBarsGraphConfiguration",
+      "figure": {
+        "margins": {
+          "left": 10,
+          "bottom": 10,
+          "right": 10,
+          "top": 10
+        },
+        "size": {
+          "width": null,
+          "height": null
+        },
+        "data_size": {
+          "width": null,
+          "height": null
+        },
+        "minimal_net_data_size": {
+          "width": 100,
+          "height": 100
+        },
+        "background_color": "white",
+        "paper_color": "white",
+        "title_font": {
+          "size": 17,
+          "is_bold": true,
+          "is_italic": false
+        },
+        "legends_gap": 10,
+        "font_family": "Arial, \"Liberation Sans\", Arimo, Helvetica, \"Nimbus Sans\", sans-serif",
+        "fonts": []
+      },
+      "value_axis": {
+        "scale": {
+          "minimum": null,
+          "maximum": null,
+          "include_hidden": true,
+          "log_base": null,
+          "log_regularization": 0,
+          "percent": true,
+          "ticks_digits": null
+        },
+        "position": "EdgePosition",
+        "position_value": null,
+        "show_ticks": true,
+        "ticks_angle": null,
+        "ticks_font": {
+          "size": 12,
+          "is_bold": false,
+          "is_italic": false
+        },
+        "show_grid": true,
+        "grid_color": "lightgrey",
+        "title": "base neighborhoods",
+        "title_font": {
+          "size": 14,
+          "is_bold": true,
+          "is_italic": false
+        }
+      },
+      "bar_axis": {
+        "scale": {
+          "minimum": null,
+          "maximum": null,
+          "include_hidden": true,
+          "log_base": null,
+          "log_regularization": 0,
+          "percent": false,
+          "ticks_digits": null
+        },
+        "position": "ZeroPosition",
+        "position_value": null,
+        "show_ticks": true,
+        "ticks_angle": null,
+        "ticks_font": {
+          "size": 12,
+          "is_bold": false,
+          "is_italic": false
+        },
+        "show_grid": true,
+        "grid_color": "lightgrey",
+        "title": "gene",
+        "title_font": {
+          "size": 14,
+          "is_bold": true,
+          "is_italic": false
+        }
+      },
+      "values_orientation": "HorizontalValues",
+      "bars": {
+        "gap": 2
+      },
+      "annotations": {
+        "size": 16,
+        "gap": 2
+      },
+      "annotations_font": {
+        "size": 12,
+        "is_bold": true,
+        "is_italic": false
+      },
+      "sub_graphs": {
+        "separate": false,
+        "gap": 10,
+        "minimal_size": 10
+      },
+      "stacking": null,
+      "mirrored": true
+    }
+  }
+}

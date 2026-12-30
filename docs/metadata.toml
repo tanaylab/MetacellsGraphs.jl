@@ -2,6 +2,7 @@
 
 pages = [
     "index.md",
+    "template.md",
     "data_sources.md",
     "daf_data_sources.md",
     "sharpened_data_sources.md",

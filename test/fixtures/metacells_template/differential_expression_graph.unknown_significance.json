@@ -1,0 +1,23 @@
+{
+  "inputs": {
+    "function": "differential_expression_graph",
+    "arguments": {
+      "name_per_entry": ["g1", "g2", "g3", "g4"],
+      "x_value_per_entry": [0.125, 0.25, 0.5, 0.0625],
+      "y_value_per_entry": [0.5, 0.015625, 0.5, 0.25],
+      "x_UMIs_per_entry": [10, 20, 30, 40],
+      "y_UMIs_per_entry": [80, 5, 35, 1000],
+      "fold_per_entry": [3.5, -4, 0.5, 5],
+      "q_value_per_entry": [0.001, 0.01, 0.5, 0.0001],
+      "is_lateral_per_entry": [false, true, false, false],
+      "significance_per_entry": [
+        "significant",
+        "significant",
+        "not significant",
+        "significant"
+      ],
+      "fold_rank_per_entry": [2, 1, 0, 1]
+    }
+  },
+  "error": "invalid"
+}

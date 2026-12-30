@@ -19,6 +19,7 @@ using SomeGraphs
 using TanayLabUtilities
 
 using ..DataSources
+using ..MetacellsGraphsSchema
 
 import ..DataSources.get_top_changed_genes_report
 
@@ -56,7 +57,7 @@ Base.@nospecializeinfer function improved_genes_graph(;
     @nospecialize(regulators_count::Integer = 5),
     @nospecialize(figure_title::Maybe{AbstractString} = nothing),
 )::SeriesBarsGraph
-    return changed_genes_graph(; daf, base_daf, genes_count, regulators_count, by_improved = true, figure_title)
+    return build_changed_genes_graph(; daf, base_daf, genes_count, regulators_count, by_improved = true, figure_title)
 end
 
 """
@@ -81,12 +82,12 @@ Base.@nospecializeinfer function degraded_genes_graph(;
     @nospecialize(regulators_count::Integer = 5),
     @nospecialize(figure_title::Maybe{AbstractString} = nothing),
 )::SeriesBarsGraph
-    return changed_genes_graph(; daf, base_daf, genes_count, regulators_count, by_improved = false, figure_title)
+    return build_changed_genes_graph(; daf, base_daf, genes_count, regulators_count, by_improved = false, figure_title)
 end
 
 # The genes whose correlation changed the most, by either of the two directions. The graphs differ only in which
 # direction picks them, and both show both, so they are one function.
-Base.@nospecializeinfer function changed_genes_graph(;
+Base.@nospecializeinfer function build_changed_genes_graph(;
     @nospecialize(daf::DafReader),
     @nospecialize(base_daf::DafReader),
     genes_count::Integer,
@@ -100,26 +101,25 @@ Base.@nospecializeinfer function changed_genes_graph(;
     report = compute_gene_report(; daf, base_daf, regulators_count)
     shown_report = get_top_changed_genes_report(report; genes_count, by_improved)
 
-    graph = series_bars_graph(; figure_title)
-    put_changed_genes_configuration!(graph.configuration)
-
-    gene_report_fill_column_names_data!(bars_entities(graph), shown_report; column = "gene")
-
-    # The series are the two sides of the butterfly, so their colors say which side a bar is on. The hover of a bar
-    # gives its value as a percent, as the axis does, then what the sharpening moved the gene with.
-    for (prefix, side_name, color) in (("deg", "degraded", "darkred"), ("imp", "improved", "darkblue"))
-        series = add_series!(graph, SeriesData(; name = side_name, color))
-        gene_report_fill_column_vector_data!(
-            series.values,
-            shown_report;
-            column = "$(prefix)_f",
-            title = "base neighborhoods",
-            hover_format = percent_format(; digits = 1),
+    name_per_entry = gene_report_get_column_vector(shown_report; column = "gene")
+    degraded_value_per_entry = gene_report_get_column_vector(shown_report; column = "deg_f")
+    improved_value_per_entry = gene_report_get_column_vector(shown_report; column = "imp_f")
+    degraded_regulators_hover_per_entry =
+        gene_report_get_module_regulators_hovers(shown_report; prefix = "deg", side_name = "degraded", regulators_count)
+    improved_regulators_hover_per_entry =
+        gene_report_get_module_regulators_hovers(shown_report; prefix = "imp", side_name = "improved", regulators_count)
+    return @barrier begin
+        changed_genes_graph(;
+            name_per_entry,
+            degraded_value_per_entry,
+            improved_value_per_entry,
+            degraded_regulators_hover_per_entry,
+            improved_regulators_hover_per_entry,
+            value_axis_title = "base neighborhoods",
+            bar_axis_title = "gene",
+            figure_title,
         )
-        gene_report_fill_module_regulators_hovers!(series.entities, shown_report; prefix, side_name, regulators_count)
     end
-
-    return graph
 end
 
 """

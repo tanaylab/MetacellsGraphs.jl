@@ -1,0 +1,639 @@
+{
+  "inputs": {
+    "function": "differential_expression_graph",
+    "arguments": {
+      "name_per_entry": ["g1", "g2", "g3", "g4"],
+      "x_value_per_entry": [0.125, 0.25, 0.5, 0.0625],
+      "y_value_per_entry": [0.5, 0.015625, 0.5, 0.25],
+      "x_UMIs_per_entry": [10, 20, 30, 40],
+      "y_UMIs_per_entry": [80, 5, 35, 1000],
+      "fold_per_entry": [3.5, -4, 0.5, 5],
+      "q_value_per_entry": [0.001, 0.01, 0.5, 0.0001],
+      "is_lateral_per_entry": [false, true, false, false],
+      "significance_per_entry": [
+        "significant (pertinent)",
+        "significant (lateral)",
+        "not significant",
+        "significant (pertinent)"
+      ],
+      "fold_rank_per_entry": [2, 1, 0, 1],
+      "x_title": "T percent",
+      "y_title": "B percent",
+      "x_UMIs_title": "T UMIs",
+      "y_UMIs_title": "B UMIs",
+      "figure_title": "T vs. B",
+      "gene_fraction_regularization": 0.0009765625,
+      "log_base": "Log2Base",
+      "percent": false,
+      "same_scale": false,
+      "maximum_fraction": null,
+      "band_fold": null,
+      "labels_count": 1,
+      "max_q_value": 0.01,
+      "significant_fold": 1.5
+    }
+  },
+  "expected": {
+    "kind": "PointsGraph",
+    "data": {
+      "kind": "PointsGraphData",
+      "figure_title": "T vs. B",
+      "x": {
+        "vector": [0.125, 0.25, 0.5, 0.0625],
+        "title": "T percent"
+      },
+      "y": {
+        "vector": [0.5, 0.015625, 0.5, 0.25],
+        "title": "B percent"
+      },
+      "points": {
+        "colors": {
+          "vector": [
+            "significant (pertinent)",
+            "significant (lateral)",
+            "not significant",
+            "significant (pertinent)"
+          ],
+          "title": null
+        },
+        "sizes": {
+          "vector": null,
+          "title": null
+        },
+        "entities": {
+          "names": ["g1", "g2", "g3", "g4"],
+          "hover_lines": [
+            {
+              "kind": "VectorHoverValues",
+              "values": [10, 20, 30, 40],
+              "title": "T UMIs",
+              "hover_format": {
+                "kind": "LogFormat",
+                "format": {
+                  "kind": "NumberFormat",
+                  "digits": 0,
+                  "sigdigits": null,
+                  "separated": true
+                },
+                "log_base": "Log10Base",
+                "percent": false
+              }
+            },
+            {
+              "kind": "VectorHoverValues",
+              "values": [80, 5, 35, 1000],
+              "title": "B UMIs",
+              "hover_format": {
+                "kind": "LogFormat",
+                "format": {
+                  "kind": "NumberFormat",
+                  "digits": 0,
+                  "sigdigits": null,
+                  "separated": true
+                },
+                "log_base": "Log10Base",
+                "percent": false
+              }
+            },
+            {
+              "kind": "VectorHoverValues",
+              "values": [0.125, 0.25, 0.5, 0.0625],
+              "title": "T percent",
+              "hover_format": {
+                "kind": "LogFormat",
+                "format": {
+                  "kind": "NumberFormat",
+                  "digits": null,
+                  "sigdigits": 3,
+                  "separated": true
+                },
+                "log_base": "Log2Base",
+                "percent": false
+              }
+            },
+            {
+              "kind": "VectorHoverValues",
+              "values": [0.5, 0.015625, 0.5, 0.25],
+              "title": "B percent",
+              "hover_format": {
+                "kind": "LogFormat",
+                "format": {
+                  "kind": "NumberFormat",
+                  "digits": null,
+                  "sigdigits": 3,
+                  "separated": true
+                },
+                "log_base": "Log2Base",
+                "percent": false
+              }
+            },
+            {
+              "kind": "VectorHoverValues",
+              "values": [11.313708305358887, 0.0625, 1.4142135381698608, 32],
+              "title": "fold",
+              "hover_format": {
+                "kind": "LogFormat",
+                "format": {
+                  "kind": "NumberFormat",
+                  "digits": null,
+                  "sigdigits": 3,
+                  "separated": true
+                },
+                "log_base": "Log2Base",
+                "percent": false
+              }
+            },
+            {
+              "kind": "VectorHoverValues",
+              "values": [
+                0.0010000000474974513, 0.009999999776482582, 0.5,
+                0.00009999999747378752
+              ],
+              "title": "q value",
+              "hover_format": {
+                "kind": "ScientificFormat",
+                "digits": 2,
+                "separated": true
+              }
+            },
+            {
+              "kind": "VectorHoverValues",
+              "values": ["false", "true", "false", "false"],
+              "title": "is_lateral",
+              "hover_format": null
+            }
+          ],
+          "mask": null,
+          "order": null
+        },
+        "label_directions": [
+          null,
+          "AwayFromRisingDiagonalDirection",
+          null,
+          "AwayFromRisingDiagonalDirection"
+        ]
+      },
+      "borders": {
+        "colors": {
+          "vector": null,
+          "title": null
+        },
+        "sizes": {
+          "vector": null,
+          "title": null
+        },
+        "mask": null
+      },
+      "edges": {
+        "points": null,
+        "colors": {
+          "vector": null,
+          "title": null
+        },
+        "sizes": {
+          "vector": null,
+          "title": null
+        },
+        "styles": null,
+        "entities": {
+          "names": null,
+          "hover_lines": [],
+          "mask": null,
+          "order": null
+        }
+      },
+      "vertical_bands": {
+        "low_offset": null,
+        "middle_offset": null,
+        "high_offset": null
+      },
+      "horizontal_bands": {
+        "low_offset": null,
+        "middle_offset": null,
+        "high_offset": null
+      },
+      "diagonal_bands": {
+        "low_offset": null,
+        "middle_offset": null,
+        "high_offset": null
+      },
+      "selection": {
+        "box": null,
+        "polygon": null
+      }
+    },
+    "configuration": {
+      "kind": "PointsGraphConfiguration",
+      "figure": {
+        "margins": {
+          "left": 10,
+          "bottom": 10,
+          "right": 10,
+          "top": 10
+        },
+        "size": {
+          "width": null,
+          "height": null
+        },
+        "data_size": {
+          "width": null,
+          "height": null
+        },
+        "minimal_net_data_size": {
+          "width": 100,
+          "height": 100
+        },
+        "background_color": "white",
+        "paper_color": "white",
+        "title_font": {
+          "size": 17,
+          "is_bold": true,
+          "is_italic": false
+        },
+        "legends_gap": 10,
+        "font_family": "Arial, \"Liberation Sans\", Arimo, Helvetica, \"Nimbus Sans\", sans-serif",
+        "fonts": []
+      },
+      "x_axis": {
+        "scale": {
+          "minimum": null,
+          "maximum": null,
+          "include_hidden": true,
+          "log_base": "Log2Base",
+          "log_regularization": 0.0009765625,
+          "percent": false,
+          "ticks_digits": null
+        },
+        "position": "MinimumPosition",
+        "position_value": null,
+        "show_ticks": true,
+        "ticks_angle": null,
+        "ticks_font": {
+          "size": 12,
+          "is_bold": false,
+          "is_italic": false
+        },
+        "show_grid": true,
+        "grid_color": "lightgrey",
+        "title": null,
+        "title_font": {
+          "size": 14,
+          "is_bold": true,
+          "is_italic": false
+        }
+      },
+      "y_axis": {
+        "scale": {
+          "minimum": null,
+          "maximum": null,
+          "include_hidden": true,
+          "log_base": "Log2Base",
+          "log_regularization": 0.0009765625,
+          "percent": false,
+          "ticks_digits": null
+        },
+        "position": "MinimumPosition",
+        "position_value": null,
+        "show_ticks": true,
+        "ticks_angle": null,
+        "ticks_font": {
+          "size": 12,
+          "is_bold": false,
+          "is_italic": false
+        },
+        "show_grid": true,
+        "grid_color": "lightgrey",
+        "title": null,
+        "title_font": {
+          "size": 14,
+          "is_bold": true,
+          "is_italic": false
+        }
+      },
+      "same_scale": false,
+      "points": {
+        "colors": {
+          "palette": {
+            "kind": "CategoricalPalette",
+            "categories": [
+              "not significant",
+              "significant (lateral)",
+              "significant (pertinent)"
+            ],
+            "colors": ["grey", "blue", "red"]
+          },
+          "fixed": null,
+          "by_density": false,
+          "scale": {
+            "minimum": null,
+            "maximum": null,
+            "include_hidden": true,
+            "log_base": null,
+            "log_regularization": 0,
+            "percent": false,
+            "ticks_digits": null
+          },
+          "legend": {
+            "show": true,
+            "width": null,
+            "height": null,
+            "column": null,
+            "order": null,
+            "font": {
+              "size": 12,
+              "is_bold": false,
+              "is_italic": false
+            },
+            "title_font": {
+              "size": 14,
+              "is_bold": true,
+              "is_italic": false
+            }
+          },
+          "title": "q < 0.01, fold >= 2.83x"
+        },
+        "sizes": {
+          "fixed": null,
+          "scale": {
+            "minimum": null,
+            "maximum": null,
+            "include_hidden": true,
+            "log_base": null,
+            "log_regularization": 0,
+            "percent": false,
+            "ticks_digits": null
+          },
+          "smallest": 6,
+          "span": 12,
+          "legend": {
+            "show": false,
+            "width": null,
+            "height": null,
+            "column": null,
+            "order": null,
+            "font": {
+              "size": 12,
+              "is_bold": false,
+              "is_italic": false
+            },
+            "title_font": {
+              "size": 14,
+              "is_bold": true,
+              "is_italic": false
+            }
+          },
+          "title": null
+        },
+        "outline_width": 1,
+        "outline_color": "white"
+      },
+      "points_title": "gene",
+      "labels": {
+        "font": {
+          "size": 12,
+          "is_bold": true,
+          "is_italic": false
+        },
+        "color": "black",
+        "background_color": null,
+        "border": {
+          "width": null,
+          "style": null,
+          "is_filled": false,
+          "color": null
+        },
+        "line": {
+          "width": 1,
+          "style": "SolidLine",
+          "is_filled": false,
+          "color": "grey"
+        }
+      },
+      "borders": {
+        "colors": {
+          "palette": null,
+          "fixed": null,
+          "by_density": false,
+          "scale": {
+            "minimum": null,
+            "maximum": null,
+            "include_hidden": true,
+            "log_base": null,
+            "log_regularization": 0,
+            "percent": false,
+            "ticks_digits": null
+          },
+          "legend": {
+            "show": false,
+            "width": null,
+            "height": null,
+            "column": null,
+            "order": null,
+            "font": {
+              "size": 12,
+              "is_bold": false,
+              "is_italic": false
+            },
+            "title_font": {
+              "size": 14,
+              "is_bold": true,
+              "is_italic": false
+            }
+          },
+          "title": null
+        },
+        "sizes": {
+          "fixed": null,
+          "scale": {
+            "minimum": null,
+            "maximum": null,
+            "include_hidden": true,
+            "log_base": null,
+            "log_regularization": 0,
+            "percent": false,
+            "ticks_digits": null
+          },
+          "smallest": 2,
+          "span": 8,
+          "legend": {
+            "show": false,
+            "width": null,
+            "height": null,
+            "column": null,
+            "order": null,
+            "font": {
+              "size": 12,
+              "is_bold": false,
+              "is_italic": false
+            },
+            "title_font": {
+              "size": 14,
+              "is_bold": true,
+              "is_italic": false
+            }
+          },
+          "title": null
+        },
+        "outline_width": 1,
+        "outline_color": "white"
+      },
+      "edges": {
+        "colors": {
+          "palette": null,
+          "fixed": null,
+          "by_density": false,
+          "scale": {
+            "minimum": null,
+            "maximum": null,
+            "include_hidden": true,
+            "log_base": null,
+            "log_regularization": 0,
+            "percent": false,
+            "ticks_digits": null
+          },
+          "legend": {
+            "show": false,
+            "width": null,
+            "height": null,
+            "column": null,
+            "order": null,
+            "font": {
+              "size": 12,
+              "is_bold": false,
+              "is_italic": false
+            },
+            "title_font": {
+              "size": 14,
+              "is_bold": true,
+              "is_italic": false
+            }
+          },
+          "title": null
+        },
+        "sizes": {
+          "fixed": null,
+          "scale": {
+            "minimum": null,
+            "maximum": null,
+            "include_hidden": true,
+            "log_base": null,
+            "log_regularization": 0,
+            "percent": false,
+            "ticks_digits": null
+          },
+          "smallest": 2,
+          "span": 8,
+          "legend": {
+            "show": false,
+            "width": null,
+            "height": null,
+            "column": null,
+            "order": null,
+            "font": {
+              "size": 12,
+              "is_bold": false,
+              "is_italic": false
+            },
+            "title_font": {
+              "size": 14,
+              "is_bold": true,
+              "is_italic": false
+            }
+          },
+          "title": null
+        },
+        "outline_width": 1,
+        "outline_color": "white"
+      },
+      "edges_style": "SolidLine",
+      "edges_over_points": true,
+      "vertical_bands": {
+        "low": {
+          "offset": null,
+          "line": {
+            "width": null,
+            "style": "DotLine",
+            "is_filled": false,
+            "color": null
+          }
+        },
+        "middle": {
+          "offset": null,
+          "line": {
+            "width": null,
+            "style": "SolidLine",
+            "is_filled": false,
+            "color": null
+          }
+        },
+        "high": {
+          "offset": null,
+          "line": {
+            "width": null,
+            "style": "DashLine",
+            "is_filled": false,
+            "color": null
+          }
+        }
+      },
+      "horizontal_bands": {
+        "low": {
+          "offset": null,
+          "line": {
+            "width": null,
+            "style": "DotLine",
+            "is_filled": false,
+            "color": null
+          }
+        },
+        "middle": {
+          "offset": null,
+          "line": {
+            "width": null,
+            "style": "SolidLine",
+            "is_filled": false,
+            "color": null
+          }
+        },
+        "high": {
+          "offset": null,
+          "line": {
+            "width": null,
+            "style": "DashLine",
+            "is_filled": false,
+            "color": null
+          }
+        }
+      },
+      "diagonal_bands": {
+        "low": {
+          "offset": null,
+          "line": {
+            "width": null,
+            "style": "DotLine",
+            "is_filled": false,
+            "color": null
+          }
+        },
+        "middle": {
+          "offset": null,
+          "line": {
+            "width": null,
+            "style": "SolidLine",
+            "is_filled": false,
+            "color": null
+          }
+        },
+        "high": {
+          "offset": null,
+          "line": {
+            "width": null,
+            "style": "DashLine",
+            "is_filled": false,
+            "color": null
+          }
+        }
+      }
+    }
+  }
+}

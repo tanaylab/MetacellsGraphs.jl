@@ -9,7 +9,10 @@ using SomeGraphs
 using SparseArrays
 using Test
 
+import SomeGraphs.Common.JSON
+import SomeGraphs.Common.Maybe
 import SomeGraphs.Common.hover_lines_texts
+import SomeGraphs.SomeGraphsSchema
 
 test_prefixes(ARGS)
 abort_on_first_failure(true)
@@ -21,6 +24,7 @@ nested_test("doctests") do
     return doctest(MetacellsGraphs; manual = false)
 end
 
+include("metacells_template.jl")
 include("data_sources.jl")
 include("scatter_graphs.jl")
 include("heatmap_graphs.jl")
